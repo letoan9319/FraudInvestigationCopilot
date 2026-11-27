@@ -1,0 +1,207 @@
+{
+  "version": "fixture-v1",
+  "as_of": "2026-11-26T14:00:00Z",
+  "cases": [
+    {
+      "id": "A01",
+      "title": "Giả danh công an",
+      "root": "V001",
+      "context": "V001 báo cáo đã chuyển tiền theo yêu cầu của một người tự xưng là công an.",
+      "transactions": [
+        [
+          "T101",
+          "V001",
+          "M101",
+          18000000,
+          -24
+        ],
+        [
+          "T102",
+          "M101",
+          "M102",
+          14500000,
+          -18
+        ],
+        [
+          "T103",
+          "M102",
+          "M103",
+          9600000,
+          -12
+        ],
+        [
+          "T104",
+          "M101",
+          "M104",
+          900000,
+          -40
+        ]
+      ],
+      "device_events": [
+        [
+          "E101",
+          "M102",
+          "D007",
+          -10
+        ],
+        [
+          "E102",
+          "M103",
+          "D007",
+          -9
+        ]
+      ]
+    },
+    {
+      "id": "A02",
+      "title": "Làm nhiệm vụ online",
+      "root": "M201",
+      "context": "Bốn tài khoản báo cáo đã chuyển tiền tới cùng một nơi để nhận hoa hồng.",
+      "transactions": [
+        [
+          "T201",
+          "V201",
+          "M201",
+          3000000,
+          -24
+        ],
+        [
+          "T202",
+          "V202",
+          "M201",
+          1200000,
+          -18
+        ],
+        [
+          "T203",
+          "V203",
+          "M201",
+          5400000,
+          -11
+        ],
+        [
+          "T204",
+          "V204",
+          "M201",
+          2400000,
+          -6
+        ]
+      ]
+    },
+    {
+      "id": "A03",
+      "title": "Giả mạo cửa hàng",
+      "root": "M301",
+      "context": "Hồ sơ tiếp nhận phản ánh về khoản đặt cọc cho một cửa hàng giả lập.",
+      "transactions": [
+        [
+          "T301",
+          "M301",
+          "M302",
+          600000,
+          -17
+        ],
+        [
+          "T302",
+          "M301",
+          "M303",
+          450000,
+          -12
+        ],
+        [
+          "T303",
+          "M301",
+          "M304",
+          500000,
+          -5
+        ],
+        [
+          "T304",
+          "M301",
+          "M302",
+          100000,
+          -4
+        ]
+      ]
+    },
+    {
+      "id": "A04",
+      "title": "Mời đầu tư qua nhóm kín",
+      "root": "M401",
+      "context": "Người báo cáo đề nghị kiểm tra các khoản chuyển quanh nhóm tài khoản nhận vốn.",
+      "transactions": [
+        [
+          "T401",
+          "M401",
+          "M402",
+          12000000,
+          -26
+        ],
+        [
+          "T402",
+          "M402",
+          "M403",
+          10000000,
+          -14
+        ],
+        [
+          "T403",
+          "M403",
+          "M401",
+          9800000,
+          -6
+        ]
+      ]
+    },
+    {
+      "id": "A05",
+      "title": "Giả danh chăm sóc khách hàng",
+      "root": "V005",
+      "context": "V005 báo cáo có giao dịch đi sau khi xuất hiện một thiết bị lạ.",
+      "transactions": [
+        [
+          "T501",
+          "V005",
+          "M501",
+          6500000,
+          -12
+        ],
+        [
+          "T502",
+          "M501",
+          "M502",
+          3200000,
+          -5
+        ]
+      ],
+      "device_events": [
+        [
+          "E500",
+          "V005",
+          "D050",
+          -2000
+        ],
+        [
+          "E501",
+          "V005",
+          "D051",
+          -20
+        ]
+      ],
+      "ip_events": [
+        [
+          "I501",
+          "V005",
+          "IP-PUBLIC",
+          -19
+        ],
+        [
+          "I502",
+          "M502",
+          "IP-PUBLIC",
+          -4
+        ]
+      ]
+    }
+  ]
+}

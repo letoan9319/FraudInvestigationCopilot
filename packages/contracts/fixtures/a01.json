@@ -1,0 +1,187 @@
+{
+  "snapshot_revision": "fixture-r0",
+  "alert": {
+    "id": "A01",
+    "title": "Giả danh công an",
+    "root_account_id": "V001",
+    "origin": "seed",
+    "as_of": "2026-11-26T14:00:00Z",
+    "score": 25,
+    "severity": "MEDIUM"
+  },
+  "reported_context": "V001 báo cáo đã chuyển tiền theo yêu cầu của một người tự xưng là công an.",
+  "graph": {
+    "nodes": [
+      {
+        "id": "V001",
+        "kind": "account",
+        "label": "V001"
+      },
+      {
+        "id": "M102",
+        "kind": "account",
+        "label": "M102"
+      },
+      {
+        "id": "D007",
+        "kind": "device",
+        "label": "D007"
+      },
+      {
+        "id": "M103",
+        "kind": "account",
+        "label": "M103"
+      },
+      {
+        "id": "M101",
+        "kind": "account",
+        "label": "M101"
+      },
+      {
+        "id": "M104",
+        "kind": "account",
+        "label": "M104"
+      }
+    ],
+    "edges": [
+      {
+        "id": "E101",
+        "source": "M102",
+        "target": "D007",
+        "kind": "USED_DEVICE",
+        "evidence_ids": [
+          "E101"
+        ]
+      },
+      {
+        "id": "E102",
+        "source": "M103",
+        "target": "D007",
+        "kind": "USED_DEVICE",
+        "evidence_ids": [
+          "E102"
+        ]
+      },
+      {
+        "id": "T104",
+        "source": "M101",
+        "target": "M104",
+        "kind": "TRANSFERRED_TO",
+        "evidence_ids": [
+          "T104"
+        ]
+      },
+      {
+        "id": "T101",
+        "source": "V001",
+        "target": "M101",
+        "kind": "TRANSFERRED_TO",
+        "evidence_ids": [
+          "T101"
+        ]
+      },
+      {
+        "id": "T102",
+        "source": "M101",
+        "target": "M102",
+        "kind": "TRANSFERRED_TO",
+        "evidence_ids": [
+          "T102"
+        ]
+      },
+      {
+        "id": "T103",
+        "source": "M102",
+        "target": "M103",
+        "kind": "TRANSFERRED_TO",
+        "evidence_ids": [
+          "T103"
+        ]
+      }
+    ],
+    "highlight_edge_ids": [
+      "E101",
+      "E102"
+    ],
+    "truncated": false
+  },
+  "evidence": [
+    {
+      "id": "T104",
+      "kind": "transaction",
+      "label": "Chuyển tiền",
+      "ts": "2026-11-26T13:20:00Z",
+      "entity_ids": [
+        "M101",
+        "M104"
+      ],
+      "amount_vnd": 900000
+    },
+    {
+      "id": "T101",
+      "kind": "transaction",
+      "label": "Chuyển tiền",
+      "ts": "2026-11-26T13:36:00Z",
+      "entity_ids": [
+        "V001",
+        "M101"
+      ],
+      "amount_vnd": 18000000
+    },
+    {
+      "id": "T102",
+      "kind": "transaction",
+      "label": "Chuyển tiền",
+      "ts": "2026-11-26T13:42:00Z",
+      "entity_ids": [
+        "M101",
+        "M102"
+      ],
+      "amount_vnd": 14500000
+    },
+    {
+      "id": "T103",
+      "kind": "transaction",
+      "label": "Chuyển tiền",
+      "ts": "2026-11-26T13:48:00Z",
+      "entity_ids": [
+        "M102",
+        "M103"
+      ],
+      "amount_vnd": 9600000
+    },
+    {
+      "id": "E101",
+      "kind": "device_event",
+      "label": "Sử dụng thiết bị",
+      "ts": "2026-11-26T13:50:00Z",
+      "entity_ids": [
+        "M102",
+        "D007"
+      ],
+      "amount_vnd": null
+    },
+    {
+      "id": "E102",
+      "kind": "device_event",
+      "label": "Sử dụng thiết bị",
+      "ts": "2026-11-26T13:51:00Z",
+      "entity_ids": [
+        "M103",
+        "D007"
+      ],
+      "amount_vnd": null
+    }
+  ],
+  "findings": [
+    {
+      "rule": "shared_device",
+      "text": "Các tài khoản trong hồ sơ có cùng thiết bị.",
+      "points": 25,
+      "evidence_ids": [
+        "E101",
+        "E102"
+      ]
+    }
+  ]
+}

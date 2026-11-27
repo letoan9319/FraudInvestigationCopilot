@@ -1,0 +1,47 @@
+{
+  "A01": {
+    "rule": "shared_device",
+    "points": 25,
+    "evidence": [
+      "E101",
+      "E102"
+    ]
+  },
+  "A02": {
+    "rule": "fan_in",
+    "points": 20,
+    "evidence": [
+      "T201",
+      "T202",
+      "T203",
+      "T204"
+    ]
+  },
+  "A03": {
+    "rule": "fan_out",
+    "points": 20,
+    "evidence": [
+      "T301",
+      "T302",
+      "T303",
+      "T304"
+    ]
+  },
+  "A04": {
+    "rule": "cycle",
+    "points": 20,
+    "evidence": [
+      "T401",
+      "T402",
+      "T403"
+    ]
+  },
+  "A05": {
+    "rule": "new_device",
+    "points": 15,
+    "evidence": [
+      "E501",
+      "T501"
+    ]
+  }
+}

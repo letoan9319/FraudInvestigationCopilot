@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local demo builds and browser runs
+node_modules/
+data/*.sqlite
+test-results/
+playwright-report/

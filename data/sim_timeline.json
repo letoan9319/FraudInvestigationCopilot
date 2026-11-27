@@ -1,0 +1,5 @@
+[
+  {"after_seconds": 0, "transactions": [["T1","V","M1",15000000,-18]]},
+  {"after_seconds": 1, "transactions": [["T2","M1","M2",3500000,-15],["T3","M1","M3",4000000,-12]], "device_events": [["E1","M2","D1",-11],["E2","M3","D1",-10]]},
+  {"after_seconds": 2.5, "transactions": [["T4","M1","M4",5500000,-8],["T5","M4","M5",4700000,-5]]}
+]

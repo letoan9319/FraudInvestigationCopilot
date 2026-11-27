@@ -1,0 +1,675 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "AlertSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "root_account_id": {
+          "title": "Root Account Id",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "seed",
+            "simulator"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "as_of": {
+          "format": "date-time",
+          "title": "As Of",
+          "type": "string"
+        },
+        "score": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Score",
+          "type": "integer"
+        },
+        "severity": {
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ],
+          "title": "Severity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "root_account_id",
+        "origin",
+        "as_of",
+        "score",
+        "severity"
+      ],
+      "title": "AlertSummary",
+      "type": "object"
+    },
+    "Ask": {
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "not": {
+            "required": [
+              "quick_plan"
+            ]
+          },
+          "properties": {
+            "prompt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "prompt"
+          ]
+        },
+        {
+          "not": {
+            "required": [
+              "prompt"
+            ]
+          },
+          "properties": {
+            "quick_plan": {
+              "not": {
+                "type": "null"
+              }
+            }
+          },
+          "required": [
+            "quick_plan"
+          ]
+        }
+      ],
+      "properties": {
+        "alert_id": {
+          "title": "Alert Id",
+          "type": "string"
+        },
+        "snapshot_revision": {
+          "title": "Snapshot Revision",
+          "type": "string"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "quick_plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Plan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "alert_id",
+        "snapshot_revision"
+      ],
+      "title": "Ask",
+      "type": "object"
+    },
+    "CaseRef": {
+      "additionalProperties": false,
+      "properties": {
+        "alert_id": {
+          "title": "Alert Id",
+          "type": "string"
+        },
+        "snapshot_revision": {
+          "title": "Snapshot Revision",
+          "type": "string"
+        }
+      },
+      "required": [
+        "alert_id",
+        "snapshot_revision"
+      ],
+      "title": "CaseRef",
+      "type": "object"
+    },
+    "CaseView": {
+      "additionalProperties": false,
+      "properties": {
+        "snapshot_revision": {
+          "title": "Snapshot Revision",
+          "type": "string"
+        },
+        "alert": {
+          "$ref": "#/$defs/AlertSummary"
+        },
+        "reported_context": {
+          "title": "Reported Context",
+          "type": "string"
+        },
+        "graph": {
+          "$ref": "#/$defs/Graph"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "snapshot_revision",
+        "alert",
+        "reported_context",
+        "graph",
+        "evidence",
+        "findings"
+      ],
+      "title": "CaseView",
+      "type": "object"
+    },
+    "Edge": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "TRANSFERRED_TO",
+            "USED_DEVICE",
+            "CONNECTED_FROM_IP"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "target",
+        "kind",
+        "evidence_ids"
+      ],
+      "title": "Edge",
+      "type": "object"
+    },
+    "Empty": {
+      "additionalProperties": false,
+      "properties": {},
+      "title": "Empty",
+      "type": "object"
+    },
+    "Error": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "request_id"
+      ],
+      "title": "Error",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "transaction",
+            "device_event",
+            "ip_event"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "entity_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Entity Ids",
+          "type": "array"
+        },
+        "amount_vnd": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount Vnd"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "ts",
+        "entity_ids"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "points": {
+          "title": "Points",
+          "type": "integer"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rule",
+        "text",
+        "points",
+        "evidence_ids"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "Graph": {
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/Node"
+          },
+          "maxItems": 60,
+          "title": "Nodes",
+          "type": "array"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/Edge"
+          },
+          "maxItems": 120,
+          "title": "Edges",
+          "type": "array"
+        },
+        "highlight_edge_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Highlight Edge Ids",
+          "type": "array"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "nodes",
+        "edges",
+        "highlight_edge_ids",
+        "truncated"
+      ],
+      "title": "Graph",
+      "type": "object"
+    },
+    "Health": {
+      "additionalProperties": false,
+      "properties": {
+        "ready": {
+          "title": "Ready",
+          "type": "boolean"
+        },
+        "build": {
+          "title": "Build",
+          "type": "string"
+        },
+        "dataset_version": {
+          "title": "Dataset Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ready",
+        "build",
+        "dataset_version"
+      ],
+      "title": "Health",
+      "type": "object"
+    },
+    "Investigation": {
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/CaseView"
+        },
+        "plan": {
+          "$ref": "#/$defs/Plan"
+        },
+        "plan_source": {
+          "enum": [
+            "gemini",
+            "deepseek",
+            "template",
+            "quick_action"
+          ],
+          "title": "Plan Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result",
+        "plan",
+        "plan_source"
+      ],
+      "title": "Investigation",
+      "type": "object"
+    },
+    "Node": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "account",
+            "device",
+            "ip"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "label"
+      ],
+      "title": "Node",
+      "type": "object"
+    },
+    "Plan": {
+      "additionalProperties": false,
+      "properties": {
+        "intent": {
+          "enum": [
+            "trace_flow",
+            "shared_device",
+            "cycle",
+            "case_summary"
+          ],
+          "title": "Intent",
+          "type": "string"
+        },
+        "root_account_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Root Account Id",
+          "type": "string"
+        },
+        "window_hours": {
+          "default": 24,
+          "enum": [
+            1,
+            6,
+            24,
+            72
+          ],
+          "title": "Window Hours",
+          "type": "integer"
+        },
+        "max_hops": {
+          "default": 3,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Max Hops",
+          "type": "integer"
+        },
+        "include_shared_devices": {
+          "default": false,
+          "title": "Include Shared Devices",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "intent",
+        "root_account_id"
+      ],
+      "title": "Plan",
+      "type": "object"
+    },
+    "Report": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "filename": {
+          "title": "Filename",
+          "type": "string"
+        },
+        "markdown": {
+          "title": "Markdown",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "snapshot_revision": {
+          "title": "Snapshot Revision",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "filename",
+        "markdown",
+        "evidence_ids",
+        "snapshot_revision"
+      ],
+      "title": "Report",
+      "type": "object"
+    },
+    "ReportRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "alert_id": {
+          "title": "Alert Id",
+          "type": "string"
+        },
+        "snapshot_revision": {
+          "title": "Snapshot Revision",
+          "type": "string"
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Plan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "alert_id",
+        "snapshot_revision"
+      ],
+      "title": "ReportRequest",
+      "type": "object"
+    },
+    "StartSimulation": {
+      "additionalProperties": false,
+      "properties": {
+        "scenario_id": {
+          "const": "LIVE_POLICE",
+          "title": "Scenario Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scenario_id"
+      ],
+      "title": "StartSimulation",
+      "type": "object"
+    },
+    "Workspace": {
+      "additionalProperties": false,
+      "properties": {
+        "snapshot_revision": {
+          "title": "Snapshot Revision",
+          "type": "string"
+        },
+        "alerts": {
+          "items": {
+            "$ref": "#/$defs/AlertSummary"
+          },
+          "title": "Alerts",
+          "type": "array"
+        },
+        "phase": {
+          "enum": [
+            "idle",
+            "running",
+            "complete"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Run Id"
+        },
+        "default_alert_id": {
+          "title": "Default Alert Id",
+          "type": "string"
+        },
+        "simulation_preview": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Graph"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "snapshot_revision",
+        "alerts",
+        "phase",
+        "run_id",
+        "default_alert_id",
+        "simulation_preview"
+      ],
+      "title": "Workspace",
+      "type": "object"
+    }
+  },
+  "title": "Fraud Investigation Copilot"
+}
