@@ -19,7 +19,8 @@
         "origin": {
           "enum": [
             "seed",
-            "simulator"
+            "simulator",
+            "control"
           ],
           "title": "Origin",
           "type": "string"
@@ -184,6 +185,13 @@
           },
           "title": "Findings",
           "type": "array"
+        },
+        "scope_accounts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Scope Accounts",
+          "type": "array"
         }
       },
       "required": [
@@ -259,6 +267,13 @@
         "request_id": {
           "title": "Request Id",
           "type": "string"
+        },
+        "suggestions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Suggestions",
+          "type": "array"
         }
       },
       "required": [
@@ -623,6 +638,22 @@
           },
           "title": "Alerts",
           "type": "array"
+        },
+        "controls": {
+          "items": {
+            "$ref": "#/$defs/AlertSummary"
+          },
+          "title": "Controls",
+          "type": "array"
+        },
+        "ai_mode": {
+          "default": "template",
+          "enum": [
+            "live",
+            "template"
+          ],
+          "title": "Ai Mode",
+          "type": "string"
         },
         "phase": {
           "enum": [

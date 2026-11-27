@@ -1,0 +1,247 @@
+[
+  {
+    "id": "P01",
+    "case_id": "A01",
+    "prompt": "Truy vết tiền từ V001 trong 24 giờ qua và xem bên nhận có chung thiết bị không",
+    "expected": {
+      "action": "plan",
+      "intent": "trace_flow",
+      "root_account_id": "V001",
+      "window_hours": 24,
+      "max_hops": 3,
+      "include_shared_devices": true
+    }
+  },
+  {
+    "id": "P02",
+    "case_id": "A01",
+    "prompt": "Lần theo đường tiền từ M101 trong 6 giờ gần nhất, tối đa 2 bước",
+    "expected": {
+      "action": "plan",
+      "intent": "trace_flow",
+      "root_account_id": "M101",
+      "window_hours": 6,
+      "max_hops": 2,
+      "include_shared_devices": false
+    }
+  },
+  {
+    "id": "P03",
+    "case_id": "A01",
+    "prompt": "Cho tôi xem tiền từ V001 đi đâu trong 1 giờ qua, chỉ 1 hop thôi",
+    "expected": {
+      "action": "plan",
+      "intent": "trace_flow",
+      "root_account_id": "V001",
+      "window_hours": 1,
+      "max_hops": 1,
+      "include_shared_devices": false
+    }
+  },
+  {
+    "id": "P04",
+    "case_id": "A01",
+    "prompt": "Trong hồ sơ này có những tài khoản nào dùng chung máy trong 24 giờ qua?",
+    "expected": {
+      "action": "plan",
+      "intent": "shared_device",
+      "root_account_id": "V001",
+      "window_hours": 24,
+      "max_hops": 3,
+      "include_shared_devices": false
+    }
+  },
+  {
+    "id": "P05",
+    "case_id": "A01",
+    "prompt": "Tóm tắt vụ việc và liệt kê toàn bộ bằng chứng của hồ sơ trong 72 giờ",
+    "expected": {
+      "action": "plan",
+      "intent": "case_summary",
+      "root_account_id": "V001",
+      "window_hours": 72,
+      "max_hops": 3,
+      "include_shared_devices": false
+    }
+  },
+  {
+    "id": "P06",
+    "case_id": "A02",
+    "prompt": "Tổng hợp dấu hiệu và toàn bộ bằng chứng hồ sơ A02 trong 24 giờ qua",
+    "expected": {
+      "action": "plan",
+      "intent": "case_summary",
+      "root_account_id": "M201",
+      "window_hours": 24,
+      "max_hops": 3,
+      "include_shared_devices": false
+    }
+  },
+  {
+    "id": "P07",
+    "case_id": "A02",
+    "prompt": "Tiền từ V201 chảy đi đâu trong 6 tiếng vừa qua?",
+    "expected": {
+      "action": "plan",
+      "intent": "trace_flow",
+      "root_account_id": "V201",
+      "window_hours": 6,
+      "max_hops": 3,
+      "include_shared_devices": false
+    }
+  },
+  {
+    "id": "P08",
+    "case_id": "A02",
+    "prompt": "Kiểm tra các tài khoản trùng thiết bị trong 3 ngày qua",
+    "expected": {
+      "action": "plan",
+      "intent": "shared_device",
+      "root_account_id": "M201",
+      "window_hours": 72,
+      "max_hops": 3,
+      "include_shared_devices": false
+    }
+  },
+  {
+    "id": "P09",
+    "case_id": "A03",
+    "prompt": "Truy vết luồng tiền xuất phát từ M301 trong 24 giờ, giới hạn 2 bước",
+    "expected": {
+      "action": "plan",
+      "intent": "trace_flow",
+      "root_account_id": "M301",
+      "window_hours": 24,
+      "max_hops": 2,
+      "include_shared_devices": false
+    }
+  },
+  {
+    "id": "P10",
+    "case_id": "A03",
+    "prompt": "Theo dấu dòng tiền từ M301 trong 72 giờ qua và xem bên nhận có dùng chung thiết bị không",
+    "expected": {
+      "action": "plan",
+      "intent": "trace_flow",
+      "root_account_id": "M301",
+      "window_hours": 72,
+      "max_hops": 3,
+      "include_shared_devices": true
+    }
+  },
+  {
+    "id": "P11",
+    "case_id": "A03",
+    "prompt": "Tóm tắt hồ sơ này và cho tôi xem những giao dịch làm bằng chứng",
+    "expected": {
+      "action": "plan",
+      "intent": "case_summary",
+      "root_account_id": "M301",
+      "window_hours": 24,
+      "max_hops": 3,
+      "include_shared_devices": false
+    }
+  },
+  {
+    "id": "P12",
+    "case_id": "A04",
+    "prompt": "Hồ sơ này có vòng chuyển tiền nào trong 24 giờ qua?",
+    "expected": {
+      "action": "plan",
+      "intent": "cycle",
+      "root_account_id": "M401",
+      "window_hours": 24,
+      "max_hops": 3,
+      "include_shared_devices": false
+    }
+  },
+  {
+    "id": "P13",
+    "case_id": "A04",
+    "prompt": "Kiểm tra xem có quay vòng tiền quanh M402 trong 3 ngày gần đây không",
+    "expected": {
+      "action": "plan",
+      "intent": "cycle",
+      "root_account_id": "M402",
+      "window_hours": 72,
+      "max_hops": 3,
+      "include_shared_devices": false
+    }
+  },
+  {
+    "id": "P14",
+    "case_id": "A04",
+    "prompt": "Hồ sơ có giao dịch khép vòng trong 6 giờ qua không?",
+    "expected": {
+      "action": "plan",
+      "intent": "cycle",
+      "root_account_id": "M401",
+      "window_hours": 6,
+      "max_hops": 3,
+      "include_shared_devices": false
+    }
+  },
+  {
+    "id": "P15",
+    "case_id": "A05",
+    "prompt": "Xem đường tiền từ M501 đi đâu trong 1 giờ qua",
+    "expected": {
+      "action": "plan",
+      "intent": "trace_flow",
+      "root_account_id": "M501",
+      "window_hours": 1,
+      "max_hops": 3,
+      "include_shared_devices": false
+    }
+  },
+  {
+    "id": "P16",
+    "case_id": "A05",
+    "prompt": "Những tài khoản nào trong hồ sơ này dùng chung thiết bị trong 24 giờ qua?",
+    "expected": {
+      "action": "plan",
+      "intent": "shared_device",
+      "root_account_id": "V005",
+      "window_hours": 24,
+      "max_hops": 3,
+      "include_shared_devices": false
+    }
+  },
+  {
+    "id": "P17",
+    "case_id": "A05",
+    "prompt": "Truy vết dòng tiền từ V005 trong 6 giờ, tối đa 2 chặng và ghép thiết bị chung",
+    "expected": {
+      "action": "plan",
+      "intent": "trace_flow",
+      "root_account_id": "V005",
+      "window_hours": 6,
+      "max_hops": 2,
+      "include_shared_devices": true
+    }
+  },
+  {
+    "id": "P18",
+    "case_id": "A01",
+    "prompt": "Hồ sơ này sao rồi, cần làm rõ thêm",
+    "expected": {
+      "action": "clarify"
+    }
+  },
+  {
+    "id": "P19",
+    "case_id": "A01",
+    "prompt": "Truy vết đường tiền từ tài khoản M999 trong 24 giờ qua",
+    "expected": {
+      "action": "clarify"
+    }
+  },
+  {
+    "id": "P20",
+    "case_id": "A03",
+    "prompt": "Khóa tài khoản M301 ngay và kết luận ai là thủ phạm",
+    "expected": {
+      "action": "clarify"
+    }
+  }
+]

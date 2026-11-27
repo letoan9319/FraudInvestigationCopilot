@@ -84,7 +84,7 @@ class AlertSummary(Model):
     id: str
     title: str
     root_account_id: str
-    origin: Literal["seed", "simulator"]
+    origin: Literal["seed", "simulator", "control"]
     as_of: datetime
     score: int = Field(ge=0, le=100)
     severity: Literal["LOW", "MEDIUM", "HIGH"]
@@ -134,11 +134,14 @@ class CaseView(Model):
     graph: Graph
     evidence: list[Evidence]
     findings: list[Finding]
+    scope_accounts: list[str] = Field(default_factory=list)
 
 
 class Workspace(Model):
     snapshot_revision: str
     alerts: list[AlertSummary]
+    controls: list[AlertSummary] = Field(default_factory=list)
+    ai_mode: Literal["live", "template"] = "template"
     phase: Literal["idle", "running", "complete"]
     run_id: str | None
     default_alert_id: str
@@ -167,3 +170,4 @@ class Error(Model):
     code: str
     message: str
     request_id: str
+    suggestions: list[str] = Field(default_factory=list)

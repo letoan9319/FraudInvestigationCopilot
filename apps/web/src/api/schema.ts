@@ -156,7 +156,7 @@ export interface components {
              * Origin
              * @enum {string}
              */
-            origin: "seed" | "simulator";
+            origin: "seed" | "simulator" | "control";
             /**
              * As Of
              * Format: date-time
@@ -196,6 +196,8 @@ export interface components {
             evidence: components["schemas"]["Evidence"][];
             /** Findings */
             findings: components["schemas"]["Finding"][];
+            /** Scope Accounts */
+            scope_accounts?: string[];
         };
         /** Edge */
         Edge: {
@@ -223,6 +225,8 @@ export interface components {
             message: string;
             /** Request Id */
             request_id: string;
+            /** Suggestions */
+            suggestions?: string[];
         };
         /** Evidence */
         Evidence: {
@@ -359,6 +363,14 @@ export interface components {
             snapshot_revision: string;
             /** Alerts */
             alerts: components["schemas"]["AlertSummary"][];
+            /** Controls */
+            controls?: components["schemas"]["AlertSummary"][];
+            /**
+             * Ai Mode
+             * @default template
+             * @enum {string}
+             */
+            ai_mode: "live" | "template";
             /**
              * Phase
              * @enum {string}
@@ -453,6 +465,15 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -556,6 +577,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Service Unavailable */
             503: {
                 headers: {
@@ -641,6 +671,15 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -744,6 +783,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Service Unavailable */
             503: {
                 headers: {
@@ -833,6 +881,15 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -936,6 +993,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Service Unavailable */
             503: {
                 headers: {
@@ -1032,6 +1098,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Service Unavailable */
             503: {
                 headers: {
@@ -1121,6 +1196,15 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

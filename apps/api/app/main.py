@@ -1,3 +1,5 @@
+import json
+import logging
 import os
 import secrets
 import sqlite3
@@ -6,6 +8,7 @@ from collections.abc import Callable
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -16,7 +19,11 @@ from fastapi.staticfiles import StaticFiles
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from starlette.exceptions import HTTPException
 
+from .ai.budget import Budget, QuotaExceeded
 from .ai.planner import Clarify, check_scope, resolve
+from .ai.providers import PlannerProvider
+from .ai.providers.deepseek import DeepSeekProvider
+from .ai.providers.gemini import GeminiProvider
 from .contracts import (
     Ask,
     CaseView,
@@ -40,8 +47,36 @@ COOKIE = "fraud_demo"
 TTL = 7200
 PREFIX = "/api/v1"
 
+api_logger = logging.getLogger("fraud_copilot.api")
+_UNSET = object()
 
-def create_app(dataset: Path | None = None, clock: Callable[[], float] = time.time) -> FastAPI:
+
+def _first_header_hop(value: str | None) -> str:
+    if not value:
+        return ""
+    return value.split(",")[0].strip()
+
+
+def _expected_origin(request: Request) -> tuple[str, str]:
+    trust_proxy = os.getenv("TRUST_PROXY_HEADERS", "true").strip().lower() == "true"
+    if trust_proxy:
+        proto = _first_header_hop(request.headers.get("x-forwarded-proto")) or request.url.scheme
+        host = (
+            _first_header_hop(request.headers.get("x-forwarded-host"))
+            or _first_header_hop(request.headers.get("host"))
+            or request.url.netloc
+        )
+        return proto.lower(), host.lower()
+    return request.url.scheme.lower(), request.url.netloc.lower()
+
+
+def create_app(
+    dataset: Path | None = None,
+    clock: Callable[[], float] = time.time,
+    gemini: PlannerProvider | None | object = _UNSET,
+    deepseek: PlannerProvider | None | object = _UNSET,
+    budget: Budget | None = None,
+) -> FastAPI:
     path = dataset or ROOT / "data/demo.sqlite"
     static = ROOT / "apps/web/dist"
     secure = os.getenv("COOKIE_SECURE", "false").lower() == "true"
@@ -52,6 +87,17 @@ def create_app(dataset: Path | None = None, clock: Callable[[], float] = time.ti
     seed: dict[str, Case] = {}
     version = "unavailable"
     timeline = Timeline(ROOT / "data/sim_timeline.json")
+
+    gemini_provider: PlannerProvider | None = (
+        GeminiProvider.from_env() if gemini is _UNSET else gemini  # type: ignore[assignment]
+    )
+    deepseek_provider: PlannerProvider | None = (
+        DeepSeekProvider.from_env() if deepseek is _UNSET else deepseek  # type: ignore[assignment]
+    )
+    ai_budget = budget if budget is not None else Budget()
+    gemini_active = gemini_provider is not None and bool(getattr(gemini_provider, "configured", True))
+    deepseek_active = deepseek_provider is not None and bool(getattr(deepseek_provider, "configured", True))
+    ai_mode: Literal["live", "template"] = "live" if (gemini_active or deepseek_active) else "template"
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -66,38 +112,73 @@ def create_app(dataset: Path | None = None, clock: Callable[[], float] = time.ti
         title="Fraud Investigation Copilot",
         version="0.1.0",
         lifespan=lifespan,
-        responses={code: {"model": Error} for code in [401, 403, 404, 409, 413, 415, 422, 503]},
+        responses={code: {"model": Error} for code in [401, 403, 404, 409, 413, 415, 422, 429, 503]},
     )
 
-    def fail(request: Request, status: int, code: str, message: str) -> JSONResponse:
-        payload = Error(code=code, message=message, request_id=request.state.request_id)
+    def fail(
+        request: Request,
+        status: int,
+        code: str,
+        message: str,
+        suggestions: list[str] | None = None,
+    ) -> JSONResponse:
+        payload = Error(
+            code=code,
+            message=message,
+            request_id=request.state.request_id,
+            suggestions=list(suggestions or []),
+        )
         return JSONResponse(
             payload.model_dump(),
             status_code=status,
             headers={"Cache-Control": "no-store", "X-Request-ID": request.state.request_id},
         )
 
+    def log_api_request(request: Request, status_code: int, started: float) -> None:
+        if not request.url.path.startswith(PREFIX):
+            return
+        latency_ms = round((time.perf_counter() - started) * 1000.0, 2)
+        record = {
+            "request_id": request.state.request_id,
+            "method": request.method,
+            "path": request.url.path,
+            "status": status_code,
+            "latency_ms": latency_ms,
+            "plan_source": getattr(request.state, "plan_source", None),
+        }
+        api_logger.info(json.dumps(record, ensure_ascii=False))
+
     @app.middleware("http")
     async def envelope(request: Request, call_next):
+        started = time.perf_counter()
         request.state.request_id = uuid4().hex
+        request.state.plan_source = None
+        res: Response | None = None
         if request.url.path.startswith(PREFIX) and request.method == "POST":
             origin = request.headers.get("origin")
-            if origin and (urlsplit(origin).scheme, urlsplit(origin).netloc) != (
-                request.url.scheme,
-                request.url.netloc,
-            ):
-                return fail(request, 403, "origin", "Nguồn yêu cầu không khớp.")
-            size = request.headers.get("content-length", "")
-            if not size.isdigit() or int(size) > 8192 or "transfer-encoding" in request.headers:
-                return fail(
-                    request, 413, "body_size", "Yêu cầu JSON phải có kích thước xác định, tối đa 8 KB."
-                )
-            if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
-                return fail(request, 415, "content_type", "Yêu cầu nội dung JSON.")
-        res = await call_next(request)
+            if origin:
+                parsed = urlsplit(origin)
+                if (parsed.scheme.lower(), parsed.netloc.lower()) != _expected_origin(request):
+                    res = fail(request, 403, "origin", "Nguồn yêu cầu không khớp.")
+            if res is None:
+                size = request.headers.get("content-length", "")
+                if not size.isdigit() or int(size) > 8192 or "transfer-encoding" in request.headers:
+                    res = fail(
+                        request,
+                        413,
+                        "body_size",
+                        "Yêu cầu JSON phải có kích thước xác định, tối đa 8 KB.",
+                    )
+            if res is None:
+                content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
+                if content_type != "application/json":
+                    res = fail(request, 415, "content_type", "Yêu cầu nội dung JSON.")
+        if res is None:
+            res = await call_next(request)
         res.headers["X-Request-ID"] = request.state.request_id
         if request.url.path.startswith(PREFIX):
             res.headers["Cache-Control"] = "no-store"
+        log_api_request(request, res.status_code, started)
         return res
 
     @app.exception_handler(HTTPException)
@@ -110,7 +191,11 @@ def create_app(dataset: Path | None = None, clock: Callable[[], float] = time.ti
 
     @app.exception_handler(Clarify)
     async def clarify(request: Request, exc: Clarify):
-        return fail(request, 422, "clarify", str(exc))
+        return fail(request, 422, "clarify", str(exc), suggestions=exc.suggestions)
+
+    @app.exception_handler(QuotaExceeded)
+    async def quota_exceeded(request: Request, exc: QuotaExceeded):
+        return fail(request, 429, "ai_quota_exceeded", str(exc), suggestions=exc.suggestions)
 
     def session(request: Request, create: bool = False) -> Session:
         if "A01" not in seed:
@@ -141,7 +226,8 @@ def create_app(dataset: Path | None = None, clock: Callable[[], float] = time.ti
 
     def workspace(state: Session) -> Workspace:
         rev, phase, run, live = snapshot(state)
-        alerts = [summary(case) for case in seed.values()]
+        alerts = [summary(case) for case in seed.values() if case.origin == "seed"]
+        controls = [summary(case) for case in seed.values() if case.origin == "control"]
         preview = None
         if live:
             result = execute(live, Plan(intent="case_summary", root_account_id=live.root), rev)
@@ -151,14 +237,17 @@ def create_app(dataset: Path | None = None, clock: Callable[[], float] = time.ti
         return Workspace(
             snapshot_revision=rev,
             alerts=alerts,
+            controls=controls,
+            ai_mode=ai_mode,
             phase=phase,
             run_id=run,
             default_alert_id="A01",
             simulation_preview=preview,
         )
 
-    def scoped(request: Request, cid: str, requested_rev: str) -> Case:
-        rev, _, _, live = snapshot(session(request))
+    def scoped(request: Request, cid: str, requested_rev: str, state: Session | None = None) -> Case:
+        active_state = state if state is not None else session(request)
+        rev, _, _, live = snapshot(active_state)
         if rev != requested_rev:
             raise HTTPException(409, "Dữ liệu phiên đã đổi. Vui lòng tải lại hồ sơ.")
         if live and live.id == cid and summary(live).severity == "HIGH":
@@ -190,8 +279,17 @@ def create_app(dataset: Path | None = None, clock: Callable[[], float] = time.ti
 
     @app.post(PREFIX + "/investigations", response_model=Investigation)
     def investigate(request: Request, body: Ask):
-        case = scoped(request, body.alert_id, body.snapshot_revision)
-        plan, source = resolve(case, body)
+        state = session(request)
+        case = scoped(request, body.alert_id, body.snapshot_revision, state=state)
+        plan, source = resolve(
+            case,
+            body,
+            sid=state.sid,
+            budget=ai_budget,
+            gemini=gemini_provider,
+            deepseek=deepseek_provider,
+        )
+        request.state.plan_source = source
         return Investigation(
             result=execute(case, plan, body.snapshot_revision), plan=plan, plan_source=source
         )

@@ -27,7 +27,10 @@ jobs:
       - run: npm --prefix apps/web run e2e
       - run: docker build -t fraud-copilot:ci .
       - run: docker run --rm -d --name copilot-smoke -p 127.0.0.1:18081:8080 fraud-copilot:ci
-      - run: curl --fail --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:18081/healthz
+      - run: curl --fail --retry 15 --retry-all-errors --retry-delay 1 http://127.0.0.1:18081/healthz
       - run: curl --fail --json '{}' http://127.0.0.1:18081/api/v1/session
+      - run: curl --fail -H "X-Forwarded-Proto: https" -H "Origin: https://127.0.0.1:18081" --json '{}' http://127.0.0.1:18081/api/v1/session
+      - if: failure()
+        run: docker ps -a && docker logs copilot-smoke || true
       - if: always()
         run: docker stop copilot-smoke || true

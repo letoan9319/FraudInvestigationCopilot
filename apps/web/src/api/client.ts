@@ -2,13 +2,21 @@ import type { components } from "./schema";
 
 type Schema = components["schemas"];
 export type Workspace = Schema["Workspace"];
+export type AlertSummary = Schema["AlertSummary"];
 export type CaseView = Schema["CaseView"];
+export type Evidence = Schema["Evidence"];
+export type Finding = Schema["Finding"];
 export type Graph = Schema["Graph"];
 export type Plan = Schema["Plan"];
 export type Report = Schema["Report"];
+export type Investigation = Schema["Investigation"];
 
 export class ApiError extends Error {
-  constructor(readonly status: number, message: string) { super(message); }
+  readonly suggestions: string[];
+  constructor(readonly status: number, message: string, suggestions: string[] = []) {
+    super(message);
+    this.suggestions = suggestions;
+  }
 }
 
 async function request<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
@@ -20,7 +28,10 @@ async function request<T>(path: string, body?: object, signal?: AbortSignal): Pr
   });
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
-    throw new ApiError(response.status, error.message ?? "Không thể tải dữ liệu.");
+    const suggestions = Array.isArray(error.suggestions)
+      ? error.suggestions.filter((item: unknown): item is string => typeof item === "string")
+      : [];
+    throw new ApiError(response.status, error.message ?? "Không thể tải dữ liệu.", suggestions);
   }
   return response.json();
 }
@@ -30,7 +41,7 @@ export const api = {
   workspace: (signal?: AbortSignal) => request<Workspace>("/workspace", undefined, signal),
   view: (id: string, revision: string, signal?: AbortSignal) =>
     request<CaseView>(`/alerts/${encodeURIComponent(id)}?snapshot_revision=${encodeURIComponent(revision)}`, undefined, signal),
-  investigate: (body: Schema["Ask"]) => request<Schema["Investigation"]>("/investigations", body),
+  investigate: (body: Schema["Ask"]) => request<Investigation>("/investigations", body),
   report: (body: Schema["ReportRequest"]) => request<Report>("/reports", body),
   start: () => request<Workspace>("/simulations", { scenario_id: "LIVE_POLICE" }),
   reset: () => request<Workspace>("/reset", {}),

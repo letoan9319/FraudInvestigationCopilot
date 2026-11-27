@@ -4,6 +4,7 @@
   "cases": [
     {
       "id": "A01",
+      "kind": "alert",
       "title": "Giả danh công an",
       "root": "V001",
       "context": "V001 báo cáo đã chuyển tiền theo yêu cầu của một người tự xưng là công an.",
@@ -54,6 +55,7 @@
     },
     {
       "id": "A02",
+      "kind": "alert",
       "title": "Làm nhiệm vụ online",
       "root": "M201",
       "context": "Bốn tài khoản báo cáo đã chuyển tiền tới cùng một nơi để nhận hoa hồng.",
@@ -90,6 +92,7 @@
     },
     {
       "id": "A03",
+      "kind": "alert",
       "title": "Giả mạo cửa hàng",
       "root": "M301",
       "context": "Hồ sơ tiếp nhận phản ánh về khoản đặt cọc cho một cửa hàng giả lập.",
@@ -126,6 +129,7 @@
     },
     {
       "id": "A04",
+      "kind": "alert",
       "title": "Mời đầu tư qua nhóm kín",
       "root": "M401",
       "context": "Người báo cáo đề nghị kiểm tra các khoản chuyển quanh nhóm tài khoản nhận vốn.",
@@ -155,6 +159,7 @@
     },
     {
       "id": "A05",
+      "kind": "alert",
       "title": "Giả danh chăm sóc khách hàng",
       "root": "V005",
       "context": "V005 báo cáo có giao dịch đi sau khi xuất hiện một thiết bị lạ.",
@@ -200,6 +205,276 @@
           "M502",
           "IP-PUBLIC",
           -4
+        ]
+      ]
+    },
+    {
+      "id": "C01",
+      "kind": "control",
+      "title": "Cửa hàng tạp hóa POS hợp lệ",
+      "root": "MC01",
+      "context": "Cửa hàng tạp hóa MC01 nhận 5 thanh toán bán lẻ qua máy POS DPOS01 và kết chuyển quyết toán về SC01.",
+      "account_kinds": {
+        "MC01": "merchant",
+        "SC01": "settlement"
+      },
+      "merchants": [
+        {
+          "id": "MCH-C01",
+          "account_id": "MC01",
+          "settlement_account_id": "SC01",
+          "category": "grocery"
+        }
+      ],
+      "transactions": [
+        [
+          "TC101",
+          "UC11",
+          "MC01",
+          65000,
+          -22,
+          "COMPLETED",
+          "POS"
+        ],
+        [
+          "TC102",
+          "UC12",
+          "MC01",
+          120000,
+          -18,
+          "COMPLETED",
+          "POS"
+        ],
+        [
+          "TC103",
+          "UC13",
+          "MC01",
+          45000,
+          -14,
+          "COMPLETED",
+          "POS"
+        ],
+        [
+          "TC104",
+          "UC14",
+          "MC01",
+          180000,
+          -9,
+          "COMPLETED",
+          "POS"
+        ],
+        [
+          "TC105",
+          "UC15",
+          "MC01",
+          95000,
+          -5,
+          "COMPLETED",
+          "POS"
+        ],
+        [
+          "TC106",
+          "MC01",
+          "SC01",
+          505000,
+          -2,
+          "COMPLETED",
+          "SETTLEMENT"
+        ]
+      ],
+      "device_events": [
+        [
+          "EC101",
+          "MC01",
+          "DPOS01",
+          -15
+        ],
+        [
+          "EC102",
+          "SC01",
+          "DPOS01",
+          -3
+        ]
+      ]
+    },
+    {
+      "id": "C02",
+      "kind": "control",
+      "title": "Chi hộ lương định kỳ",
+      "root": "PC02",
+      "context": "Tài khoản chi hộ lương PC02 thanh toán lương định kỳ trong 10 phút tới 4 nhân viên.",
+      "account_kinds": {
+        "PC02": "payroll"
+      },
+      "transactions": [
+        [
+          "TC201",
+          "PC02",
+          "EC21",
+          14500000,
+          -14,
+          "COMPLETED",
+          "PAYROLL"
+        ],
+        [
+          "TC202",
+          "PC02",
+          "EC22",
+          16200000,
+          -11,
+          "COMPLETED",
+          "PAYROLL"
+        ],
+        [
+          "TC203",
+          "PC02",
+          "EC23",
+          12800000,
+          -8,
+          "COMPLETED",
+          "PAYROLL"
+        ],
+        [
+          "TC204",
+          "PC02",
+          "EC24",
+          18000000,
+          -5,
+          "COMPLETED",
+          "PAYROLL"
+        ]
+      ]
+    },
+    {
+      "id": "C03",
+      "kind": "control",
+      "title": "Hoàn tiền đơn hàng thương mại",
+      "root": "UC03",
+      "context": "Khách hàng UC03 thanh toán đơn hàng qua MC03 và đối tác XC03 thực hiện hoàn tiền về lại UC03.",
+      "account_kinds": {
+        "MC03": "merchant"
+      },
+      "transactions": [
+        [
+          "TC301",
+          "UC03",
+          "MC03",
+          2400000,
+          -28,
+          "COMPLETED",
+          "TRANSFER"
+        ],
+        [
+          "TC302",
+          "MC03",
+          "XC03",
+          2400000,
+          -18,
+          "COMPLETED",
+          "TRANSFER"
+        ],
+        [
+          "TC303",
+          "XC03",
+          "UC03",
+          2400000,
+          -7,
+          "COMPLETED",
+          "REFUND"
+        ]
+      ]
+    },
+    {
+      "id": "C04",
+      "kind": "control",
+      "title": "Trùng Wi-Fi quán cà phê công cộng",
+      "root": "UC04",
+      "context": "Ba tài khoản dùng chung Wi-Fi quán cà phê IP-CAFE-01 với thiết bị riêng biệt và chuyển khoản bình thường.",
+      "transactions": [
+        [
+          "TC401",
+          "UC04",
+          "UC41",
+          350000,
+          -16,
+          "COMPLETED",
+          "TRANSFER"
+        ]
+      ],
+      "device_events": [
+        [
+          "EC401",
+          "UC04",
+          "DC401",
+          -20
+        ],
+        [
+          "EC402",
+          "UC41",
+          "DC402",
+          -15
+        ],
+        [
+          "EC403",
+          "UC42",
+          "DC403",
+          -12
+        ]
+      ],
+      "ip_events": [
+        [
+          "IC401",
+          "UC04",
+          "IP-CAFE-01",
+          -19
+        ],
+        [
+          "IC402",
+          "UC41",
+          "IP-CAFE-01",
+          -14
+        ],
+        [
+          "IC403",
+          "UC42",
+          "IP-CAFE-01",
+          -11
+        ]
+      ]
+    },
+    {
+      "id": "C05",
+      "kind": "control",
+      "title": "Giao dịch lệch ngược trình tự thời gian",
+      "root": "UC05",
+      "context": "Các khoản chuyển giữa UC05, MC05, XC05, YC05 xảy ra lệch ngược trình tự thời gian, không nối tiếp dòng tiền.",
+      "transactions": [
+        [
+          "TC501",
+          "UC05",
+          "MC05",
+          4500000,
+          -8,
+          "COMPLETED",
+          "TRANSFER"
+        ],
+        [
+          "TC502",
+          "MC05",
+          "XC05",
+          4200000,
+          -35,
+          "COMPLETED",
+          "TRANSFER"
+        ],
+        [
+          "TC503",
+          "XC05",
+          "YC05",
+          3900000,
+          -50,
+          "COMPLETED",
+          "TRANSFER"
         ]
       ]
     }

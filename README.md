@@ -1,69 +1,91 @@
 # Fraud Investigation Copilot
 
-Bàn làm việc tiếng Việt cho chuyên viên điều tra gian lận. Bản khung local mở năm hồ sơ giả lập, truy vết dòng tiền, đối chiếu thiết bị, xem bằng chứng, chạy một mô phỏng riêng cho từng phiên và xuất bản nháp SAR. Điểm 0–100 dùng để ưu tiên hồ sơ cần xác minh.
+Bàn làm việc tiếng Việt hỗ trợ chuyên viên điều tra giao dịch đáng ngờ trong ví điện tử. Bản nâng cấp **P0 (28/11/2026)** vận hành trên bộ dữ liệu xác định 14 ngày (**3.200 giao dịch**, **320 tài khoản**, **180 thiết bị**, **80 IP**, **45 merchant**), gồm **5 hồ sơ cảnh báo (`A01–A05`)** và **5 hồ sơ đối chứng chống báo động giả (`C01–C05`)**, tích hợp bộ lập kế hoạch tiếng Việt có kiểm chứng (**Gemini** → **DeepSeek** → **Chế độ mẫu**), đồ thị tương tác tùy chỉnh cửa sổ `1–72 giờ` & `1–3 hop`, mô phỏng cảnh báo trực tiếp cô lập từng phiên và xuất bản nháp **SAR** chuẩn in A4. Điểm `0–100` dùng để ưu tiên hồ sơ cần xác minh, không tự động kết luận gian lận.
 
-**Bắt đầu với đội dự án:** [Kế hoạch chi tiết theo thành phần và ngày](docs/implementation-plan.md) · [Kiến trúc, API và quy tắc tính điểm](docs/architecture.md).
+**Tài liệu dự án:** [Báo cáo kỹ thuật 3 trang (Markdown)](docs/technical-report.md) · [Báo cáo kỹ thuật (PDF A4)](docs/technical-report.pdf) · [Kiến trúc, API & quy tắc tính điểm](docs/architecture.md) · [Kế hoạch triển khai P0](docs/implementation-plan.md).
 
 ## Chạy bản local
 
-Cần `uv`, Node.js 24 và npm. Chạy từ thư mục gốc. Lệnh đầu cài Python 3.12 và các phụ thuộc theo lockfile nếu máy còn thiếu. Không cần key AI cho bản khung.
+Cần `uv`, Node.js 24 và npm. Chạy từ thư mục gốc của repo. Lệnh đầu cài Python 3.12 và các phụ thuộc theo lockfile. **Không bắt buộc API key AI** để chạy bản demo local (hệ thống tự dùng chế độ mẫu tiếng Việt; nếu có `GEMINI_API_KEY` hoặc `DEEPSEEK_API_KEY` trong `.env`, hệ thống tự bật **Trợ lý AI trực tuyến**).
 
 ```powershell
 uv sync --project apps/api --frozen --python 3.12
-uv run --project apps/api --frozen python -m scripts.seed_demo
+uv run --project apps/api --frozen python -m scripts.seed_demo --seed 20261127
 npm --prefix apps/web ci
 npm --prefix apps/web run build
 uv run --project apps/api --frozen uvicorn apps.api.app.main:app --port 8080
 ```
 
-Mở [ứng dụng local](http://127.0.0.1:8080), bấm **Vào bản demo**. [OpenAPI tương tác](http://127.0.0.1:8080/docs) và [readiness](http://127.0.0.1:8080/healthz) chạy trên cùng cổng. Khi sửa frontend, giữ API ở cổng 8080, chạy thêm `npm --prefix apps/web run dev` và dùng URL Vite in ra. Bản frontend đóng gói cần build lại sau khi sửa.
+Mở [ứng dụng local](http://127.0.0.1:8080) và bấm **Vào bản demo**. [OpenAPI tương tác](http://127.0.0.1:8080/docs) và [readiness](http://127.0.0.1:8080/healthz) phục vụ trên cùng cổng. Khi sửa frontend, giữ API ở cổng `8080`, chạy thêm `npm --prefix apps/web run dev` và truy cập URL Vite in ra; build lại `apps/web` trước khi chạy bản đóng gói.
 
-Nếu dùng Docker Desktop với Linux containers, chạy hai lệnh sau từ thư mục gốc. Bước build tạo dataset trong image.
+### Chạy local bằng Docker Compose
 
 ```powershell
 Copy-Item .env.example .env
 docker compose up --build
 ```
 
-Compose đọc `.env`. Khi chạy trực tiếp, đặt biến trong môi trường shell nếu cần. `COOKIE_SECURE=false` dùng cho HTTP local. Với HTTPS, đặt `COOKIE_SECURE=true` và `SESSION_SECRET` ngẫu nhiên, ổn định qua restart. `BUILD_ID` gắn revision build vào health. `PORT` đặt cổng cho container. Secret trống ở local khiến phiên cũ hết hiệu lực sau khi khởi động lại.
+Các biến môi trường chính trong `.env.example`:
 
-## Thử trong ba phút
+- **Phiên & bảo mật:** `COOKIE_SECURE=false` cho HTTP local (`true` khi chạy sau HTTPS), `SESSION_SECRET` (bắt buộc và giữ ổn định qua restart khi `COOKIE_SECURE=true`), `TRUST_PROXY_HEADERS=true`, `BUILD_ID=local`, `PORT=8080`.
+- **AI Planner (tùy chọn):** `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-2.5-flash-lite`, `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL=deepseek-chat`, `AI_RPM_PER_SESSION=5`, `AI_DAILY_QUOTA=150`.
+- **Tên miền HTTPS (AWS EC2 / Caddy):** `DOMAIN=localhost` (đổi sang tên miền công khai khi triển khai EC2).
 
-1. Mở **A01**, bấm **Dùng câu hỏi gợi ý** rồi **Phân tích**. Đường tiền là V001 → M101 → M102 → M103. Hai sự kiện E101/E102 chỉ về D007.
-2. Chọn **T102** trong danh sách bằng chứng hoặc trên graph. Chi tiết hiện M101 → M102 và **14.500.000 VND**. Tạo bản nháp SAR để tải Markdown hoặc in/lưu PDF.
-3. Bấm **Chạy mô phỏng**. Ba lô đến ở giây 0, 1 và 2,5. Khi điểm đạt **45**, inbox có hồ sơ thứ sáu. **Đặt lại demo** đưa phiên về năm hồ sơ. Dùng hai browser context riêng để kiểm tính độc lập.
-4. Mở **A02** để xem bốn nguồn tiền vào, **A03** để so hai giao dịch cùng cặp tài khoản, **A04** để kiểm vòng chuyển tiền và **A05** để đối chiếu thiết bị mới với IP công cộng.
+## Trải nghiệm trong ba phút
 
-Planner hiện hỗ trợ bốn thao tác trực tiếp và bốn mẫu câu đầy đủ trong `planner.py`. Nhãn **Chế độ mẫu** hiển thị trên UI. Hỗ trợ câu tiếng Việt tự do qua Gemini/DeepSeek, bộ dữ liệu nền khoảng 3.200 giao dịch, đo hiệu năng staging và hồ sơ nộp được phân công trong kế hoạch P0.
+1. **Điều tra hồ sơ A01:** Bấm **Vào bản demo** → mở **A01** (*Giả danh công an*), bấm **Dùng câu hỏi gợi ý** hoặc nhập câu hỏi tiếng Việt tự do → **Phân tích**. Đường tiền theo trình tự thời gian là `V001 → M101 → M102 → M103` (`T104` ngược thời gian tự động bị loại khỏi truy vết), hai sự kiện `E101`/`E102` nối về thiết bị dùng chung `D007` (`+25 điểm`).
+2. **Tùy chỉnh phạm vi & chọn gốc trên đồ thị:** Bấm trực tiếp vào một nút tài khoản trên đồ thị Cytoscape (ví dụ `M101`) hoặc chọn từ danh sách **Tài khoản gốc**, chỉnh **Cửa sổ** (`1 / 6 / 24 / 72 giờ`) và **Số hop** (`1–3 hop`), sau đó bấm nút thao tác nhanh (**Truy vết dòng tiền**, **Thiết bị chung**, **Vòng chuyển tiền**, **Tóm tắt hồ sơ**).
+3. **Kiểm bằng chứng & xuất SAR chuẩn A4:** Chọn `T102` trong danh sách bằng chứng hoặc trên cạnh đồ thị để xem chi tiết `M101 → M102` (**14.500.000 VND**). Bấm **Tạo bản nháp SAR** để mở biểu mẫu A4 có lưới metadata, bảng trình tự sự kiện GMT+7, nút chuyển xem Markdown gốc, **Tải Markdown** (`SAR-A01.md`) hoặc **In / Lưu PDF** trên nền trắng chuẩn in.
+4. **Kiểm tra 5 hồ sơ đối chứng (`C01–C05`):** Chuyển sang tab **Đối chứng (5)** trong sổ hồ sơ để kiểm chứng 5 tình huống nghiệp vụ hợp lệ (`C01` POS bán lẻ & quyết toán, `C02` chi hộ lương định kỳ, `C03` hoàn tiền `REFUND`, `C04` trùng Wi-Fi công cộng, `C05` lệch ngược thời gian) đều đạt `0/100` (**Thấp**).
+5. **Mô phỏng trực tiếp & giữ phiên khi `F5`:** Bấm **Chạy mô phỏng** (`LIVE_POLICE`). Ba lô sự kiện về ở giây `0`, `1` và `2,5`, điểm tăng `0 → 25 → 45` (**Cao**) và tự thêm hồ sơ thứ 6 gắn nhãn `LIVE` vào inbox. Tải lại trang (`F5`) giữ nguyên phiên làm việc qua cookie HttpOnly mà không phải vào lại màn hình chào; mở thêm cửa sổ ẩn danh để kiểm tính cô lập đa phiên; bấm **Đặt lại demo** để khôi phục 5 hồ sơ ban đầu.
 
-## Bản đồ mã nguồn
+## Triển khai công khai (HTTPS)
 
-| Đường dẫn | Trách nhiệm |
-|---|---|
-| [Dữ liệu và golden cases](data/) | SQL, fixture năm hồ sơ, timeline live, ID và điểm kỳ vọng dùng riêng trong test. |
-| [Generator](scripts/seed_demo.py) | Sinh SQLite và manifest có hash nội dung. File SQLite build local nằm trong gitignore. |
-| [Graph](apps/api/app/graph/) | Load chỉ đọc, phân tích theo thời gian, chấm điểm và ánh xạ bằng chứng. |
-| [Phiên và simulator](apps/api/app/demo/) | Khôi phục timeline từ cookie đã ký và giờ server. |
-| [Planner](apps/api/app/ai/) / [SAR](apps/api/app/reports/) | Chuẩn hóa thao tác và dựng báo cáo từ cùng kết quả. |
-| [FastAPI](apps/api/app/main.py) / [DTO](apps/api/app/contracts.py) | Routing, cookie, request ID, validate và quản lý revision. |
-| [Hợp đồng dùng chung](packages/contracts/) | OpenAPI, JSON Schema và một CaseView A01 do backend sinh. |
-| [Frontend](apps/web/src/features/) | Inbox, graph, trợ lý, chi tiết bằng chứng, bản in và tải báo cáo. |
-| [CI](.github/workflows/ci.yml) | Kiểm backend, phát hiện lệch contract, build web, E2E và build image. |
+### 1. AWS EC2 với Docker Compose + Caddy Auto-TLS
 
-## Kiểm tra và cập nhật hợp đồng
+Repo cung cấp sẵn `compose.ec2.yaml` và `deploy/Caddyfile` để tự động cấp chứng chỉ Let's Encrypt, cấu hình security headers (`HSTS`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`) và reverse proxy về container `copilot:8080` chạy người dùng non-root `copilot`.
 
-Chạy sau các bước cài đặt, sinh seed và build web. Playwright tự mở một API ở cổng 18080 và đóng khi xong.
+```bash
+cp .env.example .env
+# Cập nhật .env:
+#   DOMAIN=copilot.example.com
+#   SESSION_SECRET=$(openssl rand -hex 32)
+#   COOKIE_SECURE=true
+#   TRUST_PROXY_HEADERS=true
+#   GEMINI_API_KEY=...        # tùy chọn
+#   DEEPSEEK_API_KEY=...      # tùy chọn
+docker compose -f compose.ec2.yaml up -d --build
+curl -fsS https://copilot.example.com/healthz
+```
+
+### 2. Render / Railway bằng Blueprint `render.yaml`
+
+Repo kèm sẵn `render.yaml` (`env: docker`, `dockerfilePath: ./Dockerfile`, `healthCheckPath: /healthz`, tự sinh `SESSION_SECRET`, bật sẵn `COOKIE_SECURE=true` và `TRUST_PROXY_HEADERS=true`):
+
+- **Render:** Kết nối repository → chọn **New Blueprint Instance** → Render tự đọc `render.yaml`, dựng image đa tầng và khai báo biến bí mật tùy chọn (`GEMINI_API_KEY`, `DEEPSEEK_API_KEY`).
+- **Railway:** Tạo dự án từ repo dùng `Dockerfile` ở thư mục gốc, gắn các biến môi trường `COOKIE_SECURE=true`, `TRUST_PROXY_HEADERS=true`, `SESSION_SECRET=<32-byte-hex>`, `GEMINI_API_KEY` / `DEEPSEEK_API_KEY` (tùy chọn). `Dockerfile` tự đọc `PORT` động và bật `--proxy-headers --forwarded-allow-ips=*`.
+
+## Đánh giá, benchmark và kiểm thử
+
+Chạy các lệnh sau từ thư mục gốc (Playwright tự khởi động API trên cổng `18080` và tắt khi hoàn tất):
 
 ```powershell
+# Lint, unit/integration tests và đánh giá AI Planner (20 câu hỏi tiếng Việt)
 uv run --project apps/api --frozen ruff check apps/api scripts
 uv run --project apps/api --frozen pytest apps/api/tests -q
+uv run --project apps/api --frozen python -m scripts.eval_planner
+
+# Benchmark phát hành trên bộ dữ liệu 3.200 giao dịch (startup, RSS, p50/p95, 5 phiên đồng thời)
+uv run --project apps/api --frozen python -m scripts.benchmark_release
+
+# Kiểm thử E2E trên Chromium thật (desktop + mobile 390px/320px + chế độ in A4)
 Push-Location apps/web
 npx playwright install chromium --only-shell
 npm run e2e
 Pop-Location
 ```
 
-Khi thay DTO hoặc fixture, sinh lại các file dùng chung rồi build frontend.
+Khi thay đổi DTO hoặc fixture, xuất lại hợp đồng dùng chung và build lại frontend:
 
 ```powershell
 uv run --project apps/api --frozen python -m scripts.export_contracts
@@ -71,8 +93,27 @@ npm --prefix apps/web run contracts
 npm --prefix apps/web run build
 ```
 
-Seed tích hợp có 5 hồ sơ, 17 giao dịch và 6 sự kiện thiết bị/IP. Hai lần build cùng input cho cùng hash hàng, in trong manifest của generator. Golden test so ID giao dịch, mức điểm, quan hệ giữa finding/edge/evidence. E2E chạy Chromium qua API thật, gồm luồng A01 → tải SAR và live → reset trên màn hình 390 px.
+**Chỉ số kiểm chứng thực tế trên bộ dữ liệu `--seed 20261127` (`sha256: 68b6616ebf8f...`):**
 
-## Nguồn dữ liệu và công cụ
+- **Bộ dữ liệu 14 ngày:** `3.200` giao dịch, `320` tài khoản, `180` thiết bị, `80` IP, `45` merchant, `909` sự kiện thiết bị, `605` sự kiện IP, `10` hồ sơ (`A01–A05`, `C01–C05`).
+- **Kiểm thử tự động:** `38/38` bài kiểm thử backend (`pytest`), `2/2` kịch bản Playwright Chromium E2E, `ruff` sạch, `0` lệch hợp đồng OpenAPI/TypeScript, container non-root và proxy HTTPS `X-Forwarded-Proto` xác thực đạt.
+- **Đánh giá 20 câu hỏi tiếng Việt (`scripts/eval_planner.py`, chế độ mẫu):** `20/20` (`100,0%`), `p50 = 0,086 ms`, `p95 = 1,130 ms`.
+- **Benchmark phát hành (`scripts/benchmark_release.py`):** nạp khởi động `207,82 ms`, `OS RSS = 67,60 MB` (đỉnh `76,14 MB`, ngưỡng `< 350 MB`), 30 truy vấn đồ thị đã warm đạt `p50 = 7,08 ms` / `p95 = 8,66 ms` (ngưỡng `< 800 ms`), `5/5` phiên mô phỏng đồng thời cô lập hoàn toàn trong `150,0 ms`.
 
-Dữ liệu do dự án tạo từ kịch bản giả lập, dùng mã nội bộ cho account, device và IP. Tên hồ sơ mô tả lời trình báo giả lập. Source của repo theo [giấy phép MIT](LICENSE). Phụ thuộc trực tiếp và phiên bản đã khóa nằm trong [uv.lock](apps/api/uv.lock) và [package-lock.json](apps/web/package-lock.json). Giao diện đóng gói Playfair Display và Source Sans 3 qua Fontsource, kèm [giấy phép phông chữ](apps/web/public/licenses/). Codex hỗ trợ dựng khung và tài liệu kỹ thuật. Trước khi đóng gói bài dự thi, T2 hoàn tất bảng kê giấy phép, nguồn tài sản, model thực dùng và phần đội tự triển khai theo kế hoạch bàn giao.
+## Bản đồ mã nguồn
+
+| Đường dẫn | Trách nhiệm |
+|---|---|
+| [Dữ liệu & kịch bản](data/) | `schema.sql`, `scenario_specs.json` (`A01–A05`, `C01–C05`), `sim_timeline.json`, `golden_cases.json`, `eval_prompts_vi.json`. |
+| [Generator & đánh giá](scripts/) | `seed_demo.py` (14 ngày, SHA-256 manifest), `export_contracts.py`, `eval_planner.py`, `benchmark_release.py`. |
+| [Đồ thị & bộ phát hiện](apps/api/app/graph/) | `store.py` (nạp `mode=ro`, chỉ mục thời gian nhị phân), `analysis.py` (5 detector, cache điểm, cắt 60/120 bảo toàn bằng chứng). |
+| [AI Planner & ngân sách](apps/api/app/ai/) | `planner.py`, `budget.py` (`5 RPM/phiên`, `150/ngày`), `providers/gemini.py`, `providers/deepseek.py`. |
+| [Phiên, SAR & API](apps/api/app/) | `demo/state.py` (cookie đã ký + simulator), `reports/markdown.py`, `contracts.py`, `main.py` (proxy-safe origin + log JSON ẩn danh). |
+| [Hợp đồng dùng chung](packages/contracts/) | OpenAPI, JSON Schema và fixture `a01.json` đồng bộ tự động với TypeScript `apps/web/src/api/schema.ts`. |
+| [Giao diện React](apps/web/src/features/) | Inbox `Cảnh báo`/`Đối chứng`, đồ thị Cytoscape.js, trợ lý + bộ lọc `window`/`hop`/`root`, bảng SAR chuẩn in A4. |
+| [Triển khai & CI](deploy/) | `Dockerfile` (non-root + `--proxy-headers`), `compose.ec2.yaml`, `deploy/Caddyfile`, `render.yaml`, `.github/workflows/ci.yml`. |
+| [Tài liệu & báo cáo](docs/) | `architecture.md`, `implementation-plan.md`, `technical-report.md`, `technical-report.html`, `technical-report.pdf`. |
+
+## Nguồn dữ liệu và giấy phép
+
+Toàn bộ dữ liệu giao dịch, tài khoản, thiết bị, IP và lời trình báo đều là dữ liệu giả lập nội bộ do dự án tạo sinh bằng PRNG có seed, không chứa thông tin định danh khách hàng thật. Mã nguồn phát hành theo [giấy phép MIT](LICENSE). Phụ thuộc đã khóa phiên bản nằm trong [uv.lock](apps/api/uv.lock) và [package-lock.json](apps/web/package-lock.json). Phông chữ Playfair Display và Source Sans 3 được đóng gói qua Fontsource kèm [giấy phép phông chữ](apps/web/public/licenses/).

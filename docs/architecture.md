@@ -1,82 +1,74 @@
 # Kiến trúc kỹ thuật
 
-**Phạm vi ngày 27/11/2026.** Bản local chạy một vòng điều tra bằng dữ liệu giả lập. Một `Case` chứa lời trình báo, mốc thời gian và tập sự kiện được phép đọc. Từ cùng một case, server dựng màn hình, truy vấn và bản nháp. Kiến trúc dưới đây chỉ rõ điểm thay thế khi chuyển từ fixture sang bộ dữ liệu cuộc thi.
+**Phạm vi cập nhật ngày 28/11/2026 (bản nâng cấp P0).** Hệ thống triển khai trọn vẹn kiến trúc **Guardrailed Text-to-Graph** cho chuyên viên điều tra gian lận trên bộ dữ liệu xác định 14 ngày (**3.200 giao dịch**, **320 tài khoản**, **180 thiết bị**, **80 IP**, **45 merchant**, **5 cảnh báo `A01–A05`** và **5 ca đối chứng `C01–C05`**). LLM chỉ đóng vai trò chuyển đổi câu hỏi tiếng Việt thành kế hoạch truy vấn có cấu trúc (`Plan`); mọi phép lọc phạm vi, chấm điểm, trích xuất bằng chứng và lập báo cáo SAR đều do bộ thực thi đồ thị tất định trên máy chủ đảm nhiệm.
 
 ## Luồng yêu cầu
 
 ```mermaid
 flowchart LR
-    UI["React và Cytoscape.js"] --> API["FastAPI và cookie phiên"]
-    API --> SNAP["Snapshot seed và lô live đến hạn"]
-    SQL[("SQLite chỉ đọc")] --> SNAP
-    SIM["Lịch 0 / 1 / 2,5 giây"] --> SNAP
-    API --> PLAN["Plan theo thao tác hoặc câu mẫu"]
-    PROVIDER["P0 tiếp theo: Gemini và DeepSeek"] -.-> PLAN
-    PLAN --> CHECK["Kiểm kiểu, giới hạn và tài khoản"]
-    CHECK --> EX["Executor đồ thị"]
-    SNAP --> EX
-    EX --> VIEW["CaseView: dấu hiệu, graph, bằng chứng"]
+    UI["React 19 + Cytoscape.js<br/>(Cảnh báo / Đối chứng / SAR A4)"] --> API["FastAPI + Cookie HttpOnly<br/>+ Proxy-Safe Origin"]
+    API --> BUDGET["Ngân sách AI<br/>(5 RPM/phiên · 150/ngày GMT+7)"]
+    BUDGET --> ORCH["Điều phối Planner (tổng 9s)<br/>Gemini 4s → DeepSeek 3s → Mẫu"]
+    API --> QUICK["Thao tác nhanh / Câu mẫu"]
+    ORCH --> CHECK["Kiểm phạm vi & Schema<br/>(Allowlist + Pydantic strict)"]
+    QUICK --> CHECK
+    SQL[("SQLite 14 ngày (mode=ro)<br/>3.200 tx · SHA-256 manifest")] --> IDX["Case Index (bisect)<br/>+ LRU Summary Cache"]
+    SIM["Simulator 0 / 1 / 2,5s<br/>(Cookie + đồng hồ server)"] --> IDX
+    CHECK --> EX["Indexed MultiDiGraph Executor<br/>(5 Detector + 5 Đối chứng)"]
+    IDX --> EX
+    EX --> VIEW["CaseView (≤60 node, ≤120 cạnh)<br/>+ scope_accounts"]
     VIEW --> UI
-    VIEW --> SAR["Bản nháp Markdown"]
+    VIEW --> SAR["Bản nháp SAR<br/>(Markdown + Bảng in A4)"]
     SAR --> UI
 ```
 
-`POST /session` cấp phiên và trả inbox. Frontend mở A01 bằng revision từ inbox. Một câu hỏi sinh `Plan`, sau đó executor lọc dữ liệu theo `alert_id`, tài khoản gốc và `as_of`. Mỗi cạnh trên UI mang ID sự kiện trong cùng kết quả. Khi xuất SAR, trình duyệt chỉ gửi mã hồ sơ, revision và plan. Server tính lại kết quả, xếp timeline rồi trả Markdown.
+`POST /api/v1/session` cấp cookie phiên đã ký và trả `Workspace` gồm danh sách `alerts`, `controls` (`C01–C05`) và trạng thái `ai_mode` (`live` hoặc `template`). Khi chuyên viên đặt câu hỏi tiếng Việt, hệ thống ưu tiên khớp câu mẫu chuẩn trước, sau đó kiểm tra tài khoản ngoài phạm vi, rồi mới gọi chuỗi điều phối `Gemini (4s) → DeepSeek (3s) → Bộ khớp tiếng Việt cục bộ` trong tổng đồng hồ đơn điệu `9s`. Kế hoạch sau khi qua `check_scope()` đi vào bộ thực thi đồ thị đã lập chỉ mục để trả `CaseView`. Khi xuất SAR, trình duyệt chỉ gửi `alert_id`, `snapshot_revision` và `plan`; server tính lại từ dữ liệu gốc và dựng báo cáo thống nhất giữa Markdown và bản in A4.
 
-## Các thành phần và ranh giới thay đổi
+## Các thành phần hệ thống (trạng thái P0 hoàn tất)
 
-| Thành phần | Dữ liệu vào và ra | Quyết định đang dùng | Khi nâng lên P0 |
-|---|---|---|---|
-| Generator và store | JSON kịch bản → SQLite → `dict[id, Case]` | Sinh file tạm, kiểm FK, hash các hàng sắp theo ID rồi đổi tên. Manifest nằm trong DB. API dùng `mode=ro` và đóng kết nối sau khi nạp. | Thêm PRNG có seed, bảng merchant, metadata loại tài khoản và liên kết hồ sơ–thực thể. Gỡ phụ thuộc vào `alert_id` gắn trực tiếp trên mỗi event. |
-| Phân tích | `Case + Plan → events, findings, truncated` | Đồ thị chuyển tiền có hướng, mỗi giao dịch là một multiedge. Lịch sử thiết bị, IP giữ ở dạng sự kiện riêng. | Lập index bất biến khi khởi động. Đo chi phí tìm scope, dựng graph và detector trước khi thêm cache. |
-| Phiên và simulator | Cookie đã ký + giờ máy chủ + timeline → revision, delta, phase | `sid`, `epoch`, `started` nằm trong cookie HttpOnly. Run dẫn xuất từ sid và epoch. Mọi ID live có prefix run. | Ràng buộc thêm version dataset/timeline trong cookie, thử restart giữ secret và kiểm xung đột thao tác ở hai tab dùng chung cookie. |
-| API và hợp đồng | JSON → model Pydantic → JSON | Route cùng origin dưới `/api/v1`. DTO cấm thuộc tính lạ. Frontend sinh kiểu từ OpenAPI. | Tách router khi ghép provider, bổ sung thông tin làm rõ có cấu trúc và log timing theo tầng. |
-| Planner | `Ask` gồm câu hỏi hoặc quick plan → plan + nguồn | Bốn mẫu tiếng Việt có đối chiếu toàn câu, hoặc chọn intent có kiểu. Kiểm root thuộc tập tài khoản của case. Câu ngoài mẫu trả 422. | Thêm adapters Gemini/DeepSeek và điều phối timeout ở trước planner mẫu. Cùng dùng `check_scope` với report. |
-| Báo cáo | `CaseView + Plan → Report` | Timeline GMT+7, tiền VND nguyên, điểm toàn hồ sơ, dấu hiệu trong phạm vi và danh sách việc cần xác minh. In và tải dùng cùng nội dung. | Bổ sung bảng SAR có định dạng in, chi tiết phân bổ điểm và đối chiếu ID tự động khi có thêm loại sự kiện. |
-| Workspace | Workspace/CaseView/Report → inbox, graph, danh sách bằng chứng | Graph highlight theo ID cạnh. HTML có nút chọn bằng bàn phím. Chỉ polling khi mô phỏng chạy. | Mở bộ chọn cửa sổ/hop và nhiều câu gợi ý, rà tương phản, focus, cỡ màn hình và độ ổn định bố cục khi có delta. |
-| Đóng gói và vận hành | Lockfile + source + fixtures → static bundle và image | Một process FastAPI phục vụ cùng origin. `/healthz` kiểm seed A01 và HTML build. CI có bước tái sinh contract, build web, test, build image và smoke hai endpoint trong container. | Kiểm các asset của bản build, đo bộ nhớ, triển khai staging HTTPS, kiểm billing và khóa release. |
-
-SQLite hỗ trợ mở URI với `mode=ro`. NetworkX cho phép dùng khóa cạnh riêng cho nhiều giao dịch giữa cùng một cặp tài khoản. Hai đặc tính này giữ dữ liệu gốc bất biến và bảo toàn chứng từ, ví dụ T301 và T304 cùng đi M301 → M302. [SQLite URI](https://www.sqlite.org/uri.html) · [NetworkX MultiDiGraph](https://networkx.org/documentation/stable/reference/classes/multidigraph.html)
-
-## Hợp đồng cho ba track
-
-Hợp đồng chạy được lấy từ `apps/api/app/contracts.py`. Bản JSON Schema chung, OpenAPI và ví dụ A01 nằm ở `packages/contracts/`. TypeScript được sinh vào `apps/web/src/api/schema.ts`. Mỗi lần đổi trường, Track 2 xuất lại cả hai schema và fixture, Track 3 sinh kiểu mới và chạy E2E. Ví dụ tĩnh có revision `fixture-r0`. Khi gọi API, luôn lấy revision thật từ cùng phiên.
-
-| Phương thức | Body hoặc query | Điều kiện để caller đi tiếp |
+| Thành phần | Đầu vào → Đầu ra | Thiết kế đã triển khai |
 |---|---|---|
-| GET `/healthz` | Không cần cookie | `ready`, `build`, `dataset_version`. 503 khi thiếu seed hoặc static build. |
-| POST `/session` | `{}` | Lưu cookie do server cấp. Mở `default_alert_id` với revision trả về. |
-| GET `/workspace` | Cookie phiên | Nhận alerts, phase, run ID, graph tạm và revision. Khi revision đổi, bỏ kết quả view trước. |
-| GET `/alerts/{id}` | `?snapshot_revision=…` | `CaseView` mặc định lấy cả dòng vào, dòng ra và context trong cửa sổ tóm tắt. |
-| POST `/investigations` | `alert_id`, revision và đúng một trong `prompt`, `quick_plan` | Trả plan đã kiểm, nguồn và view. Root ngoài phạm vi hoặc câu cần làm rõ trả 422. |
-| POST `/simulations` | `{"scenario_id":"LIVE_POLICE"}` | Lặp lại với cookie của run đang có trả cùng run. Poll workspace theo lịch. |
-| POST `/reset` | `{}` | Xóa run trong phiên, tăng epoch khi có run. Reset lần hai trên phiên sạch giữ revision. |
-| POST `/reports` | `alert_id`, revision và plan tùy chọn | Thiếu plan dùng `case_summary`. Nếu revision đã đổi, trả 409 và client mở lại workspace. |
+| **Generator & Store** (`scripts/seed_demo.py`, `apps/api/app/graph/store.py`) | `scenario_specs.json` + `--seed 20261127` → SQLite → `dict[id, Case]` | Schema 9 bảng (`accounts` có `account_kind`, `merchants` nối `settlement_account_id`, `alerts` có `kind`, `alert_accounts`, `transactions`, `device_events`, `ip_events`, `devices`, `ips`). Ghi tạm, kiểm `PRAGMA foreign_key_check`, băm SHA-256 hàng đã sắp thứ tự. Nạp một lần qua `mode=ro`; mỗi `Case` giữ `events` đã sắp thứ tự và dùng `_indexed_events` (LRU cache) + `bisect_left`/`bisect_right` để cắt cửa sổ thời gian trong `O(log N)`. |
+| **Bộ thực thi & Detector** (`apps/api/app/graph/analysis.py`) | `Case + Plan → CaseView` | Dùng `NetworkX MultiDiGraph` giữ toàn bộ giao dịch song song theo khóa cạnh `event.id`. Bộ nhớ đệm `_summary_metrics` (`lru_cache(maxsize=256)` trên frozen `Case`, tự mất hiệu lực khi `replace()`) tăng tốc liệt kê inbox. 5 detector đã xử lý đầy đủ quy tắc đối chứng merchant/payroll/refund/public IP và cắt tải `60 node / 120 cạnh` theo ưu tiên bằng chứng. |
+| **Điều phối AI & Ngân sách** (`apps/api/app/ai/`) | `Ask (prompt | quick_plan) → Plan + plan_source` | `GeminiProvider` (`gemini-2.5-flash-lite`, Structured Output `responseSchema` với enum tối đa 15 tài khoản trong scope, `temperature=0`, tối đa 4s) → `DeepSeekProvider` (`deepseek-chat`, `response_format: json_object`, tối đa 3s) → `match_vietnamese_template` (bỏ dấu tiếng Việt, bóc tách cửa sổ `1/6/24/72 giờ`, `1–3 hop`, tài khoản trong scope và chặn hành động ngoài phạm vi). `Budget` thread-safe khóa `5 RPM/phiên` và `150 cuộc gọi/ngày` theo GMT+7; hết ngân sách vẫn cho phép `quick_action` và câu mẫu. |
+| **Phiên & Simulator** (`apps/api/app/demo/state.py`) | Cookie đã ký + giờ server + `sim_timeline.json` → `revision, phase, run_id, live` | Cookie `fraud_demo` (`HttpOnly`, `SameSite=Lax`, `TTL=7200s`, `Secure=true` khi HTTPS) lưu `sid`, `epoch`, `started`. `run_id = sha256(sid-epoch)[:12]`; mọi thực thể live có tiền tố `L{run_id}-` bảo đảm cô lập tuyệt đối giữa các phiên. Revision mang dạng `{dataset_version}.{run_id}.{batch_count}`. |
+| **API, Proxy & Quan sát** (`apps/api/app/main.py`, `contracts.py`) | JSON → Pydantic strict (`extra="forbid"`) → JSON | Middleware gắn `X-Request-ID`, đặt `Cache-Control: no-store`, giới hạn POST JSON ≤ 8 KB. `_expected_origin()` đọc `X-Forwarded-Proto` và `X-Forwarded-Host` khi `TRUST_PROXY_HEADERS=true` (khớp `--proxy-headers` của `uvicorn`) để POST cùng origin hoạt động chuẩn xác sau Caddy/Render/ALB TLS. Log JSON `fraud_copilot.api` chỉ ghi `request_id`, `method`, `path`, `status`, `latency_ms`, `plan_source` — không ghi prompt, cookie hay API key. |
+| **Báo cáo SAR** (`apps/api/app/reports/markdown.py`, `Draft.tsx`) | `CaseView + Plan → Report` | Sinh Markdown UTF-8 gồm tổng hợp số giao dịch/tổng tiền VND, dấu hiệu cộng điểm, bảng trình tự sự kiện GMT+7 (có nhãn `Ngữ cảnh mạng, 0 điểm` cho IP) và danh mục xác minh. UI hiển thị biểu mẫu A4 có cấu trúc (`.report-sheet`), nút xem Markdown gốc, tải file `SAR-{id}.md` và `@media print` nền trắng thuần ẩn điều khiển thừa. |
+| **Giao diện React** (`apps/web/src/features/`) | `Workspace / CaseView / Report` → UI | Tự khôi phục phiên khi `F5` (silent `GET /workspace`). Inbox chia tab **Cảnh báo** và **Đối chứng (5)**. Cytoscape.js tự co nhãn `width/height: "label"`, hỗ trợ bấm nút tài khoản chọn làm gốc truy vết (`trace-root`), bộ chọn `Tài khoản gốc` / `Cửa sổ (1/6/24/72h)` / `Số hop (1–3)`, chip gợi ý bấm được khi nhận `422`/`429`, tối ưu cảm ứng `≥ 44px` trên di động `390px`/`320px`. |
+| **Đóng gói & Triển khai** (`Dockerfile`, `compose.ec2.yaml`, `deploy/Caddyfile`, `render.yaml`) | Source + lockfile → Multi-stage Docker image | Build 2 tầng (`node:24-bookworm-slim` → `python:3.12-slim` + `uv 0.12.18`), sinh sẵn SQLite trong image, chạy dưới tài khoản non-root `copilot`, có `HEALTHCHECK` và `--proxy-headers --forwarded-allow-ips=*`. Sẵn cấu hình HTTPS tự động cho AWS EC2 (`Caddy`) và Render/Railway (`render.yaml`). |
 
-Các route ngoài health trong bảng dùng tiền tố `/api/v1`. POST dùng JSON có độ dài xác định, tối đa 8 KB. Phiên hết hạn trả 401, hồ sơ ngoài phiên trả 404, Origin khác trả 403. Response API phiên đặt `no-store`. Lỗi trả mã, thông điệp và `request_id`. Khi proxy TLS được bổ sung, kiểm Host và scheme quan sát bởi ứng dụng bằng yêu cầu thật từ cùng origin.
+## Hợp đồng API (`/api/v1`)
 
-## Dữ liệu, ngữ nghĩa bằng chứng và điểm
+Nguồn sự thật duy nhất nằm ở `apps/api/app/contracts.py`, xuất tự động ra `packages/contracts/openapi.json`, `packages/contracts/demo.schema.json`, `packages/contracts/fixtures/a01.json` và sinh kiểu TypeScript vào `apps/web/src/api/schema.ts` (được CI khóa lệch bằng `git diff --exit-code`).
 
-Đơn vị thời gian của fixture là phút lệch so với `2026-11-26T14:00:00Z`. Store chuyển thành thời điểm có múi giờ. Số tiền là integer VND. Giao dịch có `from`, `to`, timestamp, amount, status và channel. Sự kiện thiết bị/IP có account, đích và thời điểm. Lời trình báo thuộc metadata của hồ sơ. Trong dataset mở rộng, merchant liên kết với tài khoản thanh toán qua khóa ngoại, còn IP công cộng chỉ bổ sung ngữ cảnh.
-
-| Phép phân tích | Điều kiện và giới hạn | Bằng chứng quan sát được trong fixture |
+| Phương thức & Route | Đầu vào | Phản hồi & quy tắc nghiệp vụ |
 |---|---|---|
-| Truy vết | DFS từ root trên cạnh hoàn tất, timestamp tăng nghiêm ngặt. Tối đa 3 hop, 200 ứng viên, 12 đường. Kết quả hợp nhất theo ID. | A01 có T101 → T102 → T103. T104 xảy ra trước T101, vẫn có trong tóm tắt và bị loại khỏi đường truy vết. |
-| Thiết bị chung | Nhóm event theo thiết bị, ít nhất hai account khác nhau, tối đa 24 giờ. Khi ghép vào trace chỉ xét các account đã nhận tiền trên đường. | E101 và E102 nối M102/M103 với D007, cộng 25 điểm một lần. |
-| Fan-in và fan-out | Ít nhất 4 nguồn trong 30 phút hoặc 3 đích trong 15 phút. Mỗi chiều 20, tổng nhóm tối đa 25. Khi đủ cả hai, hiện 20 cho fan-in và 5 cho fan-out. | A02 có T201–T204. A03 vẫn chỉ có ba đích dù gồm bốn giao dịch. |
-| Cycle | Vòng quay lại root dài 3–4 cạnh theo thời gian tăng, chỉ nhận giao dịch hoàn tất, bỏ `REFUND`. Hạn mức cycle độc lập với max hop của trace. | A04 gồm T401–T403, cộng 20. Cần mở rộng từ vòng qua root sang mọi vòng trong tiểu đồ thị hồ sơ. |
-| Thiết bị mới | Có lịch sử thiết bị cũ của account, lần đầu quan sát thiết bị khác, có khoản chuyển đi trong 30 phút tiếp theo. | A05 dùng E500 làm lịch sử, E501 và T501 làm chứng cứ trực tiếp, cộng 15. I501/I502 chỉ hiện trong timeline. |
+| `GET /healthz` | Không cần cookie | `Health(ready, build, dataset_version)`. Trả `503` nếu thiếu seed `A01` hoặc thiếu static build. |
+| `POST /api/v1/session` | `{}` | Cấp/tái sử dụng cookie `fraud_demo`, trả `Workspace` (`snapshot_revision`, `alerts`, `controls`, `ai_mode`, `phase`, `run_id`, `default_alert_id`, `simulation_preview`). |
+| `GET /api/v1/workspace` | Cookie phiên | Khôi phục trạng thái phiên hiện tại (hỗ trợ giữ phiên qua `F5` và polling simulator mỗi `750 ms`). |
+| `GET /api/v1/alerts/{id}` | `?snapshot_revision=…` | Trả `CaseView` mặc định (`case_summary`, 24h) kèm `scope_accounts[]`. Sai revision trả `409`, ngoài phiên trả `404`. |
+| `POST /api/v1/investigations` | `alert_id`, `snapshot_revision`, đúng 1 trong `prompt` (≤ 500 ký tự) hoặc `quick_plan` | Trả `Investigation(result, plan, plan_source)`. Câu mơ hồ / ngoài phạm vi trả `422 clarify` kèm `suggestions[]`; hết hạn mức AI trả `429 ai_quota_exceeded` kèm `suggestions[]`. |
+| `POST /api/v1/simulations` | `{"scenario_id":"LIVE_POLICE"}` | Khởi chạy idempotent kịch bản 3 lô (`0s / 1s / 2,5s`). |
+| `POST /api/v1/reset` | `{}` | Xóa run hiện tại và tăng `epoch` khi đang có run; không ghi vào SQLite. |
+| `POST /api/v1/reports` | `alert_id`, `snapshot_revision`, `plan` (tùy chọn) | Tính lại kết quả theo `plan` (mặc định `case_summary`) và trả `Report` (`title`, `filename`, `markdown`, `evidence_ids`, `snapshot_revision`). |
 
-`score` là điểm ưu tiên của toàn hồ sơ trên cửa sổ chuẩn 24 giờ. `findings` thuộc truy vấn hiện tại, có thể chỉ phản ánh một phần điểm. Ngưỡng LOW dưới 25, MEDIUM từ 25, HIGH từ 45. Mỗi finding và mỗi cạnh trả về phải trỏ tới evidence trong chính response đó. View giới hạn 60 node, 120 cạnh. Khi cắt kết quả, giữ cờ `truncated`, loại finding thiếu ID và hiện thông báo. Chuyên viên xác minh nguồn tiền, chủ thiết bị và bối cảnh trước khi kết luận.
+Mã lỗi chuẩn hóa bởi `Error(code, message, request_id, suggestions)`: `401` (hết phiên), `403` (lệch origin), `404` (ngoài phiên), `409` (revision cũ), `413` (body > 8 KB), `415` (sai content-type), `422` (sai schema hoặc `clarify`), `429` (`ai_quota_exceeded`), `503` (chưa sẵn sàng).
 
-## Ba quyết định kiến trúc
+## Thuật toán đồ thị, chấm điểm và kiểm soát báo động giả
 
-**1. Một origin và bộ dữ liệu nhúng — đã áp dụng cho khung.** Đội ba người có thể chạy cả sản phẩm từ một bản build và một volume đọc cục bộ. Đổi lại, dữ liệu phải vừa RAM một worker và cần phát hành lại image khi thay seed. Neo4j/worker riêng là phương án xem lại khi có dữ liệu ngoài fixture, nhiều replica hoặc truy vấn liên hồ sơ. Track 1 đo RSS và p95 trên bộ dữ liệu đầy đủ trước khi đổi kiến trúc.
+| Phép phân tích | Thuật toán & giới hạn | Cơ chế kiểm soát báo động giả (False-Positive Controls) |
+|---|---|---|
+| **Truy vết (`trace_flow`)** | DFS theo thứ tự thời gian tăng nghiêm ngặt (`ts > prev`) trên cạnh `COMPLETED`, `1–3 hop`, trần `200` ứng viên / `12` đường; bảo toàn tiền tố hợp lệ khi chạm ngân sách (`0 điểm`). | Loại bỏ cạnh ngược hoặc bằng thời gian (ví dụ `T104` trong `A01`, chuỗi `TC501–TC503` trong `C05`). |
+| **Thiết bị chung (`shared_device`)** | Nhóm `device_event` theo `device_id` trong cửa sổ trượt `24 giờ` (hoạt động nhất quán ngay cả khi truy vấn `72 giờ`), cần `≥ 2` tài khoản khác nhau (`+25 điểm`). Khi ghép vào `trace_flow`, chỉ xét các tài khoản nhận tiền trên đường truy vết. | Miễn trừ cặp `(merchant, settlement)` dùng chung thiết bị POS hợp lệ (`C01`: `MC01`/`SC01` trên `DPOS01`). |
+| **Fan-in & Fan-out** | Cửa sổ trượt `fan_in` (`≥ 4` nguồn khác nhau trong `30 phút`, `+20`) và `fan_out` (`≥ 3` đích khác nhau trong `15 phút`, `+20` hoặc `+5` nếu đã có `fan_in` → trần nhóm `25`). Gom toàn bộ cụm khớp (multi-match) thay vì dừng sớm. | Miễn trừ `fan_in` cho tài khoản `merchant` trừ khi tài khoản đó đồng thời phát tán `fan_out` bất thường (`C01` = 0đ, merchant bị lạm dụng vẫn bị bắt). Loại trừ kênh `PAYROLL`, tài khoản `payroll` (`C02`) và giao dịch quyết toán `SETTLEMENT`. |
+| **Vòng chuyển tiền (`cycle`)** | Tìm chu trình `3–4` cạnh tăng nghiêm ngặt thời gian trên **toàn bộ tiểu đồ thị tài khoản trong scope** (không chỉ đi qua root), neo `case_root` để chống vòng giả đảo chiều, khử trùng theo tập ID cạnh, hạn mức riêng `12` vòng (`+20 điểm`). | Loại bỏ mọi cạnh kênh `REFUND` (`C03` = 0đ) và giao dịch `FAILED`. |
+| **Thiết bị mới (`new_device`)** | Yêu cầu tài khoản đã có ít nhất một thiết bị trong lịch sử trước đó (`ts < login.ts`), lần đầu xuất hiện thiết bị lạ và phát sinh `≥ 1` giao dịch đi `COMPLETED` trong `30 phút` tiếp theo (`+15 điểm`, gom đủ các giao dịch đi). | Không tính điểm sự kiện IP công cộng (`I501`/`I502` trong `A05`, `IP-CAFE-01` trong `C04` chỉ hiển thị ngữ cảnh `0 điểm`). |
 
-**2. Ảnh chụp dữ liệu được dẫn xuất từ phiên — đã áp dụng cho khung.** Run có ba lô đến hạn tại 0, 1 và 2,5 giây. Trình duyệt đọc mỗi 750 ms, backend xác định lô từ đồng hồ server và luôn dùng cùng bộ detector. Không cần hàng đợi hoặc scheduler. Với cookie giữ cùng trạng thái, đọc lại lần cuối cho đúng một alert. Trạng thái chỉ ghi trong cookie khiến hai tab chung cookie có thể đè thao tác Start/Reset đến đồng thời. Track 2 thử tình huống này và chốt cơ chế đồng bộ trước khi hỗ trợ nhiều tab cùng phiên. SSE chỉ đáng xem lại khi cần đẩy liên tục nhiều kịch bản.
+- **Điểm & mức độ:** `score = min(100, sum(points))` tính trên cửa sổ chuẩn `24 giờ` (`LOW < 25`, `MEDIUM 25–44`, `HIGH ≥ 45`).
+- **Cắt tải bảo toàn bằng chứng (`60 node / 120 cạnh`):** Mọi sự kiện thuộc `findings` được ưu tiên nạp trước sự kiện nền. Nếu vượt ngưỡng, bật cờ `truncated=true`, tự xóa nút gốc nếu cô lập khỏi các cạnh được giữ, và loại bỏ các `finding` thiếu ID để giữ bất biến: *100% mã trên đồ thị và trong dấu hiệu đều phân giải được tới `evidence[]`*.
 
-**3. LLM chỉ lập kế hoạch — áp dụng ở hợp đồng, adapter nằm trong P0 tiếp theo.** Mô hình nhận prompt, intent cho phép và alias trong scope rồi trả JSON. Executor kiểm tra plan và tự tính tiền, mức ưu tiên, ID. So với truy vấn graph tự do, đội phải thêm intent bằng code khi mở rộng nghiệp vụ. Đổi lại, cùng một bộ fixture kiểm được cả hai provider và chế độ mẫu. Gemini hỗ trợ đầu ra theo schema. Track 2 cần kiểm tập con schema và model ID bằng tài khoản dự án trước khi tích hợp. [Gemini structured output](https://aistudio.google.com/docs/structured-output)
+## Quyết định kiến trúc đã chốt
 
-## Phạm vi kiểm chứng
-
-Test backend đối chiếu năm bộ bằng chứng, trace ngược thời gian, cạnh song song, vòng hoàn tiền/không hoàn tất, bốn snapshot live, phiên độc lập, revision cũ và nội dung SAR. Hai bài Chromium đi qua ứng dụng thật ở desktop và mobile, kiểm số tiền T102, tải Markdown, chế độ in và reset. Kết quả này xác nhận đường tích hợp local với fixture nhỏ. Bộ dữ liệu 14 ngày, AI thật, hiệu năng theo percentile, bản in PDF được người đọc duyệt và staging qua mạng ngoài có cổng kiểm riêng trong kế hoạch.
+1. **Một origin & SQLite nhúng chỉ đọc:** Phục vụ SPA và FastAPI trên cùng cổng giúp loại bỏ rủi ro CORS, giảm độ trễ và giữ đỉnh bộ nhớ tiến trình thực đo chỉ `76,14 MB` RSS (`< 350 MB` mục tiêu trên gói `512 MB`), đủ chỗ cho bộ dữ liệu 14 ngày `3.200` giao dịch và 5 phiên song song.
+2. **Ảnh chụp mô phỏng dẫn xuất từ cookie + đồng hồ server:** Không cần hàng đợi nền hay ghi vào SQLite. Các phiên độc lập giữ `run_id` riêng biệt, chịu được tải lại trang (`F5`) và dễ kiểm thử tất định bằng đồng hồ giả.
+3. **LLM chỉ lập kế hoạch (`Plan`), không bao giờ tính toán hay sinh bằng chứng:** Giới hạn bề mặt prompt-injection bằng `responseSchema`, danh sách allowlist tài khoản trong scope và lớp `check_scope()` độc lập trước khi chạy đồ thị; khi mất mạng hoặc hết hạn mức vẫn bảo toàn năng lực điều tra qua chế độ mẫu và thao tác nhanh.

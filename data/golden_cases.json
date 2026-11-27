@@ -43,5 +43,37 @@
       "E501",
       "T501"
     ]
+  },
+  "controls": {
+    "C01": {
+      "rule": null,
+      "points": 0,
+      "severity": "LOW",
+      "evidence": []
+    },
+    "C02": {
+      "rule": null,
+      "points": 0,
+      "severity": "LOW",
+      "evidence": []
+    },
+    "C03": {
+      "rule": null,
+      "points": 0,
+      "severity": "LOW",
+      "evidence": []
+    },
+    "C04": {
+      "rule": null,
+      "points": 0,
+      "severity": "LOW",
+      "evidence": []
+    },
+    "C05": {
+      "rule": null,
+      "points": 0,
+      "severity": "LOW",
+      "evidence": []
+    }
   }
 }

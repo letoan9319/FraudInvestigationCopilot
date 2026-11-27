@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Báo cáo kỹ thuật — Fraud Investigation Copilot (Bản nâng cấp P0)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    :root {
+      --forest-900: #1c352c;
+      --forest-800: #203f34;
+      --forest-700: #2b5446;
+      --forest-600: #3d6f5d;
+      --forest-100: #eaf2ee;
+      --forest-050: #f4f8f5;
+      --paper: #fdfcf9;
+      --surface: #ffffff;
+      --ink: #1d2623;
+      --ink-muted: #4b5a55;
+      --ink-soft: #667570;
+      --border: #d6e0da;
+      --border-strong: #b8c9bf;
+      --accent: #b84d32;
+      --accent-soft: #fcf1ed;
+      --amber: #9a5b13;
+      --amber-soft: #fef7ea;
+      --serif: "Playfair Display", "Playfair Display Variable", Georgia, "Times New Roman", serif;
+      --sans: "Source Sans 3", "Source Sans 3 Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      --mono: "JetBrains Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: #e7ece9;
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 8.35pt;
+      line-height: 1.36;
+      -webkit-font-smoothing: antialiased;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .page {
+      width: 210mm;
+      height: 297mm;
+      margin: 8mm auto;
+      background: var(--paper);
+      box-shadow: 0 8px 28px rgba(28, 53, 44, 0.14);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff;
+      }
+      .page {
+        margin: 0;
+        box-shadow: none;
+        background: var(--paper);
+      }
+    }
+
+    /* Top Header Band */
+    .hero-band {
+      background: linear-gradient(135deg, var(--forest-900) 0%, var(--forest-800) 72%, #294c3f 100%);
+      color: #f7faf8;
+      padding: 9.5mm 12.5mm 7.5mm;
+      flex-shrink: 0;
+    }
+
+    .hero-band.compact {
+      padding: 6.5mm 12.5mm 5.8mm;
+    }
+
+    .eyebrow {
+      font-size: 7pt;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #b7d2c5;
+      margin-bottom: 2.2mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hero-band.compact .eyebrow {
+      margin-bottom: 1.4mm;
+    }
+
+    .page-badge {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 7pt;
+      letter-spacing: 0.06em;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: 19.5pt;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      margin-bottom: 1.8mm;
+    }
+
+    .hero-band.compact h1 {
+      font-size: 14.2pt;
+      margin-bottom: 1mm;
+    }
+
+    .subtitle {
+      font-size: 8.9pt;
+      color: #dce9e2;
+      max-width: 180mm;
+      line-height: 1.34;
+    }
+
+    .hero-band.compact .subtitle {
+      font-size: 8.2pt;
+    }
+
+    /* Main Content Container */
+    .content {
+      flex: 1;
+      padding: 5.2mm 12.5mm 4.2mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 3.6mm;
+      min-height: 0;
+    }
+
+    /* Callout */
+    .callout {
+      background: var(--forest-050);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--forest-800);
+      border-radius: 4px;
+      padding: 2.8mm 3.8mm;
+    }
+
+    .callout.accent {
+      background: var(--accent-soft);
+      border-color: #ecd1c8;
+      border-left-color: var(--accent);
+    }
+
+    .callout-title {
+      font-size: 7.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--forest-900);
+      margin-bottom: 0.9mm;
+    }
+
+    .callout.accent .callout-title {
+      color: var(--accent);
+    }
+
+    .callout p {
+      font-size: 8.15pt;
+      color: var(--ink);
+      line-height: 1.36;
+    }
+
+    /* Section Titles */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 3mm;
+      border-bottom: 1.2px solid var(--forest-900);
+      padding-bottom: 1.1mm;
+      margin-bottom: 2.2mm;
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-size: 10.6pt;
+      font-weight: 700;
+      color: var(--forest-900);
+      letter-spacing: -0.005em;
+    }
+
+    .section-tag {
+      font-family: var(--mono);
+      font-size: 6.8pt;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2.6mm;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2.3mm 2.8mm;
+    }
+
+    .kpi-value {
+      font-family: var(--mono);
+      font-size: 11.2pt;
+      font-weight: 700;
+      color: var(--forest-900);
+      line-height: 1.15;
+    }
+
+    .kpi-label {
+      font-size: 7.1pt;
+      color: var(--ink-muted);
+      margin-top: 0.7mm;
+      line-height: 1.25;
+    }
+
+    /* 4-Step Workflow Grid */
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2.6mm;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2.5px solid var(--forest-700);
+      border-radius: 4px;
+      padding: 2.4mm 2.8mm;
+      display: flex;
+      flex-direction: column;
+      gap: 1mm;
+    }
+
+    .step-num {
+      font-family: var(--mono);
+      font-size: 6.9pt;
+      font-weight: 700;
+      color: var(--forest-700);
+      letter-spacing: 0.04em;
+    }
+
+    .step-card h3 {
+      font-size: 8.3pt;
+      font-weight: 700;
+      color: var(--forest-900);
+      line-height: 1.22;
+    }
+
+    .step-card p {
+      font-size: 7.45pt;
+      color: var(--ink-muted);
+      line-height: 1.32;
+    }
+
+    /* Two-column panels */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3.4mm;
+    }
+
+    .two-col.asymmetric {
+      grid-template-columns: 1.12fr 0.88fr;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2.9mm 3.4mm;
+    }
+
+    .card h3 {
+      font-size: 8.6pt;
+      font-weight: 700;
+      color: var(--forest-900);
+      margin-bottom: 1.4mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card p, .card li {
+      font-size: 7.75pt;
+      color: var(--ink);
+      line-height: 1.34;
+    }
+
+    .card ul {
+      padding-left: 3.8mm;
+      display: flex;
+      flex-direction: column;
+      gap: 1mm;
+    }
+
+    /* Pills & Code */
+    code {
+      font-family: var(--mono);
+      font-size: 7.1pt;
+      background: var(--forest-100);
+      color: var(--forest-900);
+      padding: 0.3px 3px;
+      border-radius: 2.5px;
+    }
+
+    .pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 6.6pt;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .pill-low {
+      background: #e6f3ec;
+      color: #1f5c41;
+      border: 1px solid #bcdbc9;
+    }
+
+    .pill-med {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid #ecd2a4;
+    }
+
+    .pill-high {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #e7bdb0;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 7.45pt;
+    }
+
+    thead th {
+      background: var(--forest-900);
+      color: #ffffff;
+      font-weight: 600;
+      text-align: left;
+      padding: 1.65mm 2.2mm;
+      font-size: 7.2pt;
+      letter-spacing: 0.02em;
+    }
+
+    tbody td {
+      padding: 1.45mm 2.2mm;
+      border-top: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.3;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8fbf9;
+    }
+
+    .num {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* SVG Diagram Wrapper */
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2mm 2.4mm;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Timeline Pills inside Live Sim */
+    .sim-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2mm;
+      margin: 1.8mm 0;
+    }
+
+    .sim-step {
+      background: var(--forest-050);
+      border: 1px solid var(--border);
+      border-radius: 3.5px;
+      padding: 1.5mm 2mm;
+    }
+
+    .sim-step .t {
+      font-family: var(--mono);
+      font-size: 7pt;
+      font-weight: 700;
+      color: var(--forest-800);
+    }
+
+    .sim-step .s {
+      font-size: 7.15pt;
+      color: var(--ink-muted);
+      margin-top: 0.4mm;
+      line-height: 1.25;
+    }
+
+    /* Stack Grid */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.6mm;
+    }
+
+    .stack-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2mm 2.6mm;
+    }
+
+    .stack-item strong {
+      display: block;
+      font-size: 7.6pt;
+      color: var(--forest-900);
+      margin-bottom: 0.6mm;
+    }
+
+    .stack-item span {
+      font-size: 7.25pt;
+      color: var(--ink-muted);
+      line-height: 1.28;
+      display: block;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border-strong);
+      padding: 2.4mm 12.5mm 3mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4mm;
+      font-size: 7pt;
+      color: var(--ink-soft);
+      background: #f6f8f6;
+      flex-shrink: 0;
+    }
+
+    .footer span:first-child {
+      white-space: nowrap;
+    }
+
+    .footer a {
+      color: var(--forest-800);
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 6.6pt;
+      white-space: nowrap;
+    }
+
+    .footer .pg {
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--forest-900);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1 ==================== -->
+  <section class="page" id="page-1">
+    <header class="hero-band">
+      <div class="eyebrow">
+        <span>BÁO CÁO KỸ THUẬT · 28/11/2026 · BẢN NÂNG CẤP P0</span>
+        <span class="page-badge">01 / 03</span>
+      </div>
+      <h1>Fraud Investigation Copilot</h1>
+      <p class="subtitle">
+        Bàn làm việc hỗ trợ chuyên viên điều tra giao dịch đáng ngờ trong ví điện tử — kết hợp truy vấn tiếng Việt có kiểm chứng, phân tích đồ thị dòng tiền tất định và xuất bản nháp SAR chuẩn in A4.
+      </p>
+    </header>
+
+    <div class="content">
+      <div class="callout">
+        <div class="callout-title">Trạng thái hoàn thiện bản nâng cấp P0</div>
+        <p>
+          Hoàn tất toàn bộ luồng điều tra P0 từ mở cảnh báo &amp; hồ sơ đối chứng, truy vấn tiếng Việt có kiểm chứng
+          (<strong>Gemini</strong> → <strong>DeepSeek</strong> → <strong>Chế độ mẫu</strong>), đồ thị tương tác tùy chỉnh cửa sổ
+          <code>1–72 giờ</code> &amp; <code>1–3 hop</code>, chọn tài khoản gốc trực tiếp trên đồ thị, giữ phiên qua <code>F5</code>,
+          xuất bản nháp <strong>SAR chuẩn in A4</strong>, trên bộ dữ liệu xác định 14 ngày (<strong>3.200 giao dịch</strong>)
+          kèm cấu hình HTTPS sẵn sàng cho <strong>AWS EC2 (Caddy)</strong> và <strong>Render / Railway</strong>.
+        </p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-value">3.200 tx</div>
+          <div class="kpi-label">Sổ cái 14 ngày · 320 tài khoản · 180 thiết bị · 80 IP · 45 merchant</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">5 + 5 hồ sơ</div>
+          <div class="kpi-label">5 cảnh báo (A01–A05) + 5 đối chứng (C01–C05) đều đạt 0/100 LOW</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">20 / 20</div>
+          <div class="kpi-label">Đạt 100% bộ đánh giá 20 câu tiếng Việt (p95 = 1,13 ms mẫu)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-value">8,66 ms</div>
+          <div class="kpi-label">p95 truy vấn graph warm · 67,6 MB OS RSS · 5/5 phiên cô lập</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-head">
+          <h2>Quy trình điều tra 4 bước trên một không gian duy nhất</h2>
+          <span class="section-tag">3-Minute Investigator Flow</span>
+        </div>
+        <div class="step-grid">
+          <article class="step-card">
+            <span class="step-num">BƯỚC 01</span>
+            <h3>Mở cảnh báo / đối chứng</h3>
+            <p>
+              Vào phiên bằng cookie <code>HttpOnly</code> tự khôi phục khi <code>F5</code>. Sổ hồ sơ tách tab
+              <strong>Cảnh báo</strong> và <strong>Đối chứng</strong> kèm điểm <code>0–100</code>.
+            </p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">BƯỚC 02</span>
+            <h3>Đặt câu hỏi hoặc chọn tham số</h3>
+            <p>
+              Nhập câu tiếng Việt tự do, bấm câu gợi ý, hoặc chạm nút tài khoản trên đồ thị để đổi gốc, chỉnh
+              <code>1/6/24/72h</code> và <code>1–3 hop</code>.
+            </p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">BƯỚC 03</span>
+            <h3>Truy vấn graph &amp; kiểm bằng chứng</h3>
+            <p>
+              Đồ thị Cytoscape.js làm nổi bật cạnh thuộc dấu hiệu. Chọn cạnh hoặc mã sự kiện để xem luồng tiền,
+              giờ GMT+7 và số tiền VND.
+            </p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">BƯỚC 04</span>
+            <h3>Xuất Markdown &amp; in PDF SAR A4</h3>
+            <p>
+              Server tái tính từ đúng <code>snapshot_revision</code>, trình bày biểu mẫu SAR A4 nền trắng, hỗ trợ
+              xem Markdown gốc và tải <code>SAR-{id}.md</code>.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <article class="card">
+          <h3>
+            <span>Kịch bản chuẩn: Hồ sơ A01 (Giả danh công an)</span>
+            <span class="pill pill-med">25/100 · MEDIUM</span>
+          </h3>
+          <p style="margin-bottom: 1.5mm;">
+            <strong>Lời trình báo:</strong> Tài khoản <code>V001</code> báo cáo chuyển tiền theo yêu cầu người tự xưng công an. Chuyên viên chạy câu truy vấn truy vết kèm kiểm tra thiết bị dùng chung trong 24 giờ.
+          </p>
+          <ul>
+            <li><strong>Chuỗi dòng tiền tăng thời gian:</strong> <code>V001 → M101</code> (<code>T101</code>, 18.000.000 VND, -24p) → <code>M102</code> (<code>T102</code>, <strong>14.500.000 VND</strong>, -18p) → <code>M103</code> (<code>T103</code>, 9.600.000 VND, -12p).</li>
+            <li><strong>Loại nhiễu thời gian:</strong> <code>T104</code> (<code>M101 → M104</code>, 900.000 VND, -40p) xảy ra trước <code>T101</code> nên tự động bị loại khỏi đường truy vết, chỉ giữ ở chế độ tóm tắt.</li>
+            <li><strong>Đối chiếu thiết bị:</strong> <code>E101</code> (<code>M102</code>) và <code>E102</code> (<code>M103</code>) cùng trỏ về <code>D007</code> trong 24h → cộng <strong>+25 điểm</strong> (<code>shared_device</code>).</li>
+            <li><strong>Tương tác trực tiếp:</strong> Chạm <code>M101</code> trên đồ thị để chọn làm gốc truy vết, hoặc mở bảng SAR đối chiếu 100% mã ID giữa đồ thị, Markdown và bản in A4.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>
+            <span>Mô phỏng trực tiếp LIVE_POLICE &amp; Cô lập phiên</span>
+            <span class="pill pill-high">0 → 25 → 45 · HIGH</span>
+          </h3>
+          <p>
+            Không dùng hàng đợi nền hay ghi SQLite: trạng thái mô phỏng dẫn xuất tất định từ cookie đã ký
+            (<code>sid</code>, <code>epoch</code>, <code>started</code>), đồng hồ máy chủ và lịch <code>sim_timeline.json</code>.
+          </p>
+          <div class="sim-steps">
+            <div class="sim-step">
+              <div class="t">0,0 giây</div>
+              <div class="s"><code>T1</code> (15M)<br/><strong>0 điểm</strong> · LOW</div>
+            </div>
+            <div class="sim-step">
+              <div class="t">1,0 giây</div>
+              <div class="s"><code>T2,T3</code> + <code>D1</code><br/><strong>25 điểm</strong> · MED</div>
+            </div>
+            <div class="sim-step">
+              <div class="t">2,5 giây</div>
+              <div class="s"><code>T4,T5</code> + fan-out<br/><strong>45 điểm</strong> · HIGH</div>
+            </div>
+          </div>
+          <ul>
+            <li><strong>Tự thêm cảnh báo thứ 6:</strong> Khi đạt 45 điểm, hồ sơ gắn nhãn <code>LIVE</code> xuất hiện đầu inbox; giao diện polling mỗi <code>750 ms</code> và tự dừng khi hoàn tất.</li>
+            <li><strong>Giữ phiên qua F5:</strong> Tải lại trang gọi ngầm <code>GET /api/v1/workspace</code>, khôi phục đúng hồ sơ &amp; tiến trình đang mở mà không quay về màn hình chào.</li>
+            <li><strong>Cô lập đa phiên:</strong> Mọi ID mang tiền tố <code>L{run_id}-</code> (<code>sha256(sid-epoch)[:12]</code>); yêu cầu SAR dùng revision cũ sau Reset trả về <code>409</code>.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="callout accent">
+        <div class="callout-title">Nguyên tắc nghiệp vụ — Human-in-the-Loop</div>
+        <p>
+          Điểm <code>0–100</code> chỉ xếp hạng ưu tiên rà soát, <strong>không</strong> tự động kết luận gian lận hay khóa tài khoản.
+          Mọi bản nháp SAR đều gắn biểu ngữ <em>"Bản nháp nội bộ · Dữ liệu giả lập · Chờ chuyên viên duyệt"</em> kèm danh mục đối chiếu giao dịch gốc và chủ thể thiết bị.
+        </p>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>Fraud Investigation Copilot · Tổng quan hệ thống &amp; Nghiệp vụ điều tra</span>
+      <a href="https://github.com/letoan9319/FraudInvestigationCopilot">https://github.com/letoan9319/FraudInvestigationCopilot</a>
+      <span class="pg">01 / 03</span>
+    </footer>
+  </section>
+
+  <!-- ==================== PAGE 2 ==================== -->
+  <section class="page" id="page-2">
+    <header class="hero-band compact">
+      <div class="eyebrow">
+        <span>BÁO CÁO KỸ THUẬT · KIẾN TRÚC &amp; THUẬT TOÁN</span>
+        <span class="page-badge">02 / 03</span>
+      </div>
+      <h1>Kiến trúc Guardrailed Text-to-Graph &amp; Bộ phát hiện</h1>
+      <p class="subtitle">
+        Tách biệt hoàn toàn tầng diễn giải ngôn ngữ (LLM Planner) khỏi tầng thực thi đồ thị và tính điểm tất định trên máy chủ.
+      </p>
+    </header>
+
+    <div class="content">
+      <div>
+        <div class="section-head">
+          <h2>Sơ đồ kiến trúc Guardrailed Text-to-Graph</h2>
+          <span class="section-tag">Single-Origin · Read-Only Ledger · Guardrailed LLM</span>
+        </div>
+        <div class="diagram-box">
+          <svg viewBox="0 0 740 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ kiến trúc Guardrailed Text-to-Graph">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 9 5 L 0 9 z" fill="#2b5446" />
+              </marker>
+              <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 9 5 L 0 9 z" fill="#7c8f87" />
+              </marker>
+            </defs>
+
+            <rect x="4" y="4" width="732" height="168" rx="6" fill="#f7faf8" stroke="#d6e0da" stroke-width="1" />
+
+            <!-- Top Row -->
+            <rect x="16" y="16" width="114" height="56" rx="5" fill="#1c352c" />
+            <text x="73" y="34" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="700">UI Workspace</text>
+            <text x="73" y="47" text-anchor="middle" fill="#cce0d6" font-family="Segoe UI, Arial, sans-serif" font-size="7.8">React 19 + Cytoscape</text>
+            <text x="73" y="59" text-anchor="middle" fill="#b0cdc0" font-family="Segoe UI, Arial, sans-serif" font-size="7.3">Cảnh báo · Đối chứng · A4</text>
+
+            <rect x="152" y="16" width="128" height="56" rx="5" fill="#ffffff" stroke="#203f34" stroke-width="1.4" />
+            <text x="216" y="33" text-anchor="middle" fill="#1c352c" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="700">FastAPI Gateway</text>
+            <text x="216" y="46" text-anchor="middle" fill="#4b5a55" font-family="Segoe UI, Arial, sans-serif" font-size="7.6">Cookie Phiên HttpOnly</text>
+            <text x="216" y="58" text-anchor="middle" fill="#4b5a55" font-family="Segoe UI, Arial, sans-serif" font-size="7.4">Proxy Headers · Log JSON</text>
+
+            <rect x="302" y="13" width="144" height="62" rx="5" fill="#fcf1ed" stroke="#b84d32" stroke-width="1.35" />
+            <text x="374" y="28" text-anchor="middle" fill="#9a3a22" font-family="Segoe UI, Arial, sans-serif" font-size="8.8" font-weight="700">Ngân sách AI &amp; Điều phối</text>
+            <text x="374" y="40" text-anchor="middle" fill="#5e2a1d" font-family="Consolas, monospace" font-size="7.4">Gemini 4s → DeepSeek 3s</text>
+            <text x="374" y="52" text-anchor="middle" fill="#5e2a1d" font-family="Segoe UI, Arial, sans-serif" font-size="7.4">→ Mẫu tiếng Việt (tổng 9s)</text>
+            <text x="374" y="65" text-anchor="middle" fill="#8f422e" font-family="Consolas, monospace" font-size="7">5 RPM/phiên · 150/ngày</text>
+
+            <rect x="468" y="16" width="122" height="56" rx="5" fill="#eaf2ee" stroke="#2b5446" stroke-width="1.4" />
+            <text x="529" y="33" text-anchor="middle" fill="#1c352c" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700">Kiểm phạm vi &amp; Schema</text>
+            <text x="529" y="46" text-anchor="middle" fill="#2b5446" font-family="Segoe UI, Arial, sans-serif" font-size="7.6">Allowlist 15 tài khoản</text>
+            <text x="529" y="58" text-anchor="middle" fill="#2b5446" font-family="Segoe UI, Arial, sans-serif" font-size="7.4">Pydantic strict · 422 Clarify</text>
+
+            <rect x="612" y="16" width="112" height="56" rx="5" fill="#203f34" />
+            <text x="668" y="34" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="9" font-weight="700">CaseView &amp; SAR</text>
+            <text x="668" y="47" text-anchor="middle" fill="#d2e4db" font-family="Segoe UI, Arial, sans-serif" font-size="7.6">Graph ≤60/120 · Điểm</text>
+            <text x="668" y="59" text-anchor="middle" fill="#b7d2c5" font-family="Segoe UI, Arial, sans-serif" font-size="7.4">Markdown + In A4</text>
+
+            <!-- Bottom Row -->
+            <rect x="16" y="106" width="150" height="50" rx="5" fill="#ffffff" stroke="#7c8f87" stroke-width="1.2" />
+            <text x="91" y="123" text-anchor="middle" fill="#1c352c" font-family="Segoe UI, Arial, sans-serif" font-size="8.6" font-weight="700">SQLite 14 ngày (mode=ro)</text>
+            <text x="91" y="135" text-anchor="middle" fill="#4b5a55" font-family="Consolas, monospace" font-size="7.3">3.200 tx · 320 acc · 45 mch</text>
+            <text x="91" y="147" text-anchor="middle" fill="#667570" font-family="Segoe UI, Arial, sans-serif" font-size="7.1">SHA-256 manifest bất biến</text>
+
+            <rect x="182" y="106" width="144" height="50" rx="5" fill="#ffffff" stroke="#7c8f87" stroke-width="1.2" />
+            <text x="254" y="123" text-anchor="middle" fill="#1c352c" font-family="Segoe UI, Arial, sans-serif" font-size="8.6" font-weight="700">Live Simulator (0/1/2,5s)</text>
+            <text x="254" y="135" text-anchor="middle" fill="#4b5a55" font-family="Consolas, monospace" font-size="7.3">L{run_id}- · cô lập phiên</text>
+            <text x="254" y="147" text-anchor="middle" fill="#667570" font-family="Segoe UI, Arial, sans-serif" font-size="7.1">Đồng hồ server + cookie</text>
+
+            <rect x="356" y="103" width="234" height="56" rx="5" fill="#ffffff" stroke="#1c352c" stroke-width="1.6" />
+            <text x="473" y="120" text-anchor="middle" fill="#1c352c" font-family="Segoe UI, Arial, sans-serif" font-size="9.2" font-weight="700">Indexed MultiDiGraph Executor</text>
+            <text x="473" y="133" text-anchor="middle" fill="#3d6f5d" font-family="Consolas, monospace" font-size="7.5">bisect O(log N) + LRU Summary Cache</text>
+            <text x="473" y="146" text-anchor="middle" fill="#4b5a55" font-family="Segoe UI, Arial, sans-serif" font-size="7.4">5 Detectors · 5 Đối chứng · Cắt tải ưu tiên bằng chứng</text>
+
+            <rect x="612" y="106" width="112" height="50" rx="5" fill="#f4f8f5" stroke="#b8c9bf" stroke-dasharray="4 2" stroke-width="1.1" />
+            <text x="668" y="122" text-anchor="middle" fill="#203f34" font-family="Segoe UI, Arial, sans-serif" font-size="8.2" font-weight="700">Hợp đồng dùng chung</text>
+            <text x="668" y="134" text-anchor="middle" fill="#4b5a55" font-family="Consolas, monospace" font-size="7">OpenAPI → schema.ts</text>
+            <text x="668" y="146" text-anchor="middle" fill="#4b5a55" font-family="Segoe UI, Arial, sans-serif" font-size="7.1">CI khóa 0 sai lệch</text>
+
+            <!-- Connectors -->
+            <line x1="130" y1="44" x2="150" y2="44" stroke="#2b5446" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="280" y1="44" x2="300" y2="44" stroke="#2b5446" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="446" y1="44" x2="466" y2="44" stroke="#2b5446" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="529" y1="72" x2="529" y2="101" stroke="#2b5446" stroke-width="1.5" marker-end="url(#arrow)" />
+            <path d="M 590 124 L 601 124 L 601 44 L 610 44" fill="none" stroke="#2b5446" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="166" y1="131" x2="180" y2="131" stroke="#7c8f87" stroke-width="1.2" marker-end="url(#arrow-muted)" />
+            <line x1="326" y1="131" x2="354" y2="131" stroke="#2b5446" stroke-width="1.5" marker-end="url(#arrow)" />
+            <path d="M 216 72 L 216 90 L 502 90 L 502 74" fill="none" stroke="#3d6f5d" stroke-width="1.15" stroke-dasharray="4 3" marker-end="url(#arrow)" />
+            <text x="359" y="86" text-anchor="middle" fill="#3d6f5d" font-family="Segoe UI, Arial, sans-serif" font-size="7" font-weight="600">quick_plan / câu mẫu chuẩn (bỏ qua quota AI)</text>
+          </svg>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-head">
+          <h2>Thuật toán đồ thị, chấm điểm &amp; chống báo động giả</h2>
+          <span class="section-tag">graph/analysis.py · rules-v1</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 19%;">Phép phân tích</th>
+              <th style="width: 45%;">Thuật toán &amp; giới hạn thực thi</th>
+              <th style="width: 36%;">Kiểm soát báo động giả &amp; bất biến</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Truy vết dòng tiền</strong><br/><code>trace_flow</code> · <span class="num">0đ</span></td>
+              <td>Temporal DFS trên cạnh <code>COMPLETED</code> theo <code>ts</code> tăng nghiêm ngặt, hỗ trợ <code>1–3 hop</code> và cạnh song song (<code>MultiDiGraph</code>). Ngân sách <code>200</code> ứng viên / <code>12</code> đường, bảo toàn tiền tố hợp lệ khi chạm ngưỡng.</td>
+              <td>Loại giao dịch xảy ra trước hoặc cùng thời điểm (<code>T104</code> ở <code>A01</code>, chuỗi ngược <code>C05</code>). Hỗ trợ chọn bất kỳ tài khoản trong scope làm gốc.</td>
+            </tr>
+            <tr>
+              <td><strong>Vòng chuyển tiền</strong><br/><code>cycle</code> · <span class="num">+20đ</span></td>
+              <td>Quét chu trình <code>3–4</code> cạnh tăng thời gian trên <strong>toàn bộ tiểu đồ thị tài khoản trong scope</strong> (không chỉ qua root). Neo <code>case_root</code> chặn vòng đảo chiều giả; khử trùng theo tập ID cạnh.</td>
+              <td>Bỏ qua mọi cạnh kênh <code>REFUND</code> (<code>C03 = 0đ</code>) và giao dịch <code>FAILED</code>. Hạn mức độc lập <code>12</code> vòng.</td>
+            </tr>
+            <tr>
+              <td><strong>Thiết bị chung</strong><br/><code>shared_device</code> · <span class="num">+25đ</span></td>
+              <td>Nhóm <code>device_event</code> theo thiết bị với <strong>cửa sổ trượt 24 giờ</strong> (nhất quán cả khi truy vấn <code>72 giờ</code>), yêu cầu <code>≥ 2</code> tài khoản khác nhau. Khi ghép vào <code>trace_flow</code>, chỉ xét tài khoản nhận tiền.</td>
+              <td>Miễn trừ cặp <code>(merchant, settlement)</code> dùng chung máy POS hợp lệ (<code>C01</code>: <code>MC01</code>/<code>SC01</code> trên <code>DPOS01</code> → <code>0đ</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>Fan-in/out &amp; Thiết bị mới</strong><br/><span class="num">+20/+5/+15đ</span></td>
+              <td>Multi-match: <code>fan_in</code> (<code>≥ 4</code> nguồn / 30p, <code>+20</code>), <code>fan_out</code> (<code>≥ 3</code> đích / 15p, <code>+20</code> hoặc <code>+5</code> → trần nhóm <code>25</code>). <code>new_device</code> (<code>+15</code>) cần lịch sử thiết bị cũ và gom toàn bộ giao dịch đi trong 30p.</td>
+              <td>Miễn <code>fan_in</code> cho <code>merchant</code> trừ khi đồng thời <code>fan_out</code>; bỏ <code>PAYROLL</code>, tài khoản <code>payroll</code> (<code>C02</code>) và <code>SETTLEMENT</code>. IP công cộng luôn <code>0đ</code> (<code>C04</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>Cắt tải bảo toàn bằng chứng</strong><br/><code>60 node / 120 cạnh</code></td>
+              <td>Khi vượt ngưỡng hiển thị, ưu tiên nạp toàn bộ sự kiện thuộc <code>findings</code> trước sự kiện nền, sau đó xóa nút gốc nếu bị cô lập khỏi tập cạnh được giữ.</td>
+              <td>Loại finding thiếu ID và bật cờ <code>truncated=true</code>, đảm bảo <strong>100%</strong> mã trên đồ thị &amp; dấu hiệu đều đối chiếu được tới <code>evidence[]</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <div class="section-head">
+          <h2>Ngăn xếp công nghệ theo tầng</h2>
+          <span class="section-tag">Pinned Lockfiles · Zero Contract Drift</span>
+        </div>
+        <div class="stack-grid">
+          <div class="stack-item">
+            <strong>Giao diện &amp; Đồ thị (Frontend)</strong>
+            <span>React 19, TypeScript 5.9, Vite 7, Cytoscape.js 3.30, Fontsource (Playfair Display + Source Sans 3), sinh kiểu tự động qua <code>openapi-typescript</code>.</span>
+          </div>
+          <div class="stack-item">
+            <strong>API, Đồ thị &amp; Phiên (Backend)</strong>
+            <span>Python 3.12, FastAPI, Pydantic v2 strict, NetworkX <code>MultiDiGraph</code>, SQLite <code>mode=ro</code>, <code>httpx</code>, <code>itsdangerous</code>, <code>_indexed_events</code> + LRU cache.</span>
+          </div>
+          <div class="stack-item">
+            <strong>Vận hành &amp; Bảo mật (Infra)</strong>
+            <span>Docker multi-stage non-root, Uvicorn <code>--proxy-headers</code>, Caddy 2 auto-TLS, Render Blueprint, kiểm gốc <code>TRUST_PROXY_HEADERS</code>, CI GitHub Actions.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">Vai trò kiểm soát của AI Planner &amp; An toàn vận hành</div>
+        <p>
+          <strong>Gemini 2.5 Flash-Lite</strong> (<code>responseSchema</code> JSON, <code>temperature=0</code>, enum động tối đa 15 tài khoản trong scope, timeout <code>4s</code>) là bộ lập kế hoạch chính,
+          tự động chuyển dự phòng sang <strong>DeepSeek</strong> (<code>deepseek-chat</code>, JSON mode, <code>3s</code>) rồi bộ khớp tiếng Việt cục bộ trong đồng hồ đơn điệu <code>9s</code>.
+          Hạn mức <code>5 lượt/phút/phiên</code> &amp; <code>150 lượt/ngày</code> (GMT+7) bảo vệ chi phí; câu mơ hồ hoặc ngoài phạm vi trả <code>422 clarify</code> kèm gợi ý bấm được.
+          Nhật ký JSON <code>fraud_copilot.api</code> chỉ ghi <code>request_id</code>, <code>path</code>, <code>status</code>, <code>latency_ms</code>, <code>plan_source</code> — không ghi prompt, cookie hay API key.
+        </p>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>Fraud Investigation Copilot · Kiến trúc &amp; Thuật toán</span>
+      <a href="https://github.com/letoan9319/FraudInvestigationCopilot/blob/main/docs/architecture.md">github.com/letoan9319/FraudInvestigationCopilot/blob/main/docs/architecture.md</a>
+      <span class="pg">02 / 03</span>
+    </footer>
+  </section>
+
+  <!-- ==================== PAGE 3 ==================== -->
+  <section class="page" id="page-3">
+    <header class="hero-band compact">
+      <div class="eyebrow">
+        <span>BÁO CÁO KỸ THUẬT · DỮ LIỆU ĐỐI CHỨNG, THỰC NGHIỆM &amp; TRIỂN KHAI</span>
+        <span class="page-badge">03 / 03</span>
+      </div>
+      <h1>Đối chứng nghiệp vụ, Thực nghiệm &amp; Sẵn sàng phát hành</h1>
+      <p class="subtitle">
+        Số liệu thực đo trên bộ dữ liệu xác định 14 ngày (--seed 20261127) và kiến trúc vận hành HTTPS sẵn sàng công bố.
+      </p>
+    </header>
+
+    <div class="content">
+      <div>
+        <div class="section-head">
+          <h2>Dữ liệu 14 ngày &amp; Ma trận đối chứng chống báo động giả</h2>
+          <span class="section-tag">SHA-256: 68b6616ebf8f… · 3.200 tx</span>
+        </div>
+        <p style="font-size: 7.75pt; color: var(--ink-muted); margin-bottom: 1.6mm;">
+          Generator tất định (<code>scripts/seed_demo.py --seed 20261127</code>) sinh sổ cái 14 ngày theo giờ GMT+7 gồm
+          <strong>3.200 giao dịch</strong>, <strong>320 tài khoản</strong>, <strong>180 thiết bị</strong>, <strong>80 IP</strong>,
+          <strong>45 merchant</strong>, <strong>909 sự kiện thiết bị</strong> và <strong>605 sự kiện IP</strong>; kiểm
+          <code>PRAGMA foreign_key_check</code> và khóa SHA-256 trong bảng <code>metadata</code>.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 7%;">Mã</th>
+              <th style="width: 24%;">Nhóm đối chứng hợp lệ</th>
+              <th style="width: 51%;">Cấu trúc dữ liệu &amp; cơ chế miễn trừ trong detector</th>
+              <th style="width: 18%;">Kết quả</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>C01</code></td>
+              <td><strong>POS Merchant &amp; Quyết toán</strong></td>
+              <td><code>MC01</code> nhận 5 giao dịch POS, dùng chung <code>DPOS01</code> với tài khoản quyết toán <code>SC01</code> và chuyển <code>SETTLEMENT</code>. Miễn <code>fan_in</code> merchant &amp; cặp POS hợp lệ.</td>
+              <td><span class="pill pill-low">0/100 · LOW</span></td>
+            </tr>
+            <tr>
+              <td><code>C02</code></td>
+              <td><strong>Chi hộ lương định kỳ</strong></td>
+              <td>Tài khoản <code>PC02</code> (<code>account_kind=payroll</code>) chi lương cho 4 nhân viên trong 10 phút qua kênh <code>PAYROLL</code>. Loại trừ khỏi quy tắc <code>fan_out</code>.</td>
+              <td><span class="pill pill-low">0/100 · LOW</span></td>
+            </tr>
+            <tr>
+              <td><code>C03</code></td>
+              <td><strong>Hoàn tiền thương mại</strong></td>
+              <td>Vòng <code>UC03 → MC03 → XC03 → UC03</code> với nhánh cuối kênh <code>REFUND</code>. Detector <code>find_cycles</code> bỏ qua giao dịch hoàn tiền hợp lệ.</td>
+              <td><span class="pill pill-low">0/100 · LOW</span></td>
+            </tr>
+            <tr>
+              <td><code>C04</code></td>
+              <td><strong>Wi-Fi công cộng</strong></td>
+              <td>3 tài khoản kết nối chung <code>IP-CAFE-01</code> trên 3 thiết bị riêng <code>DC401–DC403</code>. Sự kiện IP chỉ bổ sung ngữ cảnh mạng, không cộng điểm.</td>
+              <td><span class="pill pill-low">0/100 · LOW</span></td>
+            </tr>
+            <tr>
+              <td><code>C05</code></td>
+              <td><strong>Lệch ngược thời gian</strong></td>
+              <td>Chuỗi <code>UC05 → MC05 → XC05 → YC05</code> có mốc thời gian lùi <code>-8p / -35p / -50p</code>. Temporal DFS đòi hỏi <code>ts</code> tăng nghiêm ngặt.</td>
+              <td><span class="pill pill-low">0/100 · LOW</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <div class="section-head">
+          <h2>Kết quả kiểm thử tự động &amp; Benchmark phát hành thực đo</h2>
+          <span class="section-tag">Verified on Integrated P0 Release</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 23%;">Hạng mục kiểm chứng</th>
+              <th style="width: 58%;">Kết quả đo thực tế trên mã nguồn P0</th>
+              <th style="width: 19%;">Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Backend Pytest &amp; Contract</strong></td>
+              <td><strong>38/38 bài kiểm thử đạt</strong> (<code>test_core</code>: 13, <code>test_graph_controls</code>: 15, <code>test_ai_planner</code>: 10), <code>ruff</code> sạch, <code>0</code> sai lệch OpenAPI/TS; đủ 5 ca dương <code>A01–A05</code> &amp; 5 đối chứng <code>C01–C05</code>.</td>
+              <td><span class="pill pill-low">38/38 · 0 drift</span></td>
+            </tr>
+            <tr>
+              <td><strong>Playwright Chromium E2E</strong></td>
+              <td><strong>2/2 kịch bản thật</strong>: (1) <code>A01</code> → lọc <code>72h</code> → <code>T102</code> (14,5M) → SAR A4 / Markdown / nền in trắng; (2) cô lập 2 phiên, giữ phiên <code>F5</code>, không tràn ở <code>390px</code>/<code>320px</code>, <code>33/33</code> nút <code>≥ 44px</code>.</td>
+              <td><span class="pill pill-low">2/2 Đạt</span></td>
+            </tr>
+            <tr>
+              <td><strong>Đánh giá AI Planner (20 câu)</strong></td>
+              <td><code>scripts/eval_planner.py</code> (chế độ mẫu): <strong>20/20 (100,0%)</strong> chính xác cả 6 trường (gồm 3 ca mơ hồ / ngoài scope / hành động cấm trả <code>clarify</code>), độ trễ <code>p50 = 0,086 ms</code>, <code>p95 = 1,130 ms</code>.</td>
+              <td><span class="pill pill-low">Vượt ≥ 18/20</span></td>
+            </tr>
+            <tr>
+              <td><strong>Benchmark 3.200 giao dịch</strong></td>
+              <td><code>scripts/benchmark_release.py</code>: sinh seed <code>859,62 ms</code>; khởi động <code>207,82 ms</code>; <code>OS RSS = 67,60 MB</code> (đỉnh <code>76,14 MB</code>, tracemalloc <code>7,70 MB</code>); 30 truy vấn graph warm <code>p50 = 7,08 ms</code> / <code>p95 = 8,66 ms</code> / <code>max = 8,78 ms</code>; <strong>5/5 phiên</strong> <code>LIVE_POLICE</code> đồng thời cô lập trong <code>150,0 ms</code> (<code>100 req/s</code>).</td>
+              <td><span class="pill pill-low">p95 &lt; 800 ms</span><br/><span class="pill pill-low" style="margin-top:2px;">RSS &lt; 350 MB</span></td>
+            </tr>
+            <tr>
+              <td><strong>CI <code>curl (56)</code> &amp; Docker HTTPS</strong></td>
+              <td>Xử lý gốc lỗi <code>curl (56)</code> (<code>docker-proxy</code> mở cổng trước khi <code>uvicorn</code> sẵn sàng) bằng <code>--retry 15 --retry-all-errors --retry-delay 1</code> &amp; <code>HEALTHCHECK</code>. Đã kiểm container non-root (<code>uid=999</code>): <code>/healthz</code> 200, <code>X-Forwarded-Proto: https</code> khớp Origin 200, lệch Origin 403.</td>
+              <td><span class="pill pill-low">Đã xác thực</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="two-col asymmetric">
+        <article class="card">
+          <h3>Kiến trúc triển khai HTTPS (AWS EC2 &amp; Render/Railway)</h3>
+          <ul>
+            <li><strong>AWS EC2 (<code>compose.ec2.yaml</code> + <code>deploy/Caddyfile</code>):</strong> Caddy 2 tự cấp TLS Let's Encrypt theo <code>$DOMAIN</code>, nén <code>zstd/gzip</code>, gắn <code>HSTS</code>, <code>X-Frame-Options: DENY</code>, <code>nosniff</code> và reverse proxy tới container non-root <code>copilot:8080</code>.</li>
+            <li><strong>Render / Railway (<code>render.yaml</code>):</strong> Blueprint Docker tự sinh <code>SESSION_SECRET</code>, bật sẵn <code>COOKIE_SECURE=true</code> &amp; <code>TRUST_PROXY_HEADERS=true</code>, đọc <code>$PORT</code> động với <code>uvicorn --proxy-headers --forwarded-allow-ips=*</code>.</li>
+            <li><strong>An toàn cấu hình:</strong> Từ chối khởi động nếu bật <code>COOKIE_SECURE=true</code> mà thiếu <code>SESSION_SECRET</code>; API key AI hoàn toàn tùy chọn.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>Bước cuối trước khi nộp bài (Gói R1)</h3>
+          <ul>
+            <li><strong>Staging HTTPS công khai:</strong> Dựng bản release trên EC2 hoặc Render, kiểm <code>/healthz</code>, cookie Secure và POST cùng origin qua mạng ngoài.</li>
+            <li><strong>Khói API key thật:</strong> Chạy <code>eval_planner --mode live</code> với key <code>Gemini</code> &amp; <code>DeepSeek</code>, đo độ trễ từ Việt Nam và ép thử fallback.</li>
+            <li><strong>Khóa bộ hồ sơ nộp:</strong> Kiểm cold-start sau 30 phút nhàn rỗi, quay video MP4 <code>≤ 3 phút</code>, xuất PDF hướng dẫn A4 và nén ZIP kèm SHA-256 trên cùng commit.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>Fraud Investigation Copilot · Thực nghiệm &amp; Triển khai</span>
+      <a href="https://github.com/letoan9319/FraudInvestigationCopilot/blob/main/docs/implementation-plan.md">github.com/letoan9319/FraudInvestigationCopilot/blob/main/docs/implementation-plan.md</a>
+      <span class="pg">03 / 03</span>
+    </footer>
+  </section>
+
+</body>
+</html>
