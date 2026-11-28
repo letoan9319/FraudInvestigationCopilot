@@ -135,6 +135,10 @@ class CaseView(Model):
     evidence: list[Evidence]
     findings: list[Finding]
     scope_accounts: list[str] = Field(default_factory=list)
+    trace_paths: list[list[str]] = Field(
+        default_factory=list,
+        description="Transaction evidence IDs in traversal order for each trace_flow path.",
+    )
 
 
 class Workspace(Model):

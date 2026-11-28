@@ -46,11 +46,14 @@ def test_golden(cases, cid):
     ids = {e.id for e in view.evidence}
     assert {e.id for e in view.graph.edges} == ids
     assert all(ids.issuperset(f.evidence_ids) for f in view.findings)
+    assert view.trace_paths == []
 
 
 def test_ordered_trace_and_parallel_edges(cases):
     plan = Plan(intent="trace_flow", root_account_id="V001", include_shared_devices=True)
-    assert {e.id for e in execute(cases["A01"], plan, "r0").evidence} == {
+    traced = execute(cases["A01"], plan, "r0")
+    assert traced.trace_paths == [["T101", "T102", "T103"]]
+    assert {e.id for e in traced.evidence} == {
         "T101",
         "T102",
         "T103",
@@ -59,6 +62,8 @@ def test_ordered_trace_and_parallel_edges(cases):
     }
     repeated = execute(cases["A03"], Plan(intent="trace_flow", root_account_id="M301"), "r0")
     assert [e.id for e in repeated.graph.edges if e.target == "M302"] == ["T301", "T304"]
+    assert repeated.trace_paths == [["T301"], ["T302"], ["T303"], ["T304"]]
+    assert {eid for path in repeated.trace_paths for eid in path} == {e.id for e in repeated.evidence}
 
 
 @pytest.mark.parametrize("change", ["refund", "reverse", "failed"])
@@ -93,6 +98,7 @@ def test_report_scope_and_validation(seed):
         plan = {"intent": "trace_flow", "root_account_id": "V001", "include_shared_devices": True}
         result = client.post(prefix + "/investigations", json={**ref, "quick_plan": plan}).json()
         assert result["plan_source"] == "quick_action"
+        assert result["result"]["trace_paths"] == [["T101", "T102", "T103"]]
         report = client.post(prefix + "/reports", json={**ref, "plan": result["plan"]}).json()
         assert report["evidence_ids"] == [e["id"] for e in result["result"]["evidence"]]
         for eid in report["evidence_ids"]:

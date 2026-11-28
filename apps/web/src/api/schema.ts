@@ -198,6 +198,11 @@ export interface components {
             findings: components["schemas"]["Finding"][];
             /** Scope Accounts */
             scope_accounts?: string[];
+            /**
+             * Trace Paths
+             * @description Transaction evidence IDs in traversal order for each trace_flow path.
+             */
+            trace_paths?: string[][];
         };
         /** Edge */
         Edge: {

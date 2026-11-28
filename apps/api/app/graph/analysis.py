@@ -23,7 +23,7 @@ def walk(
     depth: int,
     cycle: bool,
     exclude: set[str] | None = None,
-) -> tuple[list[Event], bool]:
+) -> tuple[list[list[Event]], bool]:
     paths: list[list[Event]] = []
     inspected = 0
     limited = False
@@ -60,7 +60,7 @@ def walk(
 
     initial_seen = {root} | (exclude or set())
     visit(root, [], initial_seen)
-    return list(dict.fromkeys(event for path in paths for event in path)), limited
+    return paths, limited
 
 
 def find_cycles(
@@ -242,12 +242,13 @@ def new_device(case: Case, events: list[Event]) -> list[Event]:
     return list(dict.fromkeys(matched))
 
 
-def analyze(case: Case, plan: Plan) -> tuple[list[Event], list[Finding], bool]:
+def analyze(case: Case, plan: Plan) -> tuple[list[Event], list[Finding], bool, list[list[Event]]]:
     events = case.events_in_window(case.as_of - timedelta(hours=plan.window_hours), case.as_of)
     graph = transfers(events)
     findings: list[Finding] = []
     selected: list[Event] = []
     limited = False
+    trace_paths: list[list[Event]] = []
 
     def add(rule: str, text: str, points: int, matches: list[Event]) -> None:
         if matches:
@@ -257,7 +258,8 @@ def analyze(case: Case, plan: Plan) -> tuple[list[Event], list[Finding], bool]:
             selected.extend(matches)
 
     if plan.intent == "trace_flow":
-        traced, limited = walk(graph, plan.root_account_id, plan.max_hops, False)
+        trace_paths, limited = walk(graph, plan.root_account_id, plan.max_hops, False)
+        traced = list(dict.fromkeys(event for path in trace_paths for event in path))
         add("trace_flow", "Các giao dịch nối tiếp theo chiều và thời gian chuyển tiền.", 0, traced)
         if plan.include_shared_devices:
             accounts = {e.target for e in traced}
@@ -304,12 +306,12 @@ def analyze(case: Case, plan: Plan) -> tuple[list[Event], list[Finding], bool]:
                 new_device(case, events),
             )
             selected.extend(events)
-    return list(dict.fromkeys(selected)), findings, limited
+    return list(dict.fromkeys(selected)), findings, limited, trace_paths
 
 
 @lru_cache(maxsize=256)
 def _summary_metrics(case: Case) -> tuple[int, Literal["LOW", "MEDIUM", "HIGH"]]:
-    _, findings, _ = analyze(case, Plan(intent="case_summary", root_account_id=case.root))
+    _, findings, _, _ = analyze(case, Plan(intent="case_summary", root_account_id=case.root))
     score = min(100, sum(f.points for f in findings))
     severity: Literal["LOW", "MEDIUM", "HIGH"] = (
         "HIGH" if score >= 45 else "MEDIUM" if score >= 25 else "LOW"
@@ -331,7 +333,7 @@ def summary(case: Case) -> AlertSummary:
 
 
 def execute(case: Case, plan: Plan, revision: str) -> CaseView:
-    events, findings, limited = analyze(case, plan)
+    events, findings, limited, trace_paths = analyze(case, plan)
     finding_ids = {eid for f in findings for eid in f.evidence_ids}
     prioritized = [e for e in events if e.id in finding_ids] + [
         e for e in events if e.id not in finding_ids
@@ -391,4 +393,9 @@ def execute(case: Case, plan: Plan, revision: str) -> CaseView:
         findings=findings,
         evidence=sorted(evidence, key=lambda e: (e.ts, e.id)),
         scope_accounts=sorted(case.accounts()),
+        trace_paths=[
+            [event.id for event in path]
+            for path in trace_paths
+            if ids.issuperset(event.id for event in path)
+        ],
     )
