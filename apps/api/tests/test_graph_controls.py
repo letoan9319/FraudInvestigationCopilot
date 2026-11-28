@@ -218,9 +218,9 @@ def test_walk_budget_preserves_partial_prefix():
                 100000,
             )
         )
-    traced, limited = walk(transfers(events), "V", 3, False)
+    paths, limited = walk(transfers(events), "V", 3, False)
     assert limited is True
-    assert [e.id for e in traced] == ["T0"]
+    assert [[e.id for e in path] for path in paths] == [["T0"]]
 
 
 def test_truncation_preserves_findings_and_sets_flag():

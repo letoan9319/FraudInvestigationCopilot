@@ -9,6 +9,7 @@ export function FlowGraph({
   root,
   activeAccount,
   selected,
+  tracePath,
   onSelect,
   onSelectAccount,
 }: {
@@ -16,6 +17,7 @@ export function FlowGraph({
   root: string;
   activeAccount?: string;
   selected?: string;
+  tracePath?: string[];
   onSelect?: (id: string) => void;
   onSelectAccount?: (accountId: string) => void;
 }) {
@@ -122,8 +124,13 @@ export function FlowGraph({
           },
         },
         {
+          selector: "edge.trace-context",
+          style: { opacity: 0.24 },
+        },
+        {
           selector: "edge.inspected",
           style: {
+            opacity: 1,
             width: 5,
             "line-color": "#b84d32",
             "target-arrow-color": "#b84d32",
@@ -218,6 +225,15 @@ export function FlowGraph({
     cy.edges().removeClass("inspected");
     if (selected) cy.getElementById(selected).addClass("inspected");
   }, [selected, graph]);
+
+  useEffect(() => {
+    const cy = instance.current;
+    if (!cy) return;
+    const pathIds = new Set(tracePath);
+    cy.edges().forEach(edge => {
+      edge.toggleClass("trace-context", pathIds.size > 0 && !pathIds.has(edge.id()));
+    });
+  }, [tracePath, graph]);
 
   function zoom(factor: number) {
     const cy = instance.current;

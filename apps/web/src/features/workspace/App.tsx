@@ -55,6 +55,7 @@ export function App() {
   const [plan, setPlan] = useState<Plan>();
   const [source, setSource] = useState("");
   const [selected, setSelected] = useState<string>();
+  const [tracePathIndex, setTracePathIndex] = useState<number>();
   const [question, setQuestion] = useState("");
   const [rootAccount, setRootAccount] = useState("");
   const [windowHours, setWindowHours] = useState<Plan["window_hours"]>(24);
@@ -78,6 +79,7 @@ export function App() {
     setView(next);
     setPlan(undefined);
     setSelected(undefined);
+    setTracePathIndex(undefined);
     setDraft(undefined);
     setSource("");
     setQuestion("");
@@ -222,6 +224,7 @@ export function App() {
     setWindowHours(result.plan.window_hours);
     setMaxHops(result.plan.max_hops);
     setSelected(undefined);
+    setTracePathIndex(undefined);
     setDraft(undefined);
     setSuggestions([]);
     setSource(planSources[result.plan_source] ?? "Câu hỏi mẫu");
@@ -289,6 +292,9 @@ export function App() {
   const activeTab = inboxTab === "controls" && controls.length > 0 ? "controls" : "alerts";
   const visibleCases = activeTab === "controls" ? controls : workspace.alerts;
   const graph = running && workspace.simulation_preview ? workspace.simulation_preview : view.graph;
+  const tracePaths = running ? [] : (view.trace_paths ?? []);
+  const tracePath = tracePathIndex === undefined ? undefined : tracePaths[tracePathIndex];
+  const edgesById = new Map(graph.edges.map(edge => [edge.id, edge]));
   const root =
     running && workspace.simulation_preview
       ? (graph.nodes[0]?.id ?? view.alert.root_account_id)
@@ -441,6 +447,7 @@ export function App() {
                 root={root}
                 activeAccount={running ? undefined : effectiveRoot}
                 selected={selected}
+                tracePath={tracePath}
                 onSelect={running ? undefined : setSelected}
                 onSelectAccount={running ? undefined : setRootAccount}
               />
@@ -451,6 +458,51 @@ export function App() {
                 )}
               </div>
               {graph.truncated && <p className="notice">Đã giới hạn phạm vi kết quả.</p>}
+              {tracePaths.length > 0 && (
+                <div className="trace-paths">
+                  <div className="param-field">
+                    <label htmlFor="trace-path">Nhánh dòng tiền</label>
+                    <select
+                      id="trace-path"
+                      disabled={disabled}
+                      value={tracePathIndex ?? ""}
+                      onChange={event => {
+                        const value = event.target.value;
+                        setTracePathIndex(value === "" ? undefined : Number(value));
+                        setSelected(undefined);
+                      }}
+                    >
+                      <option value="">Tất cả nhánh ({tracePaths.length})</option>
+                      {tracePaths.map((path, index) => {
+                        const accounts = [
+                          edgesById.get(path[0])?.source,
+                          ...path.map(id => edgesById.get(id)?.target),
+                        ];
+                        return (
+                          <option key={path.join("/")} value={index}>
+                            {accounts.join(" → ")} ({path.join(" → ")})
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+                  {tracePath && (
+                    <div className="finding-ids" role="group" aria-label="Giao dịch theo thứ tự trong nhánh">
+                      {tracePath.map(id => (
+                        <button
+                          key={id}
+                          type="button"
+                          disabled={disabled}
+                          aria-pressed={selected === id}
+                          onClick={() => setSelected(id)}
+                        >
+                          {id}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </section>
 
             <section className="panel facts">

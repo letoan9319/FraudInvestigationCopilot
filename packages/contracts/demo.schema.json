@@ -192,6 +192,17 @@
           },
           "title": "Scope Accounts",
           "type": "array"
+        },
+        "trace_paths": {
+          "description": "Transaction evidence IDs in traversal order for each trace_flow path.",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Trace Paths",
+          "type": "array"
         }
       },
       "required": [

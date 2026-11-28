@@ -10,7 +10,11 @@ test("truy vết A01, tuỳ chọn phạm vi, chọn bằng chứng và xuất S
   await expect(page.getByRole("status")).toContainText("Câu hỏi mẫu");
   await expect(page.locator(".facts .points-pos")).toContainText("+25 điểm");
 
-  await page.locator(".ids").getByRole("button", { name: "T102" }).click();
+  const branch = page.getByLabel("Nhánh dòng tiền");
+  await branch.selectOption({ label: "V001 → M101 → M102 → M103 (T101 → T102 → T103)" });
+  const branchEvidence = page.getByRole("group", { name: "Giao dịch theo thứ tự trong nhánh" });
+  await expect(branchEvidence.getByRole("button")).toHaveText(["T101", "T102", "T103"]);
+  await branchEvidence.getByRole("button", { name: "T102" }).click();
   await expect(page.locator(".evidence")).toContainText("14.500.000 VND");
   await expect(page.locator(".ids")).not.toContainText("T104");
 
@@ -18,6 +22,8 @@ test("truy vết A01, tuỳ chọn phạm vi, chọn bằng chứng và xuất S
   await page.getByRole("button", { name: "Truy vết dòng tiền" }).click();
   await expect(page.getByRole("status")).toContainText("Thao tác trực tiếp");
   await expect(page.getByRole("status")).toContainText("72 giờ");
+  await expect(branch).toHaveValue("");
+  await expect(branchEvidence).toBeHidden();
   await expect(page.locator(".ids")).toContainText("T102");
   await expect(page.locator(".ids")).not.toContainText("T104");
 
@@ -46,6 +52,15 @@ test("truy vết A01, tuỳ chọn phạm vi, chọn bằng chứng và xuất S
   }));
   expect(bg.html).toBe("rgb(255, 255, 255)");
   expect(bg.body).toBe("rgb(255, 255, 255)");
+
+  await page.emulateMedia({ media: "screen" });
+  await page.locator(".inbox .case").filter({ hasText: "A03" }).click();
+  await expect(branch).toBeHidden();
+  await page.getByRole("button", { name: "Truy vết dòng tiền" }).click();
+  await branch.selectOption({ label: "M301 → M302 (T304)" });
+  await expect(branchEvidence.getByRole("button")).toHaveText(["T304"]);
+  await branchEvidence.getByRole("button", { name: "T304" }).click();
+  await expect(page.locator(".evidence")).toContainText("100.000 VND");
 });
 
 test("mô phỏng độc lập, giữ phiên khi reload và kiểm tra màn hình hẹp", async ({ page, browser }) => {
@@ -61,6 +76,8 @@ test("mô phỏng độc lập, giữ phiên khi reload và kiểm tra màn hìn
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.setViewportSize({ width: 320, height: 667 });
+    await page.getByRole("button", { name: "Truy vết dòng tiền" }).click();
+    await page.getByLabel("Nhánh dòng tiền").selectOption("0");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.setViewportSize({ width: 390, height: 844 });
 

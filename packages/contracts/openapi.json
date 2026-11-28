@@ -1111,6 +1111,17 @@
             },
             "type": "array",
             "title": "Scope Accounts"
+          },
+          "trace_paths": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Trace Paths",
+            "description": "Transaction evidence IDs in traversal order for each trace_flow path."
           }
         },
         "additionalProperties": false,
