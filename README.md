@@ -73,7 +73,7 @@ Chạy các lệnh sau từ thư mục gốc (Playwright tự khởi động API
 # Lint, unit/integration tests và đánh giá AI Planner (20 câu hỏi tiếng Việt)
 uv run --project apps/api --frozen ruff check apps/api scripts
 uv run --project apps/api --frozen pytest apps/api/tests -q
-uv run --project apps/api --frozen python -m scripts.eval_planner
+uv run --project apps/api --frozen python -m scripts.eval_planner --mode template
 
 # Benchmark phát hành trên bộ dữ liệu 3.200 giao dịch (startup, RSS, p50/p95, 5 phiên đồng thời)
 uv run --project apps/api --frozen python -m scripts.benchmark_release
@@ -84,6 +84,21 @@ npx playwright install chromium --only-shell
 npm run e2e
 Pop-Location
 ```
+
+### Nghiệm thu AI trên staging
+
+Trên bản staging đã cấu hình key, chạy bộ đánh giá từ môi trường ứng dụng. Lệnh đầu kiểm tra chuỗi Gemini → DeepSeek → bộ mẫu. Lệnh thứ hai chỉ gọi DeepSeek để đo riêng provider dự phòng.
+
+```powershell
+uv run --project apps/api --frozen python -m scripts.eval_planner --mode live
+uv run --project apps/api --frozen python -m scripts.eval_planner --mode live --provider deepseek --json
+```
+
+Mỗi câu trong báo cáo có danh sách provider đã thử theo thứ tự (`provider_attempts`), nguồn kết quả cuối (`source`) và đáp án thực tế. Với 17 câu có kế hoạch, runner chạy kế hoạch qua bộ phân tích đồ thị và đối chiếu chính xác các ID bằng chứng theo thời gian. Báo cáo ghi phiên bản dataset, tên model, số câu và p50/p95 theo nguồn. Độ trễ đo từ lúc nhận câu hỏi đến lúc planner trả quyết định, bao gồm các lần thử provider trước đó.
+
+Chế độ live mặc định cần đạt ít nhất 18/20 câu và có ít nhất một kế hoạch từ provider khớp cả đáp án lẫn danh sách bằng chứng có giao dịch hoặc sự kiện. `--min-pass` điều chỉnh ngưỡng số câu. Mã thoát `0` nghĩa là đạt, `1` nghĩa là trượt nghiệm thu và `2` báo cấu hình hoặc tham số CLI thiếu hay sai. `--json` xuất báo cáo ra stdout để lưu kết quả của lần chạy.
+
+### Đồng bộ hợp đồng
 
 Khi thay đổi DTO hoặc fixture, xuất lại hợp đồng dùng chung và build lại frontend:
 
