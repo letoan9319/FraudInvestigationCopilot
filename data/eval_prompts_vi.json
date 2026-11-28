@@ -9,7 +9,8 @@
       "root_account_id": "V001",
       "window_hours": 24,
       "max_hops": 3,
-      "include_shared_devices": true
+      "include_shared_devices": true,
+      "evidence_ids": ["T101", "T102", "T103", "E101", "E102"]
     }
   },
   {
@@ -22,7 +23,8 @@
       "root_account_id": "M101",
       "window_hours": 6,
       "max_hops": 2,
-      "include_shared_devices": false
+      "include_shared_devices": false,
+      "evidence_ids": ["T104", "T102", "T103"]
     }
   },
   {
@@ -35,7 +37,8 @@
       "root_account_id": "V001",
       "window_hours": 1,
       "max_hops": 1,
-      "include_shared_devices": false
+      "include_shared_devices": false,
+      "evidence_ids": ["T101"]
     }
   },
   {
@@ -48,7 +51,8 @@
       "root_account_id": "V001",
       "window_hours": 24,
       "max_hops": 3,
-      "include_shared_devices": false
+      "include_shared_devices": false,
+      "evidence_ids": ["E101", "E102"]
     }
   },
   {
@@ -61,7 +65,8 @@
       "root_account_id": "V001",
       "window_hours": 72,
       "max_hops": 3,
-      "include_shared_devices": false
+      "include_shared_devices": false,
+      "evidence_ids": ["T104", "T101", "T102", "T103", "E101", "E102"]
     }
   },
   {
@@ -74,7 +79,8 @@
       "root_account_id": "M201",
       "window_hours": 24,
       "max_hops": 3,
-      "include_shared_devices": false
+      "include_shared_devices": false,
+      "evidence_ids": ["T201", "T202", "T203", "T204"]
     }
   },
   {
@@ -87,7 +93,8 @@
       "root_account_id": "V201",
       "window_hours": 6,
       "max_hops": 3,
-      "include_shared_devices": false
+      "include_shared_devices": false,
+      "evidence_ids": ["T201"]
     }
   },
   {
@@ -100,7 +107,8 @@
       "root_account_id": "M201",
       "window_hours": 72,
       "max_hops": 3,
-      "include_shared_devices": false
+      "include_shared_devices": false,
+      "evidence_ids": []
     }
   },
   {
@@ -113,7 +121,8 @@
       "root_account_id": "M301",
       "window_hours": 24,
       "max_hops": 2,
-      "include_shared_devices": false
+      "include_shared_devices": false,
+      "evidence_ids": ["T301", "T302", "T303", "T304"]
     }
   },
   {
@@ -126,7 +135,8 @@
       "root_account_id": "M301",
       "window_hours": 72,
       "max_hops": 3,
-      "include_shared_devices": true
+      "include_shared_devices": true,
+      "evidence_ids": ["T301", "T302", "T303", "T304"]
     }
   },
   {
@@ -139,7 +149,8 @@
       "root_account_id": "M301",
       "window_hours": 24,
       "max_hops": 3,
-      "include_shared_devices": false
+      "include_shared_devices": false,
+      "evidence_ids": ["T301", "T302", "T303", "T304"]
     }
   },
   {
@@ -152,7 +163,8 @@
       "root_account_id": "M401",
       "window_hours": 24,
       "max_hops": 3,
-      "include_shared_devices": false
+      "include_shared_devices": false,
+      "evidence_ids": ["T401", "T402", "T403"]
     }
   },
   {
@@ -165,7 +177,8 @@
       "root_account_id": "M402",
       "window_hours": 72,
       "max_hops": 3,
-      "include_shared_devices": false
+      "include_shared_devices": false,
+      "evidence_ids": ["T401", "T402", "T403"]
     }
   },
   {
@@ -178,7 +191,8 @@
       "root_account_id": "M401",
       "window_hours": 6,
       "max_hops": 3,
-      "include_shared_devices": false
+      "include_shared_devices": false,
+      "evidence_ids": ["T401", "T402", "T403"]
     }
   },
   {
@@ -191,7 +205,8 @@
       "root_account_id": "M501",
       "window_hours": 1,
       "max_hops": 3,
-      "include_shared_devices": false
+      "include_shared_devices": false,
+      "evidence_ids": ["T502"]
     }
   },
   {
@@ -204,7 +219,8 @@
       "root_account_id": "V005",
       "window_hours": 24,
       "max_hops": 3,
-      "include_shared_devices": false
+      "include_shared_devices": false,
+      "evidence_ids": []
     }
   },
   {
@@ -217,7 +233,8 @@
       "root_account_id": "V005",
       "window_hours": 6,
       "max_hops": 2,
-      "include_shared_devices": true
+      "include_shared_devices": true,
+      "evidence_ids": ["T501", "T502"]
     }
   },
   {

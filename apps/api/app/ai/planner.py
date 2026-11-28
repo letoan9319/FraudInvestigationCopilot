@@ -19,9 +19,10 @@ DEEPSEEK_TIMEOUT_S = 3.0
 
 
 class Clarify(ValueError):
-    def __init__(self, message: str, suggestions: list[str] | None = None):
+    def __init__(self, message: str, suggestions: list[str] | None = None, *, source: str = "local"):
         super().__init__(message)
         self.suggestions: list[str] = list(suggestions or [])
+        self.source = source
 
 
 TEMPLATES = {
@@ -317,6 +318,8 @@ def resolve(
     gemini: PlannerProvider | None = None,
     deepseek: PlannerProvider | None = None,
     mono_clock: Callable[[], float] = time.monotonic,
+    *,
+    provider_attempts: list[str] | None = None,
 ) -> tuple[Plan, str]:
     if ask.quick_plan is not None:
         return check_scope(case, ask.quick_plan), "quick_action"
@@ -354,12 +357,15 @@ def resolve(
                 raise QuotaExceeded(str(exc), suggestions=default_suggestions(case)) from exc
 
             try:
+                if provider_attempts is not None:
+                    provider_attempts.append(name)
                 decision = provider.plan(case, prompt, timeout_s=min(max_timeout, remaining))
                 if decision.action == "clarify":
                     raise Clarify(
                         decision.clarify_message
                         or "Câu hỏi chưa đủ rõ hoặc nằm ngoài phạm vi. Hãy chọn một gợi ý bên dưới.",
                         suggestions=default_suggestions(case),
+                        source=name,
                     )
                 if decision.plan is None:
                     raise ProviderError(f"{name} returned action=plan without plan payload")
@@ -377,6 +383,7 @@ def resolve(
         raise Clarify(
             "Trợ lý AI tạm thời chưa thể xử lý câu hỏi này. Hãy chọn một gợi ý bên dưới.",
             suggestions=default_suggestions(case),
+            source="unavailable",
         )
 
     matched = match_vietnamese_template(case, prompt)
