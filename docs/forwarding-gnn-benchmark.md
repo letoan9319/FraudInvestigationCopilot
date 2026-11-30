@@ -36,6 +36,8 @@ Chạy bước validation trước. Lệnh cuối tái lập ứng viên và bas
 
 Ứng viên tăng 0,0179 PR-AUC so với logistic, với CI 95% từ −0,0354 đến +0,0639. Precision@10 giảm 5,0 điểm phần trăm, với CI 95% từ −9,0 đến −1,0 điểm. Tổng ca đối chứng lọt top 10 tăng từ 64 lên 73. Ứng viên đạt sàn bộ luật và trượt năm kiểm tra còn lại. Bốn họ test v1 được dùng để chẩn đoán vòng tiếp theo.
 
+Xét riêng độ trễ, Precision@10 của LightGBM giảm 6,0 điểm phần trăm (CI 95% từ −10,5 đến −1,5). GraphSAGE tăng 1,5 điểm phần trăm (CI 95% từ −5,5 đến +8,5). Hai khoảng này lấy từ bootstrap ghép cặp trên 20 phiên, với 2.000 mẫu và seed 55820.
+
 [Dữ liệu kết quả test v1](forwarding-gnn-benchmark.json)
 
 ## Vòng hai với logistic làm điểm neo
@@ -47,3 +49,19 @@ Chốt cấu hình trên validation theo PR-AUC tăng ít nhất 0,02, Precision
 Tập test mới gồm 1.920 hồ sơ trong 60 phiên thuộc bốn họ chưa xem, độc lập với test v1 và lấy mẫu từ cùng bộ sinh tổng quát. Các ngưỡng merge giữ nguyên.
 
 [Sàng lọc 42 cấu hình trên validation](forwarding-gnn-guarded-validation.json)
+
+### Kết quả test v2
+
+| Phương pháp | PR-AUC | Precision@10 | Đối chứng trong top 10 |
+| --- | ---: | ---: | ---: |
+| Luật | 0,3648 | 38,3% | 232 |
+| Logistic + độ trễ | 0,5049 | 44,7% | 179 |
+| RecipientSAGE giới hạn điều chỉnh trên logistic | 0,5093 | 45,2% | 178 |
+
+Chênh lệch PR-AUC là +0,0045, CI 95% từ −0,0191 đến +0,0295. Precision@10 tăng 0,5 điểm phần trăm, CI 95% từ −2,0 đến +2,8 điểm. Ứng viên đạt 4/6 kiểm tra offline và trượt cả hai kiểm tra PR-AUC. Số dương trong top 10 tăng từ 268 lên 271 trên 60 phiên. Riêng họ `split-payroll-fresh`, số dương giảm từ 64 xuống 58 và tổng ca đối chứng tăng từ 43 lên 49. Tổng đối chứng trên toàn test giảm một ca, trong khi ca hoàn tiền tăng từ 28 lên 43.
+
+Khuyến nghị giữ nhánh thử nghiệm. Trên hai test đã khóa, GNN cho thấy mức cải thiện nhỏ hoặc chưa ổn định so với logistic có cùng tín hiệu độ trễ. Vòng tiếp theo cần dữ liệu có nhãn điều tra đã ẩn danh hoặc một bộ test độc lập về cơ chế sinh, tập trung vào trường hợp giao dịch trả lương và hoàn tiền nằm xen trong chuỗi chuyển tiền. Cần giữ thời điểm xảy ra, thời điểm ghi nhận, tài khoản và mã sự kiện đã thay thế, kênh, trạng thái và kết quả điều tra. Mục đích là phân biệt thiếu tín hiệu mới với sai lệch do mô phỏng.
+
+57 kiểm thử backend trên Neo4j cô lập, 6 kiểm thử mô hình và 3 kiểm thử giao diện Chromium đã qua. Quy tắc xuất điểm từ Neo4j yêu cầu qua toàn bộ gate offline. Vòng này không tạo file điểm mô hình và chưa đo được p95 của ứng viên trên staging.
+
+[Kết quả test v2 theo từng phiên](forwarding-gnn-guarded-test.json)

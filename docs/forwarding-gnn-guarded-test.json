@@ -1,0 +1,4478 @@
+{
+  "protocol": "forwarding-queues-v2",
+  "baseline": "logistic_delay",
+  "selected_epochs": {
+    "712220": 20,
+    "712221": 26
+  },
+  "candidate": {
+    "graph": "712220",
+    "weight": 0.85,
+    "guarded": true,
+    "pr_auc_gain": 0.02266520023086538,
+    "precision_at_10_gain": 0.0,
+    "controls": 42,
+    "family_top10_hits_change": {
+      "shared-wallet": 1,
+      "split-disbursements": 0,
+      "cycle-retail": -1
+    },
+    "passes_screen": true
+  },
+  "validation_baseline": {
+    "pr_auc": 0.5322198094980621,
+    "precision_at_10": 0.44666666666666666,
+    "controls_in_top_10": {
+      "wifi": 8,
+      "refund": 7,
+      "payroll": 0,
+      "merchant": 28
+    },
+    "queues": {
+      "q04-00": {
+        "family": "shared-wallet",
+        "correct_at_10": 3,
+        "controls": {
+          "wifi": 0,
+          "refund": 0,
+          "payroll": 0,
+          "merchant": 0
+        }
+      },
+      "q04-01": {
+        "family": "shared-wallet",
+        "correct_at_10": 6,
+        "controls": {
+          "wifi": 0,
+          "refund": 1,
+          "payroll": 0,
+          "merchant": 0
+        }
+      },
+      "q04-02": {
+        "family": "shared-wallet",
+        "correct_at_10": 4,
+        "controls": {
+          "wifi": 1,
+          "refund": 0,
+          "payroll": 0,
+          "merchant": 2
+        }
+      },
+      "q04-03": {
+        "family": "shared-wallet",
+        "correct_at_10": 4,
+        "controls": {
+          "wifi": 0,
+          "refund": 0,
+          "payroll": 0,
+          "merchant": 3
+        }
+      },
+      "q04-04": {
+        "family": "shared-wallet",
+        "correct_at_10": 3,
+        "controls": {
+          "wifi": 1,
+          "refund": 1,
+          "payroll": 0,
+          "merchant": 2
+        }
+      },
+      "q05-00": {
+        "family": "split-disbursements",
+        "correct_at_10": 4,
+        "controls": {
+          "wifi": 0,
+          "refund": 1,
+          "payroll": 0,
+          "merchant": 3
+        }
+      },
+      "q05-01": {
+        "family": "split-disbursements",
+        "correct_at_10": 3,
+        "controls": {
+          "wifi": 0,
+          "refund": 1,
+          "payroll": 0,
+          "merchant": 4
+        }
+      },
+      "q05-02": {
+        "family": "split-disbursements",
+        "correct_at_10": 3,
+        "controls": {
+          "wifi": 3,
+          "refund": 2,
+          "payroll": 0,
+          "merchant": 0
+        }
+      },
+      "q05-03": {
+        "family": "split-disbursements",
+        "correct_at_10": 4,
+        "controls": {
+          "wifi": 0,
+          "refund": 0,
+          "payroll": 0,
+          "merchant": 2
+        }
+      },
+      "q05-04": {
+        "family": "split-disbursements",
+        "correct_at_10": 6,
+        "controls": {
+          "wifi": 1,
+          "refund": 0,
+          "payroll": 0,
+          "merchant": 1
+        }
+      },
+      "q06-00": {
+        "family": "cycle-retail",
+        "correct_at_10": 4,
+        "controls": {
+          "wifi": 1,
+          "refund": 0,
+          "payroll": 0,
+          "merchant": 2
+        }
+      },
+      "q06-01": {
+        "family": "cycle-retail",
+        "correct_at_10": 4,
+        "controls": {
+          "wifi": 0,
+          "refund": 1,
+          "payroll": 0,
+          "merchant": 2
+        }
+      },
+      "q06-02": {
+        "family": "cycle-retail",
+        "correct_at_10": 7,
+        "controls": {
+          "wifi": 0,
+          "refund": 0,
+          "payroll": 0,
+          "merchant": 2
+        }
+      },
+      "q06-03": {
+        "family": "cycle-retail",
+        "correct_at_10": 5,
+        "controls": {
+          "wifi": 0,
+          "refund": 0,
+          "payroll": 0,
+          "merchant": 4
+        }
+      },
+      "q06-04": {
+        "family": "cycle-retail",
+        "correct_at_10": 7,
+        "controls": {
+          "wifi": 1,
+          "refund": 0,
+          "payroll": 0,
+          "merchant": 1
+        }
+      }
+    }
+  },
+  "validation_candidates": [
+    {
+      "graph": "712220",
+      "weight": 0.85,
+      "guarded": true,
+      "pr_auc_gain": 0.02266520023086538,
+      "precision_at_10_gain": 0.0,
+      "controls": 42,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 0,
+        "cycle-retail": -1
+      },
+      "passes_screen": true
+    },
+    {
+      "graph": "712221",
+      "weight": 1.0,
+      "guarded": false,
+      "pr_auc_gain": 0.04235283100645393,
+      "precision_at_10_gain": -0.013333333333333308,
+      "controls": 46,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 0,
+        "cycle-retail": -3
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712220",
+      "weight": 0.65,
+      "guarded": true,
+      "pr_auc_gain": 0.022683528544921727,
+      "precision_at_10_gain": -0.013333333333333308,
+      "controls": 41,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": -2,
+        "cycle-retail": -1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712220",
+      "weight": 0.5,
+      "guarded": true,
+      "pr_auc_gain": 0.02031694944500284,
+      "precision_at_10_gain": -0.006666666666666654,
+      "controls": 40,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": -1,
+        "cycle-retail": -1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "mean",
+      "weight": 0.65,
+      "guarded": true,
+      "pr_auc_gain": 0.017731499003044937,
+      "precision_at_10_gain": 0.006666666666666654,
+      "controls": 38,
+      "family_top10_hits_change": {
+        "shared-wallet": 2,
+        "split-disbursements": -1,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "mean",
+      "weight": 0.5,
+      "guarded": true,
+      "pr_auc_gain": 0.016851342584184303,
+      "precision_at_10_gain": 0.020000000000000018,
+      "controls": 37,
+      "family_top10_hits_change": {
+        "shared-wallet": 3,
+        "split-disbursements": -1,
+        "cycle-retail": 1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712220",
+      "weight": 0.35,
+      "guarded": true,
+      "pr_auc_gain": 0.01596902147484336,
+      "precision_at_10_gain": 0.006666666666666654,
+      "controls": 39,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 0,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712220",
+      "weight": 1.0,
+      "guarded": true,
+      "pr_auc_gain": 0.01443087507355234,
+      "precision_at_10_gain": -0.006666666666666654,
+      "controls": 42,
+      "family_top10_hits_change": {
+        "shared-wallet": 0,
+        "split-disbursements": 0,
+        "cycle-retail": -1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "mean",
+      "weight": 0.85,
+      "guarded": true,
+      "pr_auc_gain": 0.012564045529383394,
+      "precision_at_10_gain": 0.006666666666666654,
+      "controls": 39,
+      "family_top10_hits_change": {
+        "shared-wallet": 2,
+        "split-disbursements": -2,
+        "cycle-retail": 1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "mean",
+      "weight": 0.35,
+      "guarded": true,
+      "pr_auc_gain": 0.012412447023450124,
+      "precision_at_10_gain": 0.020000000000000018,
+      "controls": 37,
+      "family_top10_hits_change": {
+        "shared-wallet": 2,
+        "split-disbursements": 0,
+        "cycle-retail": 1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712220",
+      "weight": 0.5,
+      "guarded": false,
+      "pr_auc_gain": 0.010489977455172994,
+      "precision_at_10_gain": 0.013333333333333364,
+      "controls": 37,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 1,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712220",
+      "weight": 0.35,
+      "guarded": false,
+      "pr_auc_gain": 0.010409096267477658,
+      "precision_at_10_gain": 0.020000000000000018,
+      "controls": 37,
+      "family_top10_hits_change": {
+        "shared-wallet": 2,
+        "split-disbursements": 1,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712220",
+      "weight": 0.2,
+      "guarded": true,
+      "pr_auc_gain": 0.01012540999102729,
+      "precision_at_10_gain": 0.0,
+      "controls": 40,
+      "family_top10_hits_change": {
+        "shared-wallet": 0,
+        "split-disbursements": 0,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712221",
+      "weight": 0.5,
+      "guarded": true,
+      "pr_auc_gain": 0.009718034665909259,
+      "precision_at_10_gain": 0.020000000000000018,
+      "controls": 35,
+      "family_top10_hits_change": {
+        "shared-wallet": 2,
+        "split-disbursements": 0,
+        "cycle-retail": 1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "mean",
+      "weight": 0.2,
+      "guarded": true,
+      "pr_auc_gain": 0.008897050274295104,
+      "precision_at_10_gain": 0.020000000000000018,
+      "controls": 38,
+      "family_top10_hits_change": {
+        "shared-wallet": 2,
+        "split-disbursements": 0,
+        "cycle-retail": 1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "mean",
+      "weight": 1.0,
+      "guarded": true,
+      "pr_auc_gain": 0.008784106891913557,
+      "precision_at_10_gain": 0.013333333333333364,
+      "controls": 38,
+      "family_top10_hits_change": {
+        "shared-wallet": 3,
+        "split-disbursements": -2,
+        "cycle-retail": 1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712220",
+      "weight": 0.65,
+      "guarded": false,
+      "pr_auc_gain": 0.008245839543790545,
+      "precision_at_10_gain": 0.006666666666666654,
+      "controls": 41,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 0,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712221",
+      "weight": 0.35,
+      "guarded": true,
+      "pr_auc_gain": 0.007607336944273069,
+      "precision_at_10_gain": 0.020000000000000018,
+      "controls": 37,
+      "family_top10_hits_change": {
+        "shared-wallet": 2,
+        "split-disbursements": 0,
+        "cycle-retail": 1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "mean",
+      "weight": 0.5,
+      "guarded": false,
+      "pr_auc_gain": 0.007581380039587193,
+      "precision_at_10_gain": 0.026666666666666672,
+      "controls": 36,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 2,
+        "cycle-retail": 1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712221",
+      "weight": 0.65,
+      "guarded": true,
+      "pr_auc_gain": 0.006646617895950113,
+      "precision_at_10_gain": 0.013333333333333364,
+      "controls": 36,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 0,
+        "cycle-retail": 1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712221",
+      "weight": 0.85,
+      "guarded": true,
+      "pr_auc_gain": 0.005437884561633521,
+      "precision_at_10_gain": 0.006666666666666654,
+      "controls": 34,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 0,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712220",
+      "weight": 0.2,
+      "guarded": false,
+      "pr_auc_gain": 0.005345672718592542,
+      "precision_at_10_gain": 0.0,
+      "controls": 41,
+      "family_top10_hits_change": {
+        "shared-wallet": 0,
+        "split-disbursements": 0,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712221",
+      "weight": 0.2,
+      "guarded": true,
+      "pr_auc_gain": 0.005183922962577858,
+      "precision_at_10_gain": 0.020000000000000018,
+      "controls": 38,
+      "family_top10_hits_change": {
+        "shared-wallet": 2,
+        "split-disbursements": 0,
+        "cycle-retail": 1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "mean",
+      "weight": 0.65,
+      "guarded": false,
+      "pr_auc_gain": 0.004981392089645764,
+      "precision_at_10_gain": 0.013333333333333364,
+      "controls": 38,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 1,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712220",
+      "weight": 0.1,
+      "guarded": true,
+      "pr_auc_gain": 0.004944725294802388,
+      "precision_at_10_gain": -0.006666666666666654,
+      "controls": 41,
+      "family_top10_hits_change": {
+        "shared-wallet": -1,
+        "split-disbursements": 0,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "mean",
+      "weight": 0.2,
+      "guarded": false,
+      "pr_auc_gain": 0.0046420986347015525,
+      "precision_at_10_gain": 0.013333333333333364,
+      "controls": 38,
+      "family_top10_hits_change": {
+        "shared-wallet": 2,
+        "split-disbursements": 0,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "mean",
+      "weight": 0.35,
+      "guarded": false,
+      "pr_auc_gain": 0.00453047930078565,
+      "precision_at_10_gain": 0.026666666666666672,
+      "controls": 36,
+      "family_top10_hits_change": {
+        "shared-wallet": 2,
+        "split-disbursements": 2,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "mean",
+      "weight": 0.1,
+      "guarded": true,
+      "pr_auc_gain": 0.004232569765600935,
+      "precision_at_10_gain": 0.0,
+      "controls": 40,
+      "family_top10_hits_change": {
+        "shared-wallet": 0,
+        "split-disbursements": 0,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712220",
+      "weight": 0.1,
+      "guarded": false,
+      "pr_auc_gain": 0.0036173655281313,
+      "precision_at_10_gain": 0.006666666666666654,
+      "controls": 39,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 0,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "mean",
+      "weight": 0.85,
+      "guarded": false,
+      "pr_auc_gain": 0.0025718943255963467,
+      "precision_at_10_gain": 0.026666666666666672,
+      "controls": 41,
+      "family_top10_hits_change": {
+        "shared-wallet": 2,
+        "split-disbursements": 0,
+        "cycle-retail": 2
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "mean",
+      "weight": 0.1,
+      "guarded": false,
+      "pr_auc_gain": 0.002179623227561156,
+      "precision_at_10_gain": 0.006666666666666654,
+      "controls": 40,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 0,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712221",
+      "weight": 0.1,
+      "guarded": true,
+      "pr_auc_gain": 0.0018376791827999783,
+      "precision_at_10_gain": 0.013333333333333364,
+      "controls": 39,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 0,
+        "cycle-retail": 1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712221",
+      "weight": 0.2,
+      "guarded": false,
+      "pr_auc_gain": 0.000676358647556996,
+      "precision_at_10_gain": 0.013333333333333364,
+      "controls": 38,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 1,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712221",
+      "weight": 0.1,
+      "guarded": false,
+      "pr_auc_gain": 0.0005670980066482256,
+      "precision_at_10_gain": 0.006666666666666654,
+      "controls": 40,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 0,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712220",
+      "weight": 0.85,
+      "guarded": false,
+      "pr_auc_gain": 0.00037945877110889814,
+      "precision_at_10_gain": 0.026666666666666672,
+      "controls": 40,
+      "family_top10_hits_change": {
+        "shared-wallet": 2,
+        "split-disbursements": 0,
+        "cycle-retail": 2
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712221",
+      "weight": 0.35,
+      "guarded": false,
+      "pr_auc_gain": -0.0008041776117824195,
+      "precision_at_10_gain": 0.013333333333333364,
+      "controls": 37,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 1,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712221",
+      "weight": 0.5,
+      "guarded": false,
+      "pr_auc_gain": -0.0017305971516520247,
+      "precision_at_10_gain": 0.020000000000000018,
+      "controls": 36,
+      "family_top10_hits_change": {
+        "shared-wallet": 2,
+        "split-disbursements": 1,
+        "cycle-retail": 0
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712221",
+      "weight": 0.65,
+      "guarded": false,
+      "pr_auc_gain": -0.003970678275149853,
+      "precision_at_10_gain": 0.026666666666666672,
+      "controls": 37,
+      "family_top10_hits_change": {
+        "shared-wallet": 0,
+        "split-disbursements": 3,
+        "cycle-retail": 1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712221",
+      "weight": 0.85,
+      "guarded": false,
+      "pr_auc_gain": -0.004706367712789872,
+      "precision_at_10_gain": 0.033333333333333326,
+      "controls": 36,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 3,
+        "cycle-retail": 1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "mean",
+      "weight": 1.0,
+      "guarded": false,
+      "pr_auc_gain": -0.0077613703605279305,
+      "precision_at_10_gain": 0.00666666666666671,
+      "controls": 40,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": -1,
+        "cycle-retail": 1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712220",
+      "weight": 1.0,
+      "guarded": false,
+      "pr_auc_gain": -0.009471377025727201,
+      "precision_at_10_gain": 0.00666666666666671,
+      "controls": 39,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": -1,
+        "cycle-retail": 1
+      },
+      "passes_screen": false
+    },
+    {
+      "graph": "712221",
+      "weight": 1.0,
+      "guarded": true,
+      "pr_auc_gain": -0.02066910307000769,
+      "precision_at_10_gain": -0.006666666666666654,
+      "controls": 36,
+      "family_top10_hits_change": {
+        "shared-wallet": 1,
+        "split-disbursements": 0,
+        "cycle-retail": -2
+      },
+      "passes_screen": false
+    }
+  ],
+  "test_split": {
+    "cases": 1920,
+    "positives": 480,
+    "families": [
+      "cycle-settlement-fresh",
+      "disjoint-retail-fresh",
+      "shared-wallet-fresh",
+      "split-payroll-fresh"
+    ],
+    "queues": 60
+  },
+  "test": {
+    "rules": {
+      "pr_auc": 0.3647598453113557,
+      "precision_at_10": 0.38333333333333336,
+      "controls_in_top_10": {
+        "wifi": 66,
+        "refund": 48,
+        "payroll": 40,
+        "merchant": 78
+      },
+      "queues": {
+        "q11-00": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-01": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 2,
+            "merchant": 2
+          }
+        },
+        "q11-02": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 1,
+            "merchant": 1
+          }
+        },
+        "q11-03": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q11-04": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-05": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 2
+          }
+        },
+        "q11-06": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-07": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 1
+          }
+        },
+        "q11-08": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 1,
+            "merchant": 1
+          }
+        },
+        "q11-09": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "q11-10": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-11": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-12": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 1,
+            "merchant": 2
+          }
+        },
+        "q11-13": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q11-14": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 1,
+            "merchant": 2
+          }
+        },
+        "q12-00": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 3,
+            "merchant": 2
+          }
+        },
+        "q12-01": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q12-02": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-03": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 1
+          }
+        },
+        "q12-04": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 1,
+            "merchant": 1
+          }
+        },
+        "q12-05": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 1,
+          "controls": {
+            "wifi": 4,
+            "refund": 0,
+            "payroll": 1,
+            "merchant": 2
+          }
+        },
+        "q12-06": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-07": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 1,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-08": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 1,
+            "merchant": 1
+          }
+        },
+        "q12-09": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-10": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 1,
+            "merchant": 1
+          }
+        },
+        "q12-11": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-12": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-13": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-14": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-00": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 3,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 1
+          }
+        },
+        "q13-01": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 2,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 2
+          }
+        },
+        "q13-02": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-03": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q13-04": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "q13-05": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 3
+          }
+        },
+        "q13-06": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 4,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "q13-07": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 2,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "q13-08": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "q13-09": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-10": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-11": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 1
+          }
+        },
+        "q13-12": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "q13-13": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "q13-14": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 1,
+            "merchant": 1
+          }
+        },
+        "q14-00": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 2,
+            "merchant": 2
+          }
+        },
+        "q14-01": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-02": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "q14-03": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q14-04": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-05": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 2,
+            "merchant": 1
+          }
+        },
+        "q14-06": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-07": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "q14-08": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 1
+          }
+        },
+        "q14-09": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-10": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 2
+          }
+        },
+        "q14-11": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-12": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 5
+          }
+        },
+        "q14-13": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 1
+          }
+        },
+        "q14-14": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        }
+      }
+    },
+    "lightgbm": {
+      "pr_auc": 0.3816119315502948,
+      "precision_at_10": 0.40166666666666667,
+      "controls_in_top_10": {
+        "wifi": 41,
+        "refund": 43,
+        "payroll": 0,
+        "merchant": 96
+      },
+      "queues": {
+        "q11-00": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q11-01": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 4
+          }
+        },
+        "q11-02": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-03": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q11-04": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-05": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-06": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 1,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-07": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 1,
+          "controls": {
+            "wifi": 3,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-08": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-09": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-10": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 1,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-11": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-12": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-13": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q11-14": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-00": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-01": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-02": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q12-03": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-04": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-05": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 1,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-06": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 1,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-07": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-08": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-09": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-10": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-11": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-12": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-13": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-14": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q13-00": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q13-01": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-02": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q13-03": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-04": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-05": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 4
+          }
+        },
+        "q13-06": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-07": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q13-08": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q13-09": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-10": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-11": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q13-12": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 4
+          }
+        },
+        "q13-13": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q13-14": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-00": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-01": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-02": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q14-03": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q14-04": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-05": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-06": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-07": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q14-08": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-09": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-10": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 4
+          }
+        },
+        "q14-11": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-12": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-13": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-14": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        }
+      }
+    },
+    "lightgbm_delay": {
+      "pr_auc": 0.4523300562269218,
+      "precision_at_10": 0.445,
+      "controls_in_top_10": {
+        "wifi": 41,
+        "refund": 48,
+        "payroll": 3,
+        "merchant": 101
+      },
+      "queues": {
+        "q11-00": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q11-01": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-02": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-03": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-04": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q11-05": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q11-06": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 0,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-07": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-08": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-09": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q11-10": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-11": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-12": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q11-13": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-14": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 1,
+            "merchant": 3
+          }
+        },
+        "q12-00": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q12-01": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q12-02": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-03": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-04": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-05": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-06": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-07": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-08": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-09": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 8,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-10": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 3
+          }
+        },
+        "q12-11": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 4
+          }
+        },
+        "q12-12": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-13": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-14": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-00": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q13-01": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q13-02": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-03": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 8,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q13-04": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-05": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 4
+          }
+        },
+        "q13-06": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-07": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q13-08": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-09": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-10": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-11": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q13-12": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 4
+          }
+        },
+        "q13-13": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-14": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q14-00": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-01": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-02": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q14-03": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q14-04": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-05": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 1,
+            "merchant": 2
+          }
+        },
+        "q14-06": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-07": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-08": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-09": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-10": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 4
+          }
+        },
+        "q14-11": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-12": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-13": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-14": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 0
+          }
+        }
+      }
+    },
+    "lightgbm_delay_amount": {
+      "pr_auc": 0.45336291034179305,
+      "precision_at_10": 0.44166666666666665,
+      "controls_in_top_10": {
+        "wifi": 41,
+        "refund": 42,
+        "payroll": 2,
+        "merchant": 111
+      },
+      "queues": {
+        "q11-00": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-01": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-02": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-03": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-04": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-05": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-06": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 0,
+          "controls": {
+            "wifi": 2,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-07": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-08": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-09": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-10": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-11": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q11-12": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q11-13": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q11-14": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-00": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-01": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q12-02": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-03": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 1,
+            "merchant": 1
+          }
+        },
+        "q12-04": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-05": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-06": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-07": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-08": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 4
+          }
+        },
+        "q12-09": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-10": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 3
+          }
+        },
+        "q12-11": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-12": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 4
+          }
+        },
+        "q12-13": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-14": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-00": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-01": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q13-02": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-03": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-04": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 3,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-05": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 4
+          }
+        },
+        "q13-06": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-07": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q13-08": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-09": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q13-10": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-11": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-12": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 6
+          }
+        },
+        "q13-13": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q13-14": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-00": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-01": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-02": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q14-03": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q14-04": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-05": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-06": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 4,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-07": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-08": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-09": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-10": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-11": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-12": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-13": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-14": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        }
+      }
+    },
+    "logistic_delay": {
+      "pr_auc": 0.5048657760033992,
+      "precision_at_10": 0.44666666666666666,
+      "controls_in_top_10": {
+        "wifi": 37,
+        "refund": 28,
+        "payroll": 0,
+        "merchant": 114
+      },
+      "queues": {
+        "q11-00": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q11-01": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-02": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-03": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q11-04": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-05": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-06": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-07": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-08": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q11-09": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-10": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-11": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q11-12": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q11-13": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-14": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-00": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-01": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-02": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-03": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-04": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-05": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-06": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-07": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-08": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-09": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-10": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-11": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-12": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-13": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-14": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-00": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-01": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q13-02": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-03": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-04": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-05": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 4
+          }
+        },
+        "q13-06": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-07": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-08": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-09": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 8,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-10": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q13-11": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-12": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 4
+          }
+        },
+        "q13-13": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-14": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q14-00": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-01": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-02": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-03": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q14-04": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-05": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-06": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-07": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-08": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-09": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-10": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-11": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-12": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 4
+          }
+        },
+        "q14-13": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-14": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        }
+      }
+    },
+    "candidate": {
+      "pr_auc": 0.5093202974345549,
+      "precision_at_10": 0.45166666666666666,
+      "controls_in_top_10": {
+        "wifi": 39,
+        "refund": 43,
+        "payroll": 2,
+        "merchant": 94
+      },
+      "queues": {
+        "q11-00": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-01": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-02": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q11-03": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 1,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q11-04": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-05": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q11-06": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q11-07": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 1
+          }
+        },
+        "q11-08": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-09": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q11-10": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q11-11": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-12": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q11-13": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q11-14": {
+          "family": "split-payroll-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-00": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 2,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-01": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-02": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-03": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-04": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-05": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-06": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q12-07": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-08": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-09": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 3,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q12-10": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-11": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q12-12": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q12-13": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q12-14": {
+          "family": "shared-wallet-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-00": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-01": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-02": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-03": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-04": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-05": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q13-06": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-07": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q13-08": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-09": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 2,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-10": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q13-11": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-12": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q13-13": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q13-14": {
+          "family": "cycle-settlement-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-00": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-01": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-02": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-03": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "q14-04": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-05": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 1
+          }
+        },
+        "q14-06": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 3
+          }
+        },
+        "q14-07": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-08": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-09": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-10": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 2
+          }
+        },
+        "q14-11": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-12": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 4
+          }
+        },
+        "q14-13": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 1,
+            "refund": 1,
+            "payroll": 0,
+            "merchant": 1
+          }
+        },
+        "q14-14": {
+          "family": "disjoint-retail-fresh",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 0,
+            "merchant": 1
+          }
+        }
+      }
+    }
+  },
+  "gates": {
+    "pr_auc_delta_ci95": [
+      -0.019148602741024607,
+      0.029541117974312737
+    ],
+    "precision_at_10_delta_ci95": [
+      -0.020000000000000004,
+      0.028333333333333332
+    ],
+    "checks": {
+      "pr_auc_gain_at_least_0_02": false,
+      "pr_auc_ci_lower_above_zero": false,
+      "precision_at_10_at_least_baseline": true,
+      "precision_at_10_ci_lower_at_least_minus_0_05": true,
+      "at_least_rules": true,
+      "no_more_controls": true
+    }
+  },
+  "passes_offline_quality": false
+}
