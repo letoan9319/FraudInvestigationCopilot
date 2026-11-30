@@ -34,6 +34,16 @@ Chạy bước validation trước. Lệnh cuối tái lập ứng viên và bas
 | RecipientSAGE | 0,4922 | 42,5% |
 | 75% RecipientSAGE + 25% LightGBM độ trễ (ứng viên đã khóa) | 0,5154 | 40,5% |
 
-Ứng viên tăng 0,0179 PR-AUC so với logistic, với CI 95% từ −0,0354 đến +0,0639. Precision@10 giảm 5,0 điểm phần trăm, với CI 95% từ −9,0 đến −1,0 điểm. Tổng ca đối chứng lọt top 10 tăng từ 64 lên 73. Ứng viên đạt sàn bộ luật và trượt năm kiểm tra còn lại. Bốn họ test v1 sau đây dành cho chẩn đoán, các ứng viên sau cần một holdout mới trước khi cân nhắc merge.
+Ứng viên tăng 0,0179 PR-AUC so với logistic, với CI 95% từ −0,0354 đến +0,0639. Precision@10 giảm 5,0 điểm phần trăm, với CI 95% từ −9,0 đến −1,0 điểm. Tổng ca đối chứng lọt top 10 tăng từ 64 lên 73. Ứng viên đạt sàn bộ luật và trượt năm kiểm tra còn lại. Bốn họ test v1 được dùng để chẩn đoán vòng tiếp theo.
 
 [Dữ liệu kết quả test v1](forwarding-gnn-benchmark.json)
+
+## Vòng hai với logistic làm điểm neo
+
+Thử hai seed RecipientSAGE và trung bình dự đoán của chúng. Mỗi tổ hợp dùng logistic làm điểm neo. Khi hồ sơ có giao dịch trả lương hoặc hoàn tiền đã hoàn tất trong snapshot, biến thể có giới hạn giảm mức điều chỉnh của GNN xuống một phần tư. Điều kiện dùng kênh giao dịch quan sát được, không dùng nhãn đối chứng.
+
+Chốt cấu hình trên validation theo PR-AUC tăng ít nhất 0,02, Precision@10 và số ca đối chứng không xấu hơn logistic. Mỗi họ validation được phép giảm tối đa hai ca dương trong 50 hồ sơ top 10 của năm phiên. Trong 42 cấu hình, một cấu hình qua bước này. Nó dùng seed 712220, trọng số GNN 0,85 khi không có dấu hiệu trả lương hoặc hoàn tiền, và trọng số 0,2125 khi có. PR-AUC validation tăng 0,0227, Precision@10 giữ 44,7% và đối chứng giảm từ 43 xuống 42.
+
+Tập test mới gồm 1.920 hồ sơ trong 60 phiên thuộc bốn họ chưa xem, độc lập với test v1 và lấy mẫu từ cùng bộ sinh tổng quát. Các ngưỡng merge giữ nguyên.
+
+[Sàng lọc 42 cấu hình trên validation](forwarding-gnn-guarded-validation.json)

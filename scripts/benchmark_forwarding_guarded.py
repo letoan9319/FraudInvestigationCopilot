@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from apps.api.app.graph.neo4j_store import load_neo4j_seed
 from scripts.benchmark_forwarding_gnn import (
     TRAINING_SEED,
     RecipientSAGE,
@@ -19,7 +20,7 @@ from scripts.benchmark_forwarding_gnn import (
     test_gates,
 )
 from scripts.benchmark_gnn import fit_gnn, predict, write_json
-from scripts.forwarding_cases import generate_split
+from scripts.forwarding_cases import RankedCase, generate_split
 
 BASELINE = "logistic_delay"  # Frozen strongest baseline from the first development round.
 PROTOCOL = "forwarding-queues-v2"
@@ -80,7 +81,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--lock", type=Path, help="Open fresh test only for a validation-qualified locked candidate.")
+    parser.add_argument("--shadow-out", type=Path, help="Export Neo4j snapshot scores if the fresh test passes.")
     args = parser.parse_args()
+    if args.shadow_out and not args.lock:
+        parser.error("--shadow-out requires --lock")
     torch.set_num_threads(2)
     rows = {split: generate_split(split) for split in ("train", "validation")}
     train, validation = (prepare(rows[split]) for split in rows)
@@ -132,6 +136,19 @@ def main():
         write_json(args.report, report)
     else:
         print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
+    if args.shadow_out and report["passes_offline_quality"]:
+        version, cases = load_neo4j_seed()
+        alerts = [RankedCase(case, 0, "", "", None) for case in cases.values() if case.origin == "seed"]
+        data = prepare(alerts)
+        key, predict_baseline = tables[BASELINE]
+        baseline_scores = predict_baseline(np.asarray(data[key]))
+        guard = ordinary_payment_guard(alerts) if winner["guarded"] else 1.0
+        values = corrected(baseline_scores, graph_predictions(data)[winner["graph"]], winner["weight"], guard)
+        write_json(args.shadow_out, {
+            "dataset_version": version,
+            "model_version": f"{PROTOCOL}-guarded-{winner['graph']}",
+            "scores": {row.case.id: round(float(value), 6) for row, value in zip(alerts, values, strict=True)},
+        })
 
 
 if __name__ == "__main__":
