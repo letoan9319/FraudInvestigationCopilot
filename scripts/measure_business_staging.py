@@ -46,7 +46,10 @@ def verify_modes(rules: dict, scoped: dict, client: httpx.Client, shadow: dict) 
 
 
 def measure(rules_url: str, scoped_url: str, shadow: dict) -> dict:
-    with httpx.Client(base_url=rules_url, trust_env=False) as baseline, +         httpx.Client(base_url=scoped_url, trust_env=False) as ledger:
+    with (
+        httpx.Client(base_url=rules_url, trust_env=False) as baseline,
+        httpx.Client(base_url=scoped_url, trust_env=False) as ledger,
+    ):
         rule_ids = verify_modes(workspace(baseline), workspace(ledger), ledger, shadow)
         clients = (baseline, ledger)
         blocks = []
