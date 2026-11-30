@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type CaseView, type Investigation, type Plan, type Report, type Workspace } from "../../api/client";
 import { FlowGraph } from "../graph/FlowGraph";
 import { Draft } from "../reports/Draft";
+import { CaseExplanation } from "./CaseExplanation";
 import preview from "../../../../../packages/contracts/fixtures/a01.json";
 
 const example = preview as CaseView;
@@ -50,6 +51,7 @@ function Topbar() {
 export function App() {
   const [workspace, setWorkspace] = useState<Workspace>();
   const [view, setView] = useState<CaseView>();
+  const [caseSummary, setCaseSummary] = useState<CaseView>();
   const [restoring, setRestoring] = useState(true);
   const [inboxTab, setInboxTab] = useState<"alerts" | "controls">("alerts");
   const [plan, setPlan] = useState<Plan>();
@@ -66,6 +68,7 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const promptRef = useRef<HTMLTextAreaElement>(null);
+  const evidenceDetailsRef = useRef<HTMLDivElement>(null);
   const [pollKey, setPollKey] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -73,9 +76,19 @@ export function App() {
   const runId = workspace?.run_id;
   const cid = view?.alert.id;
   const rev = workspace?.snapshot_revision;
-  const evidence = view?.evidence.find(e => e.id === selected);
+  const summary = caseSummary?.alert.id === cid && caseSummary?.snapshot_revision === view?.snapshot_revision
+    ? caseSummary
+    : undefined;
+  const currentEvidence = view?.evidence.find(e => e.id === selected);
+  const evidence = currentEvidence ?? summary?.evidence.find(e => e.id === selected);
+
+  function openExplanationEvidence(id: string) {
+    setSelected(id);
+    requestAnimationFrame(() => evidenceDetailsRef.current?.focus());
+  }
 
   function showCase(next: CaseView) {
+    setCaseSummary(next);
     setView(next);
     setPlan(undefined);
     setSelected(undefined);
@@ -508,6 +521,14 @@ export function App() {
             <section className="panel facts">
               <p className="eyebrow">Lời trình báo</p>
               <p>{view.reported_context}</p>
+              {summary && (
+                <CaseExplanation
+                  summary={summary}
+                  selected={selected}
+                  disabled={disabled}
+                  onSelect={openExplanationEvidence}
+                />
+              )}
               <h3>Dấu hiệu trong {plan?.window_hours ?? 24} giờ</h3>
               {view.findings.length === 0 && <p>Chưa tìm thấy dấu hiệu phù hợp.</p>}
               {view.findings.map(f => (
@@ -670,21 +691,30 @@ export function App() {
                   </button>
                 ))}
               </div>
-              {evidence ? (
-                <dl className="evidence">
-                  <dt>{evidence.label} · {evidence.id}</dt>
-                  <dd>{evidence.entity_ids.join(" → ")}</dd>
-                  <dd className="num">{moment(evidence.ts)} GMT+7</dd>
-                  {evidence.amount_vnd != null && <dd className="num">{money(evidence.amount_vnd)}</dd>}
-                  {evidence.kind === "ip_event" && <dd>Ngữ cảnh mạng · 0 điểm</dd>}
-                </dl>
-              ) : (
-                <small>
-                  {view.evidence.length
-                    ? "Chọn mã để xem sự kiện gốc."
-                    : "Chưa có sự kiện trong kết quả."}
-                </small>
-              )}
+              <div
+                id="evidence-details"
+                ref={evidenceDetailsRef}
+                tabIndex={-1}
+                role="region"
+                aria-label="Chi tiết bằng chứng"
+              >
+                {evidence ? (
+                  <dl className="evidence">
+                    <dt>{evidence.label} · {evidence.id}</dt>
+                    <dd>{evidence.entity_ids.join(" → ")}</dd>
+                    <dd className="num">{moment(evidence.ts)} GMT+7</dd>
+                    {evidence.amount_vnd != null && <dd className="num">{money(evidence.amount_vnd)}</dd>}
+                    {evidence.kind === "ip_event" && <dd>Ngữ cảnh mạng · 0 điểm</dd>}
+                    {!currentEvidence && <dd>Bằng chứng từ bản tóm tắt hồ sơ</dd>}
+                  </dl>
+                ) : (
+                  <small>
+                    {view.evidence.length
+                      ? "Chọn mã để xem sự kiện gốc."
+                      : "Chưa có sự kiện trong kết quả."}
+                  </small>
+                )}
+              </div>
               <button
                 type="button"
                 className="report-button"

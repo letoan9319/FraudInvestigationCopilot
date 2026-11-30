@@ -294,6 +294,18 @@ button[aria-pressed="true"]:not(.case) { color: #fff; background: #365d4b; borde
 }
 .finding-ids { margin-top: 6px; }
 
+.case-explanation {
+  border-block: 1px solid var(--rule);
+  margin-block: 16px;
+  padding-top: 12px;
+}
+.case-explanation h3, .case-explanation h4 { margin: 0; }
+.case-explanation h4 { font-size: .9rem; }
+.case-explanation p { margin: 4px 0 0; }
+.case-explanation .explanation-scope { color: var(--muted); margin-bottom: 10px; }
+#evidence-details { scroll-margin-block: 16px; }
+#evidence-details:focus { outline: 2px solid #365d4b; outline-offset: 2px; }
+
 .points {
   display: inline-flex;
   align-items: center;

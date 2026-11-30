@@ -1,10 +1,45 @@
 <!doctype html>
 <html lang="vi">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#162c2b" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#162d27">
     <title>Fraud Investigation Copilot</title>
   </head>
-  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+  <body class="dashboard-body">
+    <div id="dashboard">
+      <a class="skip-link" href="#dashboard-screen">Đến nội dung</a>
+      <!-- Lucian UX/UI Prompt #417 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#417 -->
+      <aside class="workspace-nav ux u417" aria-label="Không gian điều tra">
+        <div class="u417-sb">
+          <a class="product u417-hd" href="#" aria-label="Fraud Investigation Copilot">
+            <span class="product-mark" aria-hidden="true"></span>
+            <span class="u417-lb"><strong>Fraud Copilot</strong><small>Điều tra giao dịch</small></span>
+          </a>
+          <nav id="workspace-links" aria-label="Điều hướng chính">
+            <ul class="workspace-links u417-nav">
+              <li class="u417-pl" aria-hidden="true"></li>
+              <li><button class="u417-it" data-queue-filter="overview" aria-current="page" aria-label="Tổng quan" title="Tổng quan"><span class="nav-glyph glyph-overview" aria-hidden="true"></span><span class="u417-lb">Tổng quan</span></button></li>
+              <li><button class="u417-it" data-queue-filter="alerts" aria-label="Hồ sơ cảnh báo" title="Hồ sơ cảnh báo"><span class="nav-glyph glyph-alert" aria-hidden="true"></span><span class="u417-lb">Hồ sơ cảnh báo</span><span class="u417-bd" data-count="alerts" aria-hidden="true" hidden></span></button></li>
+              <li><button class="u417-it" data-queue-filter="controls" aria-label="Hồ sơ đối chứng" title="Hồ sơ đối chứng"><span class="nav-glyph glyph-control" aria-hidden="true"></span><span class="u417-lb">Hồ sơ đối chứng</span><span class="u417-bd" data-count="controls" aria-hidden="true" hidden></span></button></li>
+            </ul>
+          </nav>
+          <button class="rail-toggle u417-tg" data-action="toggle-sidebar" aria-controls="workspace-links" aria-expanded="true" aria-label="Thu gọn thanh điều hướng" title="Thu gọn thanh điều hướng">
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5"></path></svg>
+          </button>
+        </div>
+      </aside>
+      <div class="workspace-body">
+        <header class="dashboard-header">
+          <div class="workspace-location"><span>Không gian điều tra</span><span aria-hidden="true">/</span><strong id="workspace-location">Tổng quan</strong></div>
+          <span class="dataset-label">Dữ liệu giả lập</span>
+        </header>
+        <div class="dashboard-content">
+          <div id="dashboard-notice"></div>
+          <main id="dashboard-screen" tabindex="-1"></main>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/dashboard/main.js"></script>
+  </body>
 </html>

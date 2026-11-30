@@ -16,7 +16,7 @@ npm --prefix apps/web run build
 uv run --project apps/api --frozen uvicorn apps.api.app.main:app --port 8080
 ```
 
-Mở [ứng dụng local](http://127.0.0.1:8080) và bấm **Vào bản demo**. [OpenAPI tương tác](http://127.0.0.1:8080/docs) và [readiness](http://127.0.0.1:8080/healthz) phục vụ trên cùng cổng. Khi sửa frontend, giữ API ở cổng `8080`, chạy thêm `npm --prefix apps/web run dev` và truy cập URL Vite in ra; build lại `apps/web` trước khi chạy bản đóng gói.
+Mở [ứng dụng local](http://127.0.0.1:8080) để vào **Tổng quan vận hành**. [OpenAPI tương tác](http://127.0.0.1:8080/docs) và [readiness](http://127.0.0.1:8080/healthz) phục vụ trên cùng cổng. Khi sửa frontend, giữ API ở cổng `8080`, chạy thêm `npm --prefix apps/web run dev` và truy cập URL Vite in ra. Nếu API dùng cổng khác, đặt `DEV_API_TARGET` thành URL tương ứng. Vite phục vụ bản React trước đây tại `/legacy.html` để đối chiếu trong môi trường phát triển.
 
 ### Chạy local bằng Docker Compose
 
@@ -31,13 +31,31 @@ Các biến môi trường chính trong `.env.example`:
 - **AI Planner (tùy chọn):** `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-2.5-flash-lite`, `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL=deepseek-chat`, `AI_RPM_PER_SESSION=5`, `AI_DAILY_QUOTA=150`.
 - **Tên miền HTTPS (AWS EC2 / Caddy):** `DOMAIN=localhost` (đổi sang tên miền công khai khi triển khai EC2).
 
+## Chạy MoMo với Neo4j
+
+Overlay cục bộ tạo một Neo4j Community và volume dành riêng cho MoMo. Neo4j chỉ truy cập được trên mạng Docker. Điền một mật khẩu Neo4j riêng (tối thiểu 8 ký tự) vào `.env`, rồi chạy:
+
+```powershell
+docker compose -f compose.yaml -f compose.neo4j.yaml up --build -d
+docker compose -f compose.yaml -f compose.neo4j.yaml logs graph-import
+curl.exe --fail http://127.0.0.1:8080/healthz
+```
+
+`graph-import` nạp ledger giả lập từ SQLite vào Neo4j một lần, kể cả các giao dịch nền. Mỗi phiên bản dùng mã băm của ledger để định danh. Nạp lại cùng phiên bản không nhân đôi giao dịch. Khi một bản import hoàn tất, API đọc bản đang hoạt động vào lúc khởi động. Khởi động lại API sau khi nạp một phiên bản mới. Dừng môi trường bằng `docker compose -f compose.yaml -f compose.neo4j.yaml down`.
+
+Dữ liệu có các nút `MomoAccount`, `MomoDevice`, `MomoIP`, `MomoMerchant` và `MomoCase`. Các cạnh `TRANSFERRED_TO`, `USED_DEVICE` và `CONNECTED_FROM_IP` giữ ID bằng chứng và mốc thời gian. Cạnh giao dịch giữ thêm số tiền, chiều, trạng thái và kênh. Nút `MomoGraph` liên kết tới snapshot đang hoạt động bằng `SERVES`.
+
+Khi `GRAPH_BACKEND=neo4j`, API lấy hồ sơ từ Neo4j. Với môi trường bên ngoài Docker Compose, cung cấp `NEO4J_URI` và `NEO4J_PASSWORD`, cùng `NEO4J_USERNAME` và `NEO4J_DATABASE` nếu khác `neo4j`. Nếu không đọc được snapshot, `/healthz` trả 503. Cấu hình mặc định dùng SQLite. Engine Python vẫn thực hiện truy vết, tính điểm và xử lý mô phỏng riêng theo phiên. LLM vẫn dùng kế hoạch truy vấn có kiểm tra phạm vi.
+
+Neo4j là nguồn dữ liệu cho bước tiếp theo. Khi dựng đồ thị con cho GNN, chọn snapshot, giới hạn theo phạm vi tài khoản và chỉ lấy cạnh có thời gian không vượt quá thời điểm lập hồ sơ. Khi thêm công cụ truy vấn cho LLM, dùng Cypher cố định có tham số và kiểm tra ID bằng chứng theo phiên.
+
 ## Trải nghiệm trong ba phút
 
-1. **Điều tra hồ sơ A01:** Bấm **Vào bản demo** → mở **A01** (*Giả danh công an*), bấm **Dùng câu hỏi gợi ý** hoặc nhập câu hỏi tiếng Việt tự do → **Phân tích**. Đường tiền theo trình tự thời gian là `V001 → M101 → M102 → M103` (`T104` ngược thời gian tự động bị loại khỏi truy vết), hai sự kiện `E101`/`E102` nối về thiết bị dùng chung `D007` (`+25 điểm`).
-2. **Tùy chỉnh phạm vi & chọn gốc trên đồ thị:** Bấm trực tiếp vào một nút tài khoản trên đồ thị Cytoscape (ví dụ `M101`) hoặc chọn từ danh sách **Tài khoản gốc**, chỉnh **Cửa sổ** (`1 / 6 / 24 / 72 giờ`) và **Số hop** (`1–3 hop`), sau đó bấm nút thao tác nhanh (**Truy vết dòng tiền**, **Thiết bị chung**, **Vòng chuyển tiền**, **Tóm tắt hồ sơ**).
+1. **Điều tra hồ sơ A01.** Trong **Tổng quan vận hành**, mở **A01** (*Giả danh công an*), bấm **Dùng câu hỏi gợi ý** hoặc nhập câu hỏi tiếng Việt rồi bấm **Phân tích**. Đường tiền theo thời gian là `V001 → M101 → M102 → M103`. Mở phần giải trình để đối chiếu thời điểm `T104` với `T101` và kiểm tra dấu hiệu dùng chung thiết bị `D007` qua `E101`/`E102` (`+25 điểm`).
+2. **Tùy chỉnh phạm vi trên đồ thị.** Bấm nút tài khoản (ví dụ `M101`) hoặc chọn từ danh sách **Tài khoản gốc**, chỉnh **Cửa sổ** (`1 / 6 / 24 / 72 giờ`) và **Số chặng** (`1–3`), rồi chọn **Truy vết dòng tiền**, **Thiết bị chung**, **Vòng chuyển tiền** hoặc **Tóm tắt hồ sơ**.
 3. **Kiểm bằng chứng & xuất SAR chuẩn A4:** Chọn `T102` trong danh sách bằng chứng hoặc trên cạnh đồ thị để xem chi tiết `M101 → M102` (**14.500.000 VND**). Bấm **Tạo bản nháp SAR** để mở biểu mẫu A4 có lưới metadata, bảng trình tự sự kiện GMT+7, nút chuyển xem Markdown gốc, **Tải Markdown** (`SAR-A01.md`) hoặc **In / Lưu PDF** trên nền trắng chuẩn in.
-4. **Kiểm tra 5 hồ sơ đối chứng (`C01–C05`):** Chuyển sang tab **Đối chứng (5)** trong sổ hồ sơ để kiểm chứng 5 tình huống nghiệp vụ hợp lệ (`C01` POS bán lẻ & quyết toán, `C02` chi hộ lương định kỳ, `C03` hoàn tiền `REFUND`, `C04` trùng Wi-Fi công cộng, `C05` lệch ngược thời gian) đều đạt `0/100` (**Thấp**).
-5. **Mô phỏng trực tiếp & giữ phiên khi `F5`:** Bấm **Chạy mô phỏng** (`LIVE_POLICE`). Ba lô sự kiện về ở giây `0`, `1` và `2,5`, điểm tăng `0 → 25 → 45` (**Cao**) và tự thêm hồ sơ thứ 6 gắn nhãn `LIVE` vào inbox. Tải lại trang (`F5`) giữ nguyên phiên làm việc qua cookie HttpOnly mà không phải vào lại màn hình chào; mở thêm cửa sổ ẩn danh để kiểm tính cô lập đa phiên; bấm **Đặt lại demo** để khôi phục 5 hồ sơ ban đầu.
+4. **Kiểm tra hồ sơ đối chứng.** Quay về tổng quan, chọn **Đối chứng**, mở **C04** rồi bấm **Vì sao 0 điểm?**. Mở từng mã để đối chiếu IP quán cà phê, thiết bị riêng của từng tài khoản và giao dịch `TC401`.
+5. **Chạy mô phỏng.** Bấm **Chạy mô phỏng** (`LIVE_POLICE`) ở tổng quan. Sau khi nhận đủ sự kiện, dashboard thêm hồ sơ thứ sáu với nhãn **Mô phỏng** và điểm `45/100`. Tải lại trang để kiểm tra phiên giữ nguyên qua cookie HttpOnly. Mở cửa sổ ẩn danh để kiểm tra tính cô lập, rồi bấm **Đặt lại demo** để khôi phục danh sách ban đầu.
 
 ## Triển khai công khai (HTTPS)
 
@@ -125,10 +143,16 @@ npm --prefix apps/web run build
 | [AI Planner & ngân sách](apps/api/app/ai/) | `planner.py`, `budget.py` (`5 RPM/phiên`, `150/ngày`), `providers/gemini.py`, `providers/deepseek.py`. |
 | [Phiên, SAR & API](apps/api/app/) | `demo/state.py` (cookie đã ký + simulator), `reports/markdown.py`, `contracts.py`, `main.py` (proxy-safe origin + log JSON ẩn danh). |
 | [Hợp đồng dùng chung](packages/contracts/) | OpenAPI, JSON Schema và fixture `a01.json` đồng bộ tự động với TypeScript `apps/web/src/api/schema.ts`. |
-| [Giao diện React](apps/web/src/features/) | Inbox `Cảnh báo`/`Đối chứng`, đồ thị Cytoscape.js, trợ lý + bộ lọc `window`/`hop`/`root`, bảng SAR chuẩn in A4. |
+| [Dashboard](apps/web/src/dashboard/) | HTML, CSS và JavaScript thuần cho tổng quan vận hành, điều tra với Cytoscape.js, giải trình A01/C04 và bản in SAR A4. |
 | [Triển khai & CI](deploy/) | `Dockerfile` (non-root + `--proxy-headers`), `compose.ec2.yaml`, `deploy/Caddyfile`, `render.yaml`, `.github/workflows/ci.yml`. |
 | [Tài liệu & báo cáo](docs/) | `architecture.md`, `implementation-plan.md`, `technical-report.md`, `technical-report.html`, `technical-report.pdf`. |
 
 ## Nguồn dữ liệu và giấy phép
 
 Toàn bộ dữ liệu giao dịch, tài khoản, thiết bị, IP và lời trình báo đều là dữ liệu giả lập nội bộ do dự án tạo sinh bằng PRNG có seed, không chứa thông tin định danh khách hàng thật. Mã nguồn phát hành theo [giấy phép MIT](LICENSE). Phụ thuộc đã khóa phiên bản nằm trong [uv.lock](apps/api/uv.lock) và [package-lock.json](apps/web/package-lock.json). Phông chữ Playfair Display và Source Sans 3 được đóng gói qua Fontsource kèm [giấy phép phông chữ](apps/web/public/licenses/).
+
+- **Tài sản và thư viện có sẵn.** Dashboard tái sử dụng API workspace, đồ thị, nội dung giải trình và mẫu SAR của dự án. Các phụ thuộc bên thứ ba chính gồm Cytoscape.js, Vite, Fontsource, FastAPI, HTTPX, NetworkX và Neo4j Python Driver. React dùng cho giao diện đối chiếu. Playwright, TypeScript và Ruff phục vụ kiểm thử và phát triển. Phiên bản đầy đủ nằm trong hai lockfile ở trên.
+- **Công cụ AI.** Đội dùng OpenAI Codex để hỗ trợ thiết kế, sửa mã và kiểm thử dashboard. Khi cấu hình API key, bộ lập kế hoạch trong sản phẩm dùng Gemini hoặc DeepSeek. Chế độ mẫu xử lý câu hỏi được hỗ trợ khi nhà cung cấp trực tuyến không khả dụng.
+- **Tham khảo thiết kế.** GraphAI là nguồn tham khảo cho thanh điều hướng, bảng kiểm chứng dưới đồ thị và trợ lý theo ngữ cảnh. Giao diện Fraud Copilot triển khai các mẫu này bằng thành phần, dữ liệu và cơ chế điều tra của dự án.
+- **Thành phần giao diện có sẵn.** Ô nhập của trợ lý tích hợp [Lucian UX/UI Prompt #028 – Auto-growing reply box](https://lucianlabs.dev/uxui-prompt/#028), giấy phép MIT, Seokwoooo (2026). Thành phần được nối với biểu mẫu tiếng Việt và giới hạn 500 ký tự của dự án.
+- **Điều hướng Lucian.** Dashboard tích hợp [#417 – Collapsible sidebar](https://lucianlabs.dev/uxui-prompt/#417) cho thanh điều hướng trái và nút thu gọn trợ lý bên phải. [#039 – Sliding pill tabs](https://lucianlabs.dev/uxui-prompt/#039) nối với bộ lọc hồ sơ và bảng kiểm chứng. Cả hai thành phần dùng giấy phép MIT, Seokwoooo (2026).

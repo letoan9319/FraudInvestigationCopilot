@@ -17,6 +17,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from itsdangerous import BadSignature, URLSafeTimedSerializer
+from neo4j.exceptions import DriverError, Neo4jError
 from starlette.exceptions import HTTPException
 
 from .ai.budget import Budget, QuotaExceeded
@@ -39,6 +40,7 @@ from .contracts import (
 )
 from .demo.state import Session, Timeline
 from .graph.analysis import execute, summary
+from .graph.neo4j_store import load_neo4j_seed
 from .graph.store import Case, load_seed
 from .reports.markdown import render
 
@@ -78,6 +80,9 @@ def create_app(
     budget: Budget | None = None,
 ) -> FastAPI:
     path = dataset or ROOT / "data/demo.sqlite"
+    backend = "sqlite" if dataset is not None else os.getenv("GRAPH_BACKEND", "sqlite")
+    if backend not in {"sqlite", "neo4j"}:
+        raise ValueError("GRAPH_BACKEND must be sqlite or neo4j")
     static = ROOT / "apps/web/dist"
     secure = os.getenv("COOKIE_SECURE", "false").lower() == "true"
     secret = os.getenv("SESSION_SECRET")
@@ -103,9 +108,10 @@ def create_app(
     async def lifespan(app: FastAPI):
         nonlocal version, seed
         try:
-            version, seed = load_seed(path)
-        except (sqlite3.Error, OSError, ValueError, TypeError, IndexError, KeyError):
-            seed = {}
+            version, seed = load_neo4j_seed() if backend == "neo4j" else load_seed(path)
+        except (DriverError, Neo4jError, sqlite3.Error, OSError, ValueError, TypeError, IndexError, KeyError) as exc:
+            api_logger.error("Graph snapshot could not load from %s (%s)", backend, type(exc).__name__)
+            version, seed = "unavailable", {}
         yield
 
     app = FastAPI(
@@ -178,6 +184,9 @@ def create_app(
         res.headers["X-Request-ID"] = request.state.request_id
         if request.url.path.startswith(PREFIX):
             res.headers["Cache-Control"] = "no-store"
+        elif request.url.path in ("/", "/index.html") and res.status_code in (200, 304):
+            # Revalidate the entry document so it references the current build's hashed assets.
+            res.headers["Cache-Control"] = "no-cache"
         log_api_request(request, res.status_code, started)
         return res
 
