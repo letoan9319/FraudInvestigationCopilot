@@ -1,11 +1,13 @@
 from datetime import UTC, datetime, timedelta
 
+import numpy as np
 import torch
 from torch_geometric.loader import DataLoader
 
 from apps.api.app.graph.store import Case, Event
 from scripts.benchmark_forwarding_gnn import RecipientSAGE
-from scripts.forwarding_cases import generate_split
+from scripts.benchmark_forwarding_guarded import corrected, ordinary_payment_guard
+from scripts.forwarding_cases import RankedCase, generate_split
 from scripts.forwarding_features import forwarding_pairs, inputs
 from scripts.gnn_cases import neighborhood
 
@@ -61,3 +63,14 @@ def test_recipient_readout_keeps_cases_without_recipients_in_batch():
     assert scores.shape == (3,)
     assert scores.isfinite().all()
     assert torch.isclose(scores[0], scores[2])
+
+
+def test_ordinary_payment_guard_uses_visible_channel_without_control_labels():
+    anchor = datetime(2025, 1, 1, tzinfo=UTC)
+    payroll = Event("p", "transaction", "root", "employee", anchor, 50, channel="PAYROLL")
+    failed = Event("f", "transaction", "root", "employee", anchor, 50, "FAILED", "REFUND")
+    rows = [RankedCase(Case(str(i), "", "root", "", anchor, events), 1, "example", "a", None)
+            for i, events in enumerate(((payroll,), (failed,), ()))]
+    guard = ordinary_payment_guard(rows)
+    np.testing.assert_array_equal(guard, [0.25, 1.0, 1.0])
+    np.testing.assert_allclose(corrected(np.full(3, 0.2), np.full(3, 0.6), 0.5, guard), [0.25, 0.4, 0.4])

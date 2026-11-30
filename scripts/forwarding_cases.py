@@ -8,8 +8,10 @@ from apps.api.app.graph.store import Case, Event
 
 PROTOCOL = "forwarding-queues-v1"
 QUEUES_PER_FAMILY = 5
+FRESH_TEST_QUEUES_PER_FAMILY = 15
 CASES_PER_QUEUE = 32
-SPLITS = {"train": (0, 1, 2, 3), "validation": (4, 5, 6), "test": (7, 8, 9, 10)}
+SPLITS = {"train": (0, 1, 2, 3), "validation": (4, 5, 6), "test": (7, 8, 9, 10),
+          "test_fresh": (11, 12, 13, 14)}
 # Forwarding topology: shared sink, two sinks, disjoint sinks, cycle.
 # Each held-out family combines a different topology, timing, and payment mix.
 FAMILIES = (
@@ -19,6 +21,8 @@ FAMILIES = (
     ("cycle-retail", 3, 9, 0.35), ("shared-settlement", 0, 15, 0.50),
     ("disjoint-disbursements", 2, 3, 0.40), ("split-market", 1, 7, 0.30),
     ("cycle-mixed", 3, 11, 0.25),
+    ("split-payroll-fresh", 1, 13, 0.62), ("shared-wallet-fresh", 0, 0, 0.15),
+    ("cycle-settlement-fresh", 3, 19, 0.48), ("disjoint-retail-fresh", 2, 10, 0.33),
 )
 
 
@@ -36,7 +40,8 @@ def generate_split(split: str) -> list[RankedCase]:
     result = []
     for family_index in SPLITS[split]:
         family = FAMILIES[family_index]
-        for queue_index in range(QUEUES_PER_FAMILY):
+        queue_count = FRESH_TEST_QUEUES_PER_FAMILY if split == "test_fresh" else QUEUES_PER_FAMILY
+        for queue_index in range(queue_count):
             rng = Random(22075 + 4999 * family_index + 173 * queue_index)
             queue = f"q{family_index:02}-{queue_index:02}"
             anchor = start + timedelta(days=10 * family_index + queue_index)
