@@ -63,3 +63,22 @@ Snapshot `business-demo-v1-69e9394e28df` chỉ cấp điểm LedgerSAGE cho B01 
 Đo HTTP `GET /api/v1/workspace` trên hai tiến trình API cùng đọc Neo4j cô lập, luân phiên thứ tự gọi trong ba lượt. Mỗi lượt đo 500 yêu cầu mỗi chế độ sau 50 yêu cầu làm nóng. Trung vị của ba p95 là **4,24 ms** theo luật và **4,28 ms** khi API cấp điểm LedgerSAGE, tăng **1,16%** so với ngân sách 10%. Đây là độ trễ trả điểm đã tính sẵn trên staging cục bộ. Kết quả chưa bao gồm đường truyền hoặc tải trên EC2.
 
 [Kết quả đo p95 và kiểm thử phạm vi](business-demo-scoped-staging.json)
+
+## Đo trên EC2 trước khi bật cho người dùng
+
+Chạy các lệnh sau từ checkout đã merge trên EC2, với tài khoản có quyền dùng Docker. Compose staging dùng mạng nội bộ và volume riêng. Hai API dùng cùng snapshot và cùng image. Chỉ API `scoped` đọc file điểm thử nghiệm. Phép đo đi qua HTTP nội bộ trên máy EC2 để so overhead của hai chế độ, ngoài đường truyền Internet và Caddy.
+
+```bash
+(
+set -o pipefail
+project="momo-ledgersage-check-$(date +%s)-$$"
+export MOMO_LEDGERSAGE_STAGING_PASSWORD="$(openssl rand -hex 16)"
+stage=(docker compose -p "$project" -f compose.ledgersage-staging.yaml --profile benchmark)
+trap '"${stage[@]}" down --volumes >&2' EXIT
+"${stage[@]}" build graph-import &&
+  "${stage[@]}" up -d --wait --wait-timeout 180 rules scoped &&
+  "${stage[@]}" run --rm --no-deps -T benchmark | tee "ledgersage-$project.json"
+)
+```
+
+Công cụ xác nhận điểm chỉ có B01/B02, thứ tự luật của A01–A05 giữ nguyên, A01 vẫn truy vết T101–T103 và C04 vẫn 0 điểm. Báo cáo trả p95 ba lượt và chênh lệch. Mã thoát 2 nghĩa là vượt ngân sách 10%. Chỉ xem xét bật chế độ người dùng sau khi đã đọc kết quả EC2.
