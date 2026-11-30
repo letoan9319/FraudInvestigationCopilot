@@ -117,24 +117,28 @@ def model_input(case: Case, *, edge_features: bool = False) -> tuple[HeteroData,
 
 
 class CaseGNN(nn.Module):
-    def __init__(self, width: int = 24):
+    def __init__(self, width: int = 24, feature_count: int = FEATURE_COUNT):
         super().__init__()
         relations = tuple(edge for relation in RELATIONS.values() for edge in (relation, reverse(relation)))
-        self.project = nn.ModuleDict({kind: nn.Linear(FEATURE_COUNT, width) for kind in NODE_TYPES})
+        self.project = nn.ModuleDict({kind: nn.Linear(feature_count, width) for kind in NODE_TYPES})
         self.layers = nn.ModuleList([
             HeteroConv({edge: SAGEConv((width, width), width) for edge in relations}, aggr="mean")
             for _ in range(2)
         ])
         self.rank = nn.Sequential(nn.Linear(width * 2, width), nn.ReLU(), nn.Dropout(0.15), nn.Linear(width, 1))
 
-    def forward(self, graph):
+    def embeddings(self, graph):
         states = {kind: self.project[kind](features).relu() for kind, features in graph.x_dict.items()}
         for layer in self.layers:
             messages = layer(states, graph.edge_index_dict)
             states = {kind: (features + messages[kind]).relu() for kind, features in states.items()}
+        return states["account"]
+
+    def forward(self, graph):
+        states = self.embeddings(graph)
         account = graph["account"]
-        root_states = states["account"][account.is_root]
-        pooled = global_mean_pool(states["account"], account.batch)
+        root_states = states[account.is_root]
+        pooled = global_mean_pool(states, account.batch)
         return self.rank(torch.cat((root_states, pooled), dim=1)).flatten()
 
 
@@ -182,10 +186,10 @@ def split_rows(seed: int) -> dict[str, list[Example]]:
     return rows
 
 
-def fit_gnn(model: nn.Module, train, validation, validation_rows: list[Example]) -> int:
+def fit_gnn(model: nn.Module, train, validation, validation_rows: list[Example], *, epochs: int = EPOCHS) -> int:
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.003, weight_decay=0.01)
     best_state, best_auc, best_epoch = None, -1.0, 0
-    for epoch in range(1, EPOCHS + 1):
+    for epoch in range(1, epochs + 1):
         model.train()
         for batch in DataLoader(train, batch_size=32, shuffle=True):
             optimizer.zero_grad()
