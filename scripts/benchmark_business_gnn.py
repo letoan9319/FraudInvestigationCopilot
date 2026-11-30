@@ -3,6 +3,7 @@
 import argparse
 import json
 from collections import defaultdict
+from datetime import timedelta
 from pathlib import Path
 
 import lightgbm
@@ -36,7 +37,11 @@ from scripts.benchmark_gnn import (
 from scripts.forwarding_cases import RankedCase
 from scripts.forwarding_features import CONTEXT_FEATURES, DELAY_FEATURES
 from scripts.payroll_refund_cases import PROTOCOL, generate_business_split
-from scripts.payroll_refund_features import LEDGER_WIDTH, ledger_inputs
+from scripts.payroll_refund_features import (
+    LEDGER_WIDTH,
+    PURCHASE_CHANNELS,
+    ledger_inputs,
+)
 
 SEED = 931814
 PRIOR_WIDTH = FEATURE_COUNT + DELAY_FEATURES + CONTEXT_FEATURES
@@ -160,14 +165,59 @@ def select(rows, predictions, groups):
     return base, spec, {**metrics, "candidate": result}
 
 
+def run_shadow(candidate, tables, graphs):
+    version, cases = load_neo4j_seed()
+    selected, details = [], {}
+    for case in cases.values():
+        cutoff = case.as_of - timedelta(hours=24)
+        completed = [e for e in case.events_in_window(case.as_of - timedelta(days=35), case.as_of)
+                     if e.kind == "transaction" and e.status == "COMPLETED" and e.source != e.target]
+        prior = [e for e in completed if e.ts < cutoff]
+        current = [e for e in completed if e.ts >= cutoff and e.source == case.root]
+        historical_payers = {e.source for e in prior if e.target == case.root and e.channel in PURCHASE_CHANNELS}
+        historical_workers = {e.target for e in prior if e.source == case.root and e.channel == "PAYROLL"}
+        supported = [e for e in current if (e.channel == "PAYROLL" and e.target in historical_workers)
+                     or (e.channel == "REFUND" and e.target in historical_payers)]
+        if not supported:
+            continue
+        selected.append(RankedCase(case, 0, "", "", None))
+        details[case.id] = {
+            "kind": case.origin, "as_of": case.as_of.isoformat(),
+            "channels_with_linked_history": sorted({e.channel for e in supported}),
+            "payouts_with_linked_history": [e.id for e in supported],
+            "observed_transaction_count_35d": len(completed),
+        }
+    if not selected:
+        raise ValueError("The active Neo4j snapshot has no cases with supported historical context")
+    scores = rank(selected, prepare(selected), tables, graphs)
+    predictions = combine(candidate, scores)
+    for i, row in enumerate(selected):
+        details[row.case.id].update(
+            rules_score=int(scores["rules"][i]),
+            lightgbm_history_score=round(float(scores["lightgbm_history"][i]), 6),
+            ledgersage_score=round(float(scores["ledger_sage"][i]), 6),
+            shadow_score=round(float(predictions[i]), 6),
+        )
+    return {
+        "dataset_version": version, "model_version": model_version(candidate),
+        "mode": "offline-shadow", "cases": details,
+        "alerts_outside_scope": [cid for cid, case in cases.items() if case.origin == "seed" and cid not in details],
+    }
+
+
+def model_version(candidate):
+    return f"{PROTOCOL}-{candidate[0]}-{candidate[2]:g}-{SEED}"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lock", type=Path, help="Open frozen test only with a matching validation report.")
     parser.add_argument("--report", type=Path)
     parser.add_argument("--shadow-out", type=Path, help="Export a Neo4j score artifact only if offline gates pass.")
+    parser.add_argument("--shadow-report", type=Path, help="Evaluate in-scope Neo4j cases without an API score artifact.")
     args = parser.parse_args()
-    if args.shadow_out and not args.lock:
-        parser.error("--shadow-out requires --lock")
+    if (args.shadow_out or args.shadow_report) and not args.lock:
+        parser.error("Neo4j shadow scoring requires --lock")
     torch.set_num_threads(2)
     rows = {stage: generate_business_split(stage) for stage in ("train", "validation")}
     train, validation = (prepare(rows[stage]) for stage in rows)
@@ -221,9 +271,13 @@ def main():
         alerts = [RankedCase(case, 0, "", "", None) for case in cases.values() if case.origin == "seed"]
         scores = combine(candidate, rank(alerts, prepare(alerts), tables, graphs))
         write_json(args.shadow_out, {
-            "dataset_version": version, "model_version": f"{PROTOCOL}-{candidate[0]}-{candidate[2]:g}-{SEED}",
+            "dataset_version": version, "model_version": model_version(candidate),
             "scores": {row.case.id: round(float(score), 6) for row, score in zip(alerts, scores, strict=True)},
         })
+    if args.shadow_report:
+        if not report["passes_offline_quality"]:
+            raise ValueError("Shadow scoring requires all offline quality gates to pass")
+        write_json(args.shadow_report, run_shadow(candidate, tables, graphs))
 
 
 if __name__ == "__main__":

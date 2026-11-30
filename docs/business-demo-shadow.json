@@ -1,0 +1,80 @@
+{
+  "dataset_version": "business-demo-v1-69e9394e28df",
+  "model_version": "business-ledger-v1-ledger_sage-0.8-931814",
+  "mode": "offline-shadow",
+  "cases": {
+    "B01": {
+      "kind": "seed",
+      "as_of": "2026-11-26T14:00:00+00:00",
+      "channels_with_linked_history": [
+        "PAYROLL"
+      ],
+      "payouts_with_linked_history": [
+        "LP06",
+        "LP07"
+      ],
+      "observed_transaction_count_35d": 11,
+      "rules_score": 25,
+      "lightgbm_history_score": 0.809096,
+      "ledgersage_score": 0.966659,
+      "shadow_score": 0.935147
+    },
+    "B02": {
+      "kind": "seed",
+      "as_of": "2026-11-26T14:00:00+00:00",
+      "channels_with_linked_history": [
+        "REFUND"
+      ],
+      "payouts_with_linked_history": [
+        "RF04",
+        "RF05",
+        "RF06"
+      ],
+      "observed_transaction_count_35d": 10,
+      "rules_score": 20,
+      "lightgbm_history_score": 0.47264,
+      "ledgersage_score": 0.298077,
+      "shadow_score": 0.33299
+    },
+    "BC01": {
+      "kind": "control",
+      "as_of": "2026-11-26T14:00:00+00:00",
+      "channels_with_linked_history": [
+        "PAYROLL"
+      ],
+      "payouts_with_linked_history": [
+        "LCP06",
+        "LCP07"
+      ],
+      "observed_transaction_count_35d": 8,
+      "rules_score": 0,
+      "lightgbm_history_score": 0.024626,
+      "ledgersage_score": 0.027145,
+      "shadow_score": 0.026641
+    },
+    "BC02": {
+      "kind": "control",
+      "as_of": "2026-11-26T14:00:00+00:00",
+      "channels_with_linked_history": [
+        "REFUND"
+      ],
+      "payouts_with_linked_history": [
+        "RCF03",
+        "RCF04",
+        "RCF05"
+      ],
+      "observed_transaction_count_35d": 5,
+      "rules_score": 0,
+      "lightgbm_history_score": 0.032425,
+      "ledgersage_score": 0.001571,
+      "shadow_score": 0.007741
+    }
+  },
+  "alerts_outside_scope": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05"
+  ]
+}
