@@ -357,6 +357,26 @@ def test_http_providers_with_mock_transport(seed_cases):
     assert ds_decision.clarify_message == "Cần chọn rõ ý định điều tra."
 
 
+def test_deploy_deepseek_request(seed_cases):
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert str(request.url) == "https://api-cdn.deploy.com/api/v1/chat/completions"
+        assert request.headers["authorization"] == "Bearer deploy-key"
+        body = json.loads(request.content)
+        assert body["model"] == "deepseek-ai/deepseek-v4.1-flash-1017"
+        assert body["reasoning_effort"] == "none"
+        assert "response_format" not in body
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"action":"clarify"}'}}]})
+
+    provider = DeepSeekProvider(
+        api_key="deploy-key",
+        model="deepseek-ai/deepseek-v4.1-flash-1017",
+        base_url="https://api-cdn.deploy.com/api/v1",
+        transport=httpx.MockTransport(handler),
+    )
+    assert provider.is_deploy
+    assert provider.plan(seed_cases["A01"], "Sao rồi", timeout_s=8).action == "clarify"
+
+
 def test_markdown_report_contains_table_and_summary_stats(seed_path):
     with TestClient(create_app(seed_path, gemini=None, deepseek=None)) as client:
         ws = _start_session(client)

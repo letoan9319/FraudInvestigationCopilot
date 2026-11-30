@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlparse
 
 import httpx
 
@@ -26,6 +27,7 @@ class DeepSeekProvider:
         self.api_key = api_key.strip()
         self.model = model.strip() or DEFAULT_DEEPSEEK_MODEL
         self.base_url = (base_url.strip() or DEFAULT_DEEPSEEK_BASE_URL).rstrip("/")
+        self.is_deploy = urlparse(self.base_url).hostname == "api-cdn.deploy.com"
         self._transport = transport
 
     @property
@@ -57,6 +59,9 @@ class DeepSeekProvider:
                 {"role": "user", "content": build_user_message(case, prompt)},
             ],
         }
+        if self.is_deploy:
+            del payload["response_format"]
+            payload["reasoning_effort"] = "none"
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",

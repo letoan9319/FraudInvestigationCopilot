@@ -339,7 +339,8 @@ def resolve(
     if _is_active(gemini):
         providers.append(("gemini", gemini, GEMINI_TIMEOUT_S))  # type: ignore[arg-type]
     if _is_active(deepseek):
-        providers.append(("deepseek", deepseek, DEEPSEEK_TIMEOUT_S))  # type: ignore[arg-type]
+        timeout = 8.0 if getattr(deepseek, "is_deploy", False) else DEEPSEEK_TIMEOUT_S
+        providers.append(("deepseek", deepseek, timeout))  # type: ignore[arg-type]
 
     if providers:
         deadline = mono_clock() + TOTAL_DEADLINE_S

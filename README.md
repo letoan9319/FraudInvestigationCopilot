@@ -1,12 +1,24 @@
 # Fraud Investigation Copilot
 
-Bàn làm việc tiếng Việt hỗ trợ chuyên viên điều tra giao dịch đáng ngờ trong ví điện tử. Bản nâng cấp **P0 (28/11/2026)** vận hành trên bộ dữ liệu xác định 14 ngày (**3.200 giao dịch**, **320 tài khoản**, **180 thiết bị**, **80 IP**, **45 merchant**), gồm **5 hồ sơ cảnh báo (`A01–A05`)** và **5 hồ sơ đối chứng chống báo động giả (`C01–C05`)**, tích hợp bộ lập kế hoạch tiếng Việt có kiểm chứng (**Gemini** → **DeepSeek** → **Chế độ mẫu**), đồ thị tương tác tùy chỉnh cửa sổ `1–72 giờ` & `1–3 hop`, mô phỏng cảnh báo trực tiếp cô lập từng phiên và xuất bản nháp **SAR** chuẩn in A4. Điểm `0–100` dùng để ưu tiên hồ sơ cần xác minh, không tự động kết luận gian lận.
+[![Verify scaffold](https://github.com/letoan9319/FraudInvestigationCopilot/actions/workflows/ci.yml/badge.svg)](https://github.com/letoan9319/FraudInvestigationCopilot/actions/workflows/ci.yml)
 
-**Tài liệu dự án:** [Báo cáo kỹ thuật 3 trang (Markdown)](docs/technical-report.md) · [Báo cáo kỹ thuật (PDF A4)](docs/technical-report.pdf) · [Kiến trúc, API & quy tắc tính điểm](docs/architecture.md) · [Kế hoạch triển khai P0](docs/implementation-plan.md).
+Bàn làm việc tiếng Việt hỗ trợ chuyên viên điều tra giao dịch đáng ngờ trong ví điện tử. Hệ thống kết hợp bộ lập kế hoạch ngôn ngữ tự nhiên có kiểm chứng (**Gemini → DeepSeek → Chế độ mẫu**), bộ phân tích đồ thị dòng tiền tất định trên sổ cái 14 ngày (**3.200 giao dịch**), mô phỏng cảnh báo trực tiếp cô lập từng phiên và xuất bản nháp **SAR** chuẩn in A4.
+
+> Điểm `0–100` chỉ dùng để xếp hạng ưu tiên hồ sơ cần xác minh, không tự động kết luận gian lận hay khóa tài khoản.
+
+**Tài liệu dự án:** [Báo cáo kỹ thuật 3 trang (PDF A4)](docs/technical-report.pdf) · [Báo cáo kỹ thuật (Markdown)](docs/technical-report.md) · [Kiến trúc, API & quy tắc tính điểm](docs/architecture.md) · [Kế hoạch triển khai](docs/implementation-plan.md)
+
+## Tính năng chính
+
+- **Sổ cái 14 ngày & đối chứng chống báo động giả:** Bộ sinh dữ liệu xác định (`--seed 20261127`) gồm **3.200 giao dịch**, **320 tài khoản**, **180 thiết bị**, **80 IP**, **45 merchant** với **5 hồ sơ cảnh báo (`A01–A05`)** và **5 hồ sơ đối chứng hợp lệ (`C01–C05`)** đạt `0/100` (POS bán lẻ, chi hộ lương, hoàn tiền `REFUND`, trùng Wi-Fi công cộng, nhánh ngược thời gian).
+- **Truy vấn tiếng Việt có kiểm chứng (Guardrailed Text-to-Graph):** Điều phối theo trần `9 giây` (**Gemini 2.5 Flash-Lite** `4s` → **DeepSeek** (`3s` mặc định, tối đa `8s` qua Deploy trong phần thời gian còn lại) → bộ phân tích mẫu tiếng Việt), giới hạn `5 lượt/phút/phiên` & `150 lượt/ngày`, chỉ sinh `Plan` theo JSON Schema và kiểm tra allowlist tài khoản trong phạm vi hồ sơ trước khi thực thi.
+- **Đồ thị dòng tiền tương tác & tùy chỉnh phạm vi:** Hiển thị Cytoscape.js với 5 bộ phát hiện (*truy vết tăng thời gian*, *vòng chuyển tiền 3–4 cạnh trên toàn tiểu đồ thị*, *thiết bị chung cửa sổ trượt 24 giờ*, *gom tiền / tỏa tiền*, *thiết bị mới*), cho phép chọn **Tài khoản gốc** trực tiếp trên đồ thị, chỉnh **Cửa sổ** (`1 / 6 / 24 / 72 giờ`) và **Số hop** (`1–3 hop`).
+- **Mô phỏng trực tiếp & giữ phiên qua `F5`:** Kịch bản `LIVE_POLICE` đẩy 3 lô sự kiện tại giây `0 / 1 / 2,5` (`0 → 25 → 45 điểm`, tự thêm hồ sơ thứ 6 gắn nhãn `LIVE`), cô lập hoàn toàn giữa các phiên bằng cookie HttpOnly đã ký và tự khôi phục trạng thái khi tải lại trang.
+- **Xuất báo cáo SAR chuẩn in A4:** Tái tính từ cùng `snapshot_revision`, hiển thị lưới metadata, điểm từng dấu hiệu và bảng trình tự sự kiện GMT+7, hỗ trợ xem/tải Markdown (`SAR-<id>.md`) và in PDF A4 nền trắng.
 
 ## Chạy bản local
 
-Cần `uv`, Node.js 24 và npm. Chạy từ thư mục gốc của repo. Lệnh đầu cài Python 3.12 và các phụ thuộc theo lockfile. **Không bắt buộc API key AI** để chạy bản demo local (hệ thống tự dùng chế độ mẫu tiếng Việt; nếu có `GEMINI_API_KEY` hoặc `DEEPSEEK_API_KEY` trong `.env`, hệ thống tự bật **Trợ lý AI trực tuyến**).
+Cần `uv`, Node.js 24 và npm. Chạy từ thư mục gốc của repo. **Không bắt buộc API key AI** để chạy local — nếu chưa điền `GEMINI_API_KEY` hoặc `DEEPSEEK_API_KEY`, hệ thống tự chạy bộ phân tích mẫu tiếng Việt; khi có key trong `.env`, giao diện tự bật **Trợ lý AI trực tuyến**.
 
 ```powershell
 uv sync --project apps/api --frozen --python 3.12
@@ -16,7 +28,7 @@ npm --prefix apps/web run build
 uv run --project apps/api --frozen uvicorn apps.api.app.main:app --port 8080
 ```
 
-Mở [ứng dụng local](http://127.0.0.1:8080) và bấm **Vào bản demo**. [OpenAPI tương tác](http://127.0.0.1:8080/docs) và [readiness](http://127.0.0.1:8080/healthz) phục vụ trên cùng cổng. Khi sửa frontend, giữ API ở cổng `8080`, chạy thêm `npm --prefix apps/web run dev` và truy cập URL Vite in ra; build lại `apps/web` trước khi chạy bản đóng gói.
+Mở [ứng dụng local](http://127.0.0.1:8080) và bấm **Vào bản demo**. [OpenAPI tương tác](http://127.0.0.1:8080/docs) và [readiness](http://127.0.0.1:8080/healthz) chạy trên cùng cổng. Khi sửa frontend, giữ API ở cổng `8080`, chạy thêm `npm --prefix apps/web run dev` và build lại `apps/web` trước khi đóng gói.
 
 ### Chạy local bằng Docker Compose
 
@@ -27,23 +39,23 @@ docker compose up --build
 
 Các biến môi trường chính trong `.env.example`:
 
-- **Phiên & bảo mật:** `COOKIE_SECURE=false` cho HTTP local (`true` khi chạy sau HTTPS), `SESSION_SECRET` (bắt buộc và giữ ổn định qua restart khi `COOKIE_SECURE=true`), `TRUST_PROXY_HEADERS=true`, `BUILD_ID=local`, `PORT=8080`.
-- **AI Planner (tùy chọn):** `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-2.5-flash-lite`, `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL=deepseek-chat`, `AI_RPM_PER_SESSION=5`, `AI_DAILY_QUOTA=150`.
+- **Phiên & bảo mật:** `COOKIE_SECURE=false` cho HTTP local (`true` khi chạy sau HTTPS), `SESSION_SECRET` (bắt buộc và ổn định qua restart khi `COOKIE_SECURE=true`), `TRUST_PROXY_HEADERS=true`, `BUILD_ID=local`, `PORT=8080`.
+- **AI Planner (tùy chọn):** `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-2.5-flash-lite`, `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL=deepseek-chat`, `DEEPSEEK_BASE_URL` (tùy chọn khi dùng gateway khác), `AI_RPM_PER_SESSION=5`, `AI_DAILY_QUOTA=150`.
 - **Tên miền HTTPS (AWS EC2 / Caddy):** `DOMAIN=localhost` (đổi sang tên miền công khai khi triển khai EC2).
 
 ## Trải nghiệm trong ba phút
 
-1. **Điều tra hồ sơ A01:** Bấm **Vào bản demo** → mở **A01** (*Giả danh công an*), bấm **Dùng câu hỏi gợi ý** hoặc nhập câu hỏi tiếng Việt tự do → **Phân tích**. Đường tiền theo trình tự thời gian là `V001 → M101 → M102 → M103` (`T104` ngược thời gian tự động bị loại khỏi truy vết), hai sự kiện `E101`/`E102` nối về thiết bị dùng chung `D007` (`+25 điểm`).
-2. **Tùy chỉnh phạm vi & chọn gốc trên đồ thị:** Bấm trực tiếp vào một nút tài khoản trên đồ thị Cytoscape (ví dụ `M101`) hoặc chọn từ danh sách **Tài khoản gốc**, chỉnh **Cửa sổ** (`1 / 6 / 24 / 72 giờ`) và **Số hop** (`1–3 hop`), sau đó bấm nút thao tác nhanh (**Truy vết dòng tiền**, **Thiết bị chung**, **Vòng chuyển tiền**, **Tóm tắt hồ sơ**).
-3. **Kiểm bằng chứng & xuất SAR chuẩn A4:** Chọn `T102` trong danh sách bằng chứng hoặc trên cạnh đồ thị để xem chi tiết `M101 → M102` (**14.500.000 VND**). Bấm **Tạo bản nháp SAR** để mở biểu mẫu A4 có lưới metadata, bảng trình tự sự kiện GMT+7, nút chuyển xem Markdown gốc, **Tải Markdown** (`SAR-A01.md`) hoặc **In / Lưu PDF** trên nền trắng chuẩn in.
-4. **Kiểm tra 5 hồ sơ đối chứng (`C01–C05`):** Chuyển sang tab **Đối chứng (5)** trong sổ hồ sơ để kiểm chứng 5 tình huống nghiệp vụ hợp lệ (`C01` POS bán lẻ & quyết toán, `C02` chi hộ lương định kỳ, `C03` hoàn tiền `REFUND`, `C04` trùng Wi-Fi công cộng, `C05` lệch ngược thời gian) đều đạt `0/100` (**Thấp**).
-5. **Mô phỏng trực tiếp & giữ phiên khi `F5`:** Bấm **Chạy mô phỏng** (`LIVE_POLICE`). Ba lô sự kiện về ở giây `0`, `1` và `2,5`, điểm tăng `0 → 25 → 45` (**Cao**) và tự thêm hồ sơ thứ 6 gắn nhãn `LIVE` vào inbox. Tải lại trang (`F5`) giữ nguyên phiên làm việc qua cookie HttpOnly mà không phải vào lại màn hình chào; mở thêm cửa sổ ẩn danh để kiểm tính cô lập đa phiên; bấm **Đặt lại demo** để khôi phục 5 hồ sơ ban đầu.
+1. **Điều tra hồ sơ A01:** Bấm **Vào bản demo** → mở **A01** (*Giả danh công an*), bấm **Dùng câu hỏi gợi ý** hoặc nhập câu hỏi tiếng Việt → **Phân tích**. Đường tiền tăng thời gian là `V001 → M101 → M102 → M103` (`T104` xảy ra trước nên bị loại khỏi đường truy vết), `E101`/`E102` nối về thiết bị dùng chung `D007` (`+25 điểm`).
+2. **Tùy chỉnh phạm vi & chọn gốc trên đồ thị:** Bấm trực tiếp vào một nút tài khoản trên đồ thị Cytoscape (ví dụ `M101`) hoặc chọn từ **Tài khoản gốc**, chỉnh **Cửa sổ** (`1 / 6 / 24 / 72 giờ`) và **Số hop** (`1–3 hop`), rồi bấm nút thao tác nhanh (**Truy vết dòng tiền**, **Thiết bị chung**, **Vòng chuyển tiền**, **Tóm tắt hồ sơ**).
+3. **Kiểm bằng chứng & xuất SAR chuẩn A4:** Chọn `T102` trong danh sách bằng chứng hoặc trên cạnh đồ thị để xem chi tiết `M101 → M102` (**14.500.000 VND**). Bấm **Tạo bản nháp SAR** để mở biểu mẫu A4, chuyển xem Markdown gốc, **Tải Markdown** (`SAR-A01.md`) hoặc **In / Lưu PDF**.
+4. **Kiểm tra 5 hồ sơ đối chứng (`C01–C05`):** Chuyển sang tab **Đối chứng (5)** để xem 5 ca nghiệp vụ hợp lệ (`C01` POS bán lẻ, `C02` chi hộ lương, `C03` hoàn tiền `REFUND`, `C04` Wi-Fi công cộng, `C05` lệch ngược thời gian) đều đạt `0/100` (**Thấp**).
+5. **Mô phỏng trực tiếp & giữ phiên khi `F5`:** Bấm **Chạy mô phỏng** (`LIVE_POLICE`). Điểm tăng `0 → 25 → 45` (**Cao**) và tự thêm hồ sơ `LIVE` vào đầu inbox. Nhấn `F5` để kiểm tra khôi phục phiên, mở thêm cửa sổ ẩn danh để kiểm cô lập đa phiên và bấm **Đặt lại demo** để quay về 5 hồ sơ ban đầu.
 
 ## Triển khai công khai (HTTPS)
 
 ### 1. AWS EC2 với Docker Compose + Caddy Auto-TLS
 
-Repo cung cấp sẵn `compose.ec2.yaml` và `deploy/Caddyfile` để tự động cấp chứng chỉ Let's Encrypt, cấu hình security headers (`HSTS`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`) và reverse proxy về container `copilot:8080` chạy người dùng non-root `copilot`.
+Repo cung cấp sẵn `compose.ec2.yaml` và `deploy/Caddyfile` để tự động cấp chứng chỉ Let's Encrypt, gắn security headers (`HSTS`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`) và reverse proxy về container non-root `copilot:8080`:
 
 ```bash
 cp .env.example .env
@@ -62,12 +74,12 @@ curl -fsS https://copilot.example.com/healthz
 
 Repo kèm sẵn `render.yaml` (`env: docker`, `dockerfilePath: ./Dockerfile`, `healthCheckPath: /healthz`, tự sinh `SESSION_SECRET`, bật sẵn `COOKIE_SECURE=true` và `TRUST_PROXY_HEADERS=true`):
 
-- **Render:** Kết nối repository → chọn **New Blueprint Instance** → Render tự đọc `render.yaml`, dựng image đa tầng và khai báo biến bí mật tùy chọn (`GEMINI_API_KEY`, `DEEPSEEK_API_KEY`).
-- **Railway:** Tạo dự án từ repo dùng `Dockerfile` ở thư mục gốc, gắn các biến môi trường `COOKIE_SECURE=true`, `TRUST_PROXY_HEADERS=true`, `SESSION_SECRET=<32-byte-hex>`, `GEMINI_API_KEY` / `DEEPSEEK_API_KEY` (tùy chọn). `Dockerfile` tự đọc `PORT` động và bật `--proxy-headers --forwarded-allow-ips=*`.
+- **Render:** Kết nối repository → chọn **New Blueprint Instance** → Render tự đọc `render.yaml`, dựng image đa tầng và khai báo thêm `GEMINI_API_KEY` / `DEEPSEEK_API_KEY` (tùy chọn).
+- **Railway:** Tạo dịch vụ từ `Dockerfile` gốc, cấu hình `COOKIE_SECURE=true`, `TRUST_PROXY_HEADERS=true`, `SESSION_SECRET=<32-byte-hex>`. `Dockerfile` tự nhận `PORT` động và bật `--proxy-headers --forwarded-allow-ips=*`.
 
 ## Đánh giá, benchmark và kiểm thử
 
-Chạy các lệnh sau từ thư mục gốc (Playwright tự khởi động API trên cổng `18080` và tắt khi hoàn tất):
+Chạy các lệnh sau từ thư mục gốc (Playwright tự khởi động API ở cổng `18080` và đóng khi xong):
 
 ```powershell
 # Lint, unit/integration tests và đánh giá AI Planner (20 câu hỏi tiếng Việt)
@@ -108,12 +120,12 @@ npm --prefix apps/web run contracts
 npm --prefix apps/web run build
 ```
 
-**Chỉ số kiểm chứng thực tế trên bộ dữ liệu `--seed 20261127` (`sha256: 68b6616ebf8f...`):**
+**Chỉ số kiểm chứng thực tế (`--seed 20261127`, `sha256: 68b6616ebf8f...`):**
 
 - **Bộ dữ liệu 14 ngày:** `3.200` giao dịch, `320` tài khoản, `180` thiết bị, `80` IP, `45` merchant, `909` sự kiện thiết bị, `605` sự kiện IP, `10` hồ sơ (`A01–A05`, `C01–C05`).
-- **Kiểm thử tự động:** `38/38` bài kiểm thử backend (`pytest`), `2/2` kịch bản Playwright Chromium E2E, `ruff` sạch, `0` lệch hợp đồng OpenAPI/TypeScript, container non-root và proxy HTTPS `X-Forwarded-Proto` xác thực đạt.
-- **Đánh giá 20 câu hỏi tiếng Việt (`scripts/eval_planner.py`, chế độ mẫu):** `20/20` (`100,0%`), `p50 = 0,086 ms`, `p95 = 1,130 ms`.
-- **Benchmark phát hành (`scripts/benchmark_release.py`):** nạp khởi động `207,82 ms`, `OS RSS = 67,60 MB` (đỉnh `76,14 MB`, ngưỡng `< 350 MB`), 30 truy vấn đồ thị đã warm đạt `p50 = 7,08 ms` / `p95 = 8,66 ms` (ngưỡng `< 800 ms`), `5/5` phiên mô phỏng đồng thời cô lập hoàn toàn trong `150,0 ms`.
+- **Kiểm thử & CI:** `46/46` bài kiểm thử backend (`pytest`), `2/2` kịch bản Playwright Chromium E2E, `ruff` sạch, `0` lệch hợp đồng OpenAPI/TypeScript, CI kiểm Docker non-root `uid=999` và proxy HTTPS `X-Forwarded-Proto`.
+- **Đánh giá 20 câu hỏi tiếng Việt (`scripts/eval_planner.py`, chế độ mẫu):** `20/20` (`100,0%`), `p50 = 0,097 ms`, `p95 = 1,157 ms`.
+- **Benchmark phát hành (`scripts/benchmark_release.py`):** nạp khởi động `126,24 ms`, `OS RSS = 65,93 MB` (đỉnh `71,25 MB`, ngưỡng `< 350 MB`), 30 truy vấn đồ thị đã warm đạt `p50 = 8,06 ms` / `p95 = 9,52 ms` (ngưỡng `< 800 ms`), `5/5` phiên mô phỏng đồng thời cô lập trong `172,52 ms`.
 
 ## Bản đồ mã nguồn
 
