@@ -91,6 +91,12 @@ docker compose -f compose.ec2.yaml -f compose.neo4j.yaml -f compose.gnn.yaml up 
 
 Tái tạo benchmark với `uv run --project apps/api --with-requirements scripts/requirements-gnn.txt python -m scripts.benchmark_gnn`. Sau khi cấu hình kết nối Neo4j trong môi trường huấn luyện, thêm `--scores-out <file.json>` để xuất điểm cho snapshot đang hoạt động. Cấu hình `MOMO_GNN_SCORES_FILE` nếu dùng file riêng. [Báo cáo GNN](docs/gnn-ranking-benchmark.json)
 
+Benchmark GNN theo thời gian so sánh bộ luật, LightGBM, GraphSAGE và GNN đọc thuộc tính từng cạnh trên cùng hồ sơ giả lập. Ba seed lấy mẫu lại cùng một họ kịch bản test. Các giao dịch trong bộ sinh đều là `COMPLETED/TRANSFER`, nên điểm benchmark chưa đo giá trị của trạng thái và kênh. Độ trễ ghi trong JSON chỉ đo phần forward trên CPU Windows. [Kết quả GNN theo thời gian](docs/temporal-gnn-benchmark.json)
+
+```bash
+uv run --project apps/api --with-requirements scripts/requirements-temporal-gnn.txt python -m scripts.benchmark_temporal_gnn
+```
+
 ### 2. Render / Railway bằng Blueprint `render.yaml`
 
 Repo kèm sẵn `render.yaml` (`env: docker`, `dockerfilePath: ./Dockerfile`, `healthCheckPath: /healthz`, tự sinh `SESSION_SECRET`, bật sẵn `COOKIE_SECURE=true` và `TRUST_PROXY_HEADERS=true`):
