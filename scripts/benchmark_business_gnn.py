@@ -25,7 +25,14 @@ from scripts.benchmark_forwarding_gnn import (
     queues,
     test_gates,
 )
-from scripts.benchmark_gnn import FEATURE_COUNT, CaseGNN, fit_gnn, predict, write_json
+from scripts.benchmark_gnn import (
+    FEATURE_COUNT,
+    CaseGNN,
+    fit_gnn,
+    predict,
+    ranking_metrics,
+    write_json,
+)
 from scripts.forwarding_cases import RankedCase
 from scripts.forwarding_features import CONTEXT_FEATURES, DELAY_FEATURES
 from scripts.payroll_refund_cases import PROTOCOL, generate_business_split
@@ -118,6 +125,24 @@ def controls(metrics):
     return sum(metrics["controls_in_top_10"].values())
 
 
+def cohort_results(rows, scores):
+    groups = defaultdict(list)
+    for index, row in enumerate(rows):
+        channel = "payroll" if any(
+            event.kind == "transaction" and event.source == row.case.root and event.channel == "PAYROLL"
+            for event in row.case.events
+        ) else "refund"
+        groups[channel].append(index)
+    return {
+        cohort: {
+            "cases": len(indices), "positives": sum(rows[i].label for i in indices),
+            "pr_auc": {name: ranking_metrics([rows[i] for i in indices], values[indices])["pr_auc"]
+                       for name, values in scores.items()},
+        }
+        for cohort, indices in groups.items()
+    }
+
+
 def select(rows, predictions, groups):
     metrics = {name: queue_metrics(rows, value, groups) for name, value in predictions.items()}
     base = max(BASELINES, key=lambda name: metrics[name]["pr_auc"])
@@ -179,6 +204,7 @@ def main():
         predictions["candidate"] = combine(candidate, predictions)
         groups = queues(rows["test"])
         report["test"] = {name: queue_metrics(rows["test"], score, groups) for name, score in predictions.items()}
+        report["cohorts"] = cohort_results(rows["test"], predictions)
         report["gates"] = test_gates(rows["test"], predictions, base, groups, report["test"])
         report["passes_offline_quality"] = all(report["gates"]["checks"].values())
     report["splits"] = {
@@ -195,7 +221,7 @@ def main():
         alerts = [RankedCase(case, 0, "", "", None) for case in cases.values() if case.origin == "seed"]
         scores = combine(candidate, rank(alerts, prepare(alerts), tables, graphs))
         write_json(args.shadow_out, {
-            "dataset_version": version, "model_version": PROTOCOL,
+            "dataset_version": version, "model_version": f"{PROTOCOL}-{candidate[0]}-{candidate[2]:g}-{SEED}",
             "scores": {row.case.id: round(float(score), 6) for row, score in zip(alerts, scores, strict=True)},
         })
 
