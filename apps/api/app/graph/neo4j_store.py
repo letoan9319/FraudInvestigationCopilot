@@ -33,7 +33,8 @@ def graph_connection() -> Iterator[tuple[Driver, str]]:
 def _read_snapshot(tx: ManagedTransaction) -> tuple[str, dict[str, Case]]:
     active = tx.run(
         "MATCH (:MomoGraph {id: 'active'})-[:SERVES]->(d:MomoDataset) "
-        "RETURN d.digest AS digest, d.version AS version"
+        "RETURN d.digest AS digest, d.version AS version, "
+        "coalesce(properties(d)['records_ingestion'], false) AS records_ingestion"
     ).single(strict=True)
     params = {"digest": active["digest"]}
 
@@ -55,10 +56,15 @@ def _read_snapshot(tx: ManagedTransaction) -> tuple[str, dict[str, Case]]:
     ).values()
 
     events = []
+    snapshot_filter = (
+        "MATCH (c:MomoCase {dataset: $digest, id: r.alert_id}) "
+        "WHERE r.ts <= c.as_of AND r.recorded_at <= c.as_of "
+        if active["records_ingestion"] else ""
+    )
     for relationship, kind in EVENT_TYPES:
         # The relationship names are module constants, and all data values are parameterized.
         rows = tx.run(
-            f"MATCH (a)-[r:{relationship} {{dataset: $digest}}]->(b) WHERE r.alert_id IS NOT NULL "
+            f"MATCH (a)-[r:{relationship} {{dataset: $digest}}]->(b) WHERE r.alert_id IS NOT NULL {snapshot_filter}"
             "RETURN r.id, r.alert_id, a.id, b.id, toString(r.ts), r.amount_vnd, r.status, r.channel", params
         ).values()
         events.extend(
@@ -66,7 +72,8 @@ def _read_snapshot(tx: ManagedTransaction) -> tuple[str, dict[str, Case]]:
             for eid, cid, source, target, ts, amount, status, channel in rows
         )
     version = f"{active['version']}-{active['digest'][:12]}"
-    return version, assemble_cases(accounts, merchants, scope, alerts, events)
+    return version, assemble_cases(accounts, merchants, scope, alerts, events,
+                                   records_ingestion=active["records_ingestion"])
 
 
 def load_neo4j_seed() -> tuple[str, dict[str, Case]]:

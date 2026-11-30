@@ -44,6 +44,7 @@ from .contracts import (
 )
 from .demo.state import Session, Timeline
 from .graph.analysis import execute, summary
+from .graph.business_scope import linked_payouts
 from .graph.neo4j_store import load_neo4j_seed
 from .graph.ranking import load_ranking
 from .graph.store import Case, load_seed
@@ -123,8 +124,10 @@ def create_app(
         score_path = os.getenv("GNN_SCORES_PATH")
         if backend == "neo4j" and seed and score_path:
             try:
+                alerts = [case for case in seed.values() if case.origin == "seed"]
                 gnn_ranking = load_ranking(
-                    Path(score_path), version, {case.id for case in seed.values() if case.origin == "seed"},
+                    Path(score_path), version, {case.id for case in alerts},
+                    business_alert_ids={case.id for case in alerts if linked_payouts(case)},
                 )
             except (OSError, ValueError) as exc:
                 api_logger.warning("GNN ranking disabled (%s)", type(exc).__name__)

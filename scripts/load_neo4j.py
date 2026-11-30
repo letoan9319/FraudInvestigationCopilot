@@ -4,6 +4,7 @@ import argparse
 import json
 import sqlite3
 from contextlib import closing
+from datetime import datetime
 from pathlib import Path
 
 from neo4j import ManagedTransaction
@@ -34,6 +35,7 @@ EVENT_TABLES = (
 
 def _import_snapshot(tx: ManagedTransaction, manifest: dict, tables: dict[str, list[dict]]) -> bool:
     digest = manifest["sha256"]
+    records_ingestion = manifest.get("records_ingestion", False)
     # Serialize importers on the pointer so concurrent imports never duplicate data.
     tx.run(
         "MERGE (p:MomoGraph {id: 'active'}) SET p.revision = coalesce(p.revision, 0) + 1"
@@ -73,6 +75,8 @@ def _import_snapshot(tx: ManagedTransaction, manifest: dict, tables: dict[str, l
             EVENT_TABLES, EVENT_TYPES, strict=True
         ):
             properties = f"id: row.id, dataset: $digest, alert_id: row.alert_id, ts: datetime(row.{timestamp})"
+            if records_ingestion:
+                properties += ", recorded_at: datetime(row.recorded_at)"
             if table == "transactions":
                 properties += ", amount_vnd: row.amount_vnd, status: row.status, channel: row.channel"
             result = tx.run(
@@ -84,8 +88,10 @@ def _import_snapshot(tx: ManagedTransaction, manifest: dict, tables: dict[str, l
             if result.counters.relationships_created != len(tables[table]):
                 raise ValueError(f"Incomplete graph import for {table}")
         tx.run(
-            "CREATE (:MomoDataset {digest: $digest, version: $version, seed: $seed, as_of: datetime($as_of)})",
+            "CREATE (:MomoDataset {digest: $digest, version: $version, seed: $seed, as_of: datetime($as_of), "
+            "records_ingestion: $records_ingestion})",
             digest=digest, version=manifest["version"], seed=manifest["seed"], as_of=manifest["as_of"],
+            records_ingestion=records_ingestion,
         ).consume()
 
     tx.run(
@@ -105,6 +111,16 @@ def import_ledger(path: Path) -> tuple[dict, bool]:
         manifest = json.loads(db.execute("SELECT manifest FROM metadata").fetchone()[0])
         for table in (*NODE_TABLES, "alert_accounts", *(item[0] for item in EVENT_TABLES)):
             tables[table] = [dict(row) for row in db.execute(f"SELECT * FROM {table}")]
+    if manifest.get("records_ingestion"):
+        for table, _, _, _, timestamp in EVENT_TABLES:
+            for row in tables[table]:
+                try:
+                    occurred = datetime.fromisoformat(row[timestamp])
+                    recorded = datetime.fromisoformat(row.get("recorded_at") or "")
+                except ValueError as exc:
+                    raise ValueError(f"Invalid ingestion time for {table}/{row['id']}") from exc
+                if occurred.tzinfo is None or recorded.tzinfo is None or occurred > recorded:
+                    raise ValueError(f"Invalid ingestion time for {table}/{row['id']}")
     with graph_connection() as (driver, database), driver.session(database=database) as session:
         for label in NODE_TABLES.values():
             session.run(

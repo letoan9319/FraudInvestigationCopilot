@@ -1,0 +1,224 @@
+{
+  "dataset_version": "business-demo-v1-69e9394e28df",
+  "ledger": {
+    "transactions": 3237,
+    "with_recorded_at": 3237,
+    "background": 3166,
+    "background_purchases": 866,
+    "background_payroll": 133,
+    "first_event": "2026-10-29T14:00:00Z",
+    "last_event": "2026-11-26T14:04:00Z"
+  },
+  "cases": [
+    {
+      "id": "A01",
+      "kind": "seed",
+      "current_payouts": {
+        "PAYROLL": 0,
+        "REFUND": 0
+      },
+      "current_refunds_received": 0,
+      "scoped_prior_payroll": 0,
+      "scoped_prior_purchases": 0,
+      "background_prior_for_same_root": {
+        "prior_payroll": 0,
+        "prior_purchases": 0
+      }
+    },
+    {
+      "id": "A02",
+      "kind": "seed",
+      "current_payouts": {
+        "PAYROLL": 0,
+        "REFUND": 0
+      },
+      "current_refunds_received": 0,
+      "scoped_prior_payroll": 0,
+      "scoped_prior_purchases": 0,
+      "background_prior_for_same_root": {
+        "prior_payroll": 0,
+        "prior_purchases": 0
+      }
+    },
+    {
+      "id": "A03",
+      "kind": "seed",
+      "current_payouts": {
+        "PAYROLL": 0,
+        "REFUND": 0
+      },
+      "current_refunds_received": 0,
+      "scoped_prior_payroll": 0,
+      "scoped_prior_purchases": 0,
+      "background_prior_for_same_root": {
+        "prior_payroll": 0,
+        "prior_purchases": 0
+      }
+    },
+    {
+      "id": "A04",
+      "kind": "seed",
+      "current_payouts": {
+        "PAYROLL": 0,
+        "REFUND": 0
+      },
+      "current_refunds_received": 0,
+      "scoped_prior_payroll": 0,
+      "scoped_prior_purchases": 0,
+      "background_prior_for_same_root": {
+        "prior_payroll": 0,
+        "prior_purchases": 0
+      }
+    },
+    {
+      "id": "A05",
+      "kind": "seed",
+      "current_payouts": {
+        "PAYROLL": 0,
+        "REFUND": 0
+      },
+      "current_refunds_received": 0,
+      "scoped_prior_payroll": 0,
+      "scoped_prior_purchases": 0,
+      "background_prior_for_same_root": {
+        "prior_payroll": 0,
+        "prior_purchases": 0
+      }
+    },
+    {
+      "id": "B01",
+      "kind": "seed",
+      "current_payouts": {
+        "PAYROLL": 3,
+        "REFUND": 0
+      },
+      "current_refunds_received": 0,
+      "scoped_prior_payroll": 4,
+      "scoped_prior_purchases": 0,
+      "background_prior_for_same_root": {
+        "prior_payroll": 0,
+        "prior_purchases": 0
+      }
+    },
+    {
+      "id": "B02",
+      "kind": "seed",
+      "current_payouts": {
+        "PAYROLL": 0,
+        "REFUND": 4
+      },
+      "current_refunds_received": 0,
+      "scoped_prior_payroll": 0,
+      "scoped_prior_purchases": 3,
+      "background_prior_for_same_root": {
+        "prior_payroll": 0,
+        "prior_purchases": 0
+      }
+    },
+    {
+      "id": "BC01",
+      "kind": "control",
+      "current_payouts": {
+        "PAYROLL": 2,
+        "REFUND": 0
+      },
+      "current_refunds_received": 0,
+      "scoped_prior_payroll": 4,
+      "scoped_prior_purchases": 0,
+      "background_prior_for_same_root": {
+        "prior_payroll": 0,
+        "prior_purchases": 0
+      }
+    },
+    {
+      "id": "BC02",
+      "kind": "control",
+      "current_payouts": {
+        "PAYROLL": 0,
+        "REFUND": 3
+      },
+      "current_refunds_received": 0,
+      "scoped_prior_payroll": 0,
+      "scoped_prior_purchases": 2,
+      "background_prior_for_same_root": {
+        "prior_payroll": 0,
+        "prior_purchases": 0
+      }
+    },
+    {
+      "id": "C01",
+      "kind": "control",
+      "current_payouts": {
+        "PAYROLL": 0,
+        "REFUND": 0
+      },
+      "current_refunds_received": 0,
+      "scoped_prior_payroll": 0,
+      "scoped_prior_purchases": 0,
+      "background_prior_for_same_root": {
+        "prior_payroll": 0,
+        "prior_purchases": 0
+      }
+    },
+    {
+      "id": "C02",
+      "kind": "control",
+      "current_payouts": {
+        "PAYROLL": 4,
+        "REFUND": 0
+      },
+      "current_refunds_received": 0,
+      "scoped_prior_payroll": 0,
+      "scoped_prior_purchases": 0,
+      "background_prior_for_same_root": {
+        "prior_payroll": 0,
+        "prior_purchases": 0
+      }
+    },
+    {
+      "id": "C03",
+      "kind": "control",
+      "current_payouts": {
+        "PAYROLL": 0,
+        "REFUND": 0
+      },
+      "current_refunds_received": 1,
+      "scoped_prior_payroll": 0,
+      "scoped_prior_purchases": 0,
+      "background_prior_for_same_root": {
+        "prior_payroll": 0,
+        "prior_purchases": 0
+      }
+    },
+    {
+      "id": "C04",
+      "kind": "control",
+      "current_payouts": {
+        "PAYROLL": 0,
+        "REFUND": 0
+      },
+      "current_refunds_received": 0,
+      "scoped_prior_payroll": 0,
+      "scoped_prior_purchases": 0,
+      "background_prior_for_same_root": {
+        "prior_payroll": 0,
+        "prior_purchases": 0
+      }
+    },
+    {
+      "id": "C05",
+      "kind": "control",
+      "current_payouts": {
+        "PAYROLL": 0,
+        "REFUND": 0
+      },
+      "current_refunds_received": 0,
+      "scoped_prior_payroll": 0,
+      "scoped_prior_purchases": 0,
+      "background_prior_for_same_root": {
+        "prior_payroll": 0,
+        "prior_purchases": 0
+      }
+    }
+  ]
+}

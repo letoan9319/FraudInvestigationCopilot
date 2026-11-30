@@ -1,0 +1,84 @@
+# Standalone staging stack. No port is published on the host.
+x-app: &app
+  image: momo-ledgersage-staging:local
+  environment: &graph
+    GRAPH_BACKEND: neo4j
+    NEO4J_URI: bolt://neo4j:7687
+    NEO4J_USERNAME: neo4j
+    NEO4J_PASSWORD: ${MOMO_LEDGERSAGE_STAGING_PASSWORD:?Set a password for the isolated staging database}
+
+x-api: &api
+  <<: *app
+  depends_on:
+    graph-import:
+      condition: service_completed_successfully
+  command:
+    - apps/api/.venv/bin/uvicorn
+    - apps.api.app.main:app
+    - --host
+    - 0.0.0.0
+    - --port
+    - "8080"
+    - --no-access-log
+
+services:
+  neo4j:
+    image: neo4j:5-community
+    environment:
+      NEO4J_AUTH: neo4j/${MOMO_LEDGERSAGE_STAGING_PASSWORD:?Set a password for the isolated staging database}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          cypher-shell -u neo4j -p "$${NEO4J_AUTH#*/}" 'RETURN 1' >/dev/null
+      interval: 5s
+      timeout: 8s
+      retries: 20
+
+  graph-import:
+    <<: *app
+    build: .
+    user: "0:0"
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    volumes:
+      - staging_scores:/staging
+      - ./docs/business-demo-shadow.json:/input/shadow.json:ro
+    command:
+      - sh
+      - -ec
+      - |
+        apps/api/.venv/bin/python -m scripts.seed_business_demo --out /tmp/demo-business.sqlite
+        apps/api/.venv/bin/python -m scripts.load_neo4j --dataset /tmp/demo-business.sqlite
+        apps/api/.venv/bin/python -m scripts.export_business_ranking --shadow-report /input/shadow.json --out /staging/scores.json
+
+  rules:
+    <<: *api
+
+  scoped:
+    <<: *api
+    environment:
+      <<: *graph
+      GNN_SCORES_PATH: /staging/scores.json
+    volumes:
+      - staging_scores:/staging:ro
+
+  benchmark:
+    image: momo-ledgersage-staging:local
+    profiles: ["benchmark"]
+    depends_on:
+      rules:
+        condition: service_healthy
+      scoped:
+        condition: service_healthy
+    volumes:
+      - ./docs/business-demo-shadow.json:/input/shadow.json:ro
+    command: ["apps/api/.venv/bin/python", "-m", "scripts.measure_business_staging"]
+
+volumes:
+  staging_scores:
+
+networks:
+  default:
+    internal: true

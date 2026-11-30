@@ -35,3 +35,25 @@ def test_gnn_artifact_fails_closed_for_incompatible_snapshot(tmp_path, version, 
     else:
         with pytest.raises(ValueError):
             load_ranking(path, version, ids)
+
+
+@pytest.mark.parametrize(("scores", "eligible", "valid"), [
+    ({"B01": 0.9, "B02": 0.3}, {"B01", "B02"}, True),
+    ({"B01": 0.9}, {"B01", "B02"}, False),
+    ({"A01": 0.9, "B02": 0.3}, {"B01", "B02"}, False),
+    ({"BC01": 0.9, "B02": 0.3}, {"B01", "B02"}, False),
+    ({}, set(), False),
+])
+def test_scoped_ranking_requires_exactly_the_eligible_alerts(tmp_path, scores, eligible, valid):
+    path = tmp_path / "scores.json"
+    path.write_text(json.dumps({
+        "dataset_version": "snapshot-1", "model_version": "test-model", "scope": "payroll_refund",
+        "scores": scores,
+    }), encoding="utf-8")
+    ids = {"A01", "B01", "B02"}
+    if valid:
+        ranking = load_ranking(path, "snapshot-1", ids, business_alert_ids=eligible)
+        assert ranking.scope == "payroll_refund" and ranking.scores == scores
+    else:
+        with pytest.raises(ValueError):
+            load_ranking(path, "snapshot-1", ids, business_alert_ids=eligible)

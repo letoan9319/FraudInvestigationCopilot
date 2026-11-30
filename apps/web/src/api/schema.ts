@@ -310,6 +310,12 @@ export interface components {
             scores: {
                 [key: string]: number;
             };
+            /**
+             * Scope
+             * @default all
+             * @enum {string}
+             */
+            scope: "all" | "payroll_refund";
         };
         /** Graph */
         Graph: {

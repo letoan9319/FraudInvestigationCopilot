@@ -1,0 +1,37 @@
+{
+  "environment": "isolated-local-neo4j-http",
+  "dataset_version": "business-demo-v1-69e9394e28df",
+  "score_scope": "payroll_refund",
+  "ranked_alerts": [
+    "B01",
+    "B02"
+  ],
+  "rules_alerts": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05"
+  ],
+  "rounds_ms": [
+    [
+      4.616504997829907,
+      4.816380044212565
+    ],
+    [
+      3.8998149568215013,
+      3.996480006026104
+    ],
+    [
+      4.235020000487566,
+      4.284099981305189
+    ]
+  ],
+  "requests_per_round_per_mode": 500,
+  "p95_ms_rules": 4.235020000487566,
+  "p95_ms_ledgersage": 4.284099981305189,
+  "overhead_percent": 1.1589078873765146,
+  "within_10_percent": true,
+  "api_rules_order_unchanged": true,
+  "browser_desktop_mobile": true
+}

@@ -144,6 +144,7 @@ class CaseView(Model):
 class GNNRanking(Model):
     model_version: str = Field(min_length=1, max_length=100)
     scores: dict[str, Annotated[float, Field(ge=0, le=1)]]
+    scope: Literal["all", "payroll_refund"] = "all"
 
 
 class Workspace(Model):
