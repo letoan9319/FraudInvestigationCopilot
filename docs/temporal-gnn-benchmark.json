@@ -1,0 +1,448 @@
+{
+  "data": "Synthetic. Seeds resample the same generator and held-out family.",
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "torch_geometric": "2.7.0",
+    "scikit_learn": "1.5.1",
+    "lightgbm": "4.6.0",
+    "numpy": "2.4.6"
+  },
+  "mean_test": {
+    "rules": {
+      "pr_auc": 0.6895706691980277,
+      "precision_at_10": 0.7333333333333334,
+      "public_wifi_controls_in_top_10": 1
+    },
+    "lightgbm": {
+      "pr_auc": 0.5776053799904566,
+      "precision_at_10": 0.6333333333333333,
+      "public_wifi_controls_in_top_10": 1.6666666666666667
+    },
+    "gnn_v1": {
+      "pr_auc": 0.6664221648441386,
+      "precision_at_10": 0.7333333333333334,
+      "public_wifi_controls_in_top_10": 1.3333333333333333
+    },
+    "gnn_v2": {
+      "pr_auc": 0.6027645555640585,
+      "precision_at_10": 0.6333333333333333,
+      "public_wifi_controls_in_top_10": 1.6666666666666667
+    },
+    "gnn_v2_without_attributes": {
+      "pr_auc": 0.6510048590466236,
+      "precision_at_10": 0.7,
+      "public_wifi_controls_in_top_10": 1
+    }
+  },
+  "passes_synthetic_gates_in_all_runs": false,
+  "runs": [
+    {
+      "seed": 20261130,
+      "splits": {
+        "train": {
+          "cases": 180,
+          "positive": 60,
+          "families": [
+            0,
+            1,
+            2
+          ]
+        },
+        "validation": {
+          "cases": 60,
+          "positive": 20,
+          "families": [
+            3
+          ]
+        },
+        "test": {
+          "cases": 60,
+          "positive": 20,
+          "families": [
+            4
+          ]
+        }
+      },
+      "test": {
+        "rules": {
+          "correct_at_10": 5,
+          "precision_at_10": 0.5,
+          "pr_auc": 0.6064402515723271,
+          "public_wifi_controls_in_top_10": 2,
+          "top_10": [
+            "S4-35",
+            "S4-31",
+            "S4-28",
+            "S4-18",
+            "S4-14",
+            "S4-59",
+            "S4-51",
+            "S4-50",
+            "S4-44",
+            "S4-42"
+          ]
+        },
+        "lightgbm": {
+          "correct_at_10": 7,
+          "precision_at_10": 0.7,
+          "pr_auc": 0.6089827867855037,
+          "public_wifi_controls_in_top_10": 3,
+          "top_10": [
+            "S4-31",
+            "S4-13",
+            "S4-14",
+            "S4-35",
+            "S4-18",
+            "S4-36",
+            "S4-24",
+            "S4-41",
+            "S4-28",
+            "S4-11"
+          ],
+          "selected_iterations": 80
+        },
+        "gnn_v1": {
+          "correct_at_10": 6,
+          "precision_at_10": 0.6,
+          "pr_auc": 0.592843282114314,
+          "public_wifi_controls_in_top_10": 1,
+          "top_10": [
+            "S4-35",
+            "S4-28",
+            "S4-18",
+            "S4-42",
+            "S4-14",
+            "S4-2",
+            "S4-13",
+            "S4-31",
+            "S4-16",
+            "S4-29"
+          ],
+          "selected_epoch": 25,
+          "parameters": 15961,
+          "cpu_forward_p95_ms": 6.405
+        },
+        "gnn_v2": {
+          "correct_at_10": 6,
+          "precision_at_10": 0.6,
+          "pr_auc": 0.5840315847051695,
+          "public_wifi_controls_in_top_10": 1,
+          "top_10": [
+            "S4-18",
+            "S4-28",
+            "S4-42",
+            "S4-35",
+            "S4-14",
+            "S4-2",
+            "S4-13",
+            "S4-31",
+            "S4-16",
+            "S4-29"
+          ],
+          "selected_epoch": 28,
+          "parameters": 18505,
+          "cpu_forward_p95_ms": 6.342
+        },
+        "gnn_v2_without_attributes": {
+          "correct_at_10": 6,
+          "precision_at_10": 0.6,
+          "pr_auc": 0.5850636564849634,
+          "public_wifi_controls_in_top_10": 1,
+          "top_10": [
+            "S4-18",
+            "S4-28",
+            "S4-42",
+            "S4-35",
+            "S4-14",
+            "S4-2",
+            "S4-13",
+            "S4-31",
+            "S4-16",
+            "S4-29"
+          ],
+          "selected_epoch": 20,
+          "parameters": 18505,
+          "cpu_forward_p95_ms": 5.07
+        }
+      },
+      "gates": {
+        "pr_auc_at_least_best_baseline": false,
+        "precision_at_10_at_least_best_baseline": false,
+        "improves_a_ranking_metric": false,
+        "wifi_controls_no_more_than_best_baseline": true
+      }
+    },
+    {
+      "seed": 20261131,
+      "splits": {
+        "train": {
+          "cases": 180,
+          "positive": 60,
+          "families": [
+            0,
+            1,
+            2
+          ]
+        },
+        "validation": {
+          "cases": 60,
+          "positive": 20,
+          "families": [
+            3
+          ]
+        },
+        "test": {
+          "cases": 60,
+          "positive": 20,
+          "families": [
+            4
+          ]
+        }
+      },
+      "test": {
+        "rules": {
+          "correct_at_10": 8,
+          "precision_at_10": 0.8,
+          "pr_auc": 0.6860507548007548,
+          "public_wifi_controls_in_top_10": 0,
+          "top_10": [
+            "S4-33",
+            "S4-29",
+            "S4-16",
+            "S4-2",
+            "S4-35",
+            "S4-12",
+            "S4-38",
+            "S4-19",
+            "S4-56",
+            "S4-55"
+          ]
+        },
+        "lightgbm": {
+          "correct_at_10": 8,
+          "precision_at_10": 0.8,
+          "pr_auc": 0.6475565332760833,
+          "public_wifi_controls_in_top_10": 1,
+          "top_10": [
+            "S4-2",
+            "S4-29",
+            "S4-8",
+            "S4-12",
+            "S4-38",
+            "S4-16",
+            "S4-31",
+            "S4-54",
+            "S4-39",
+            "S4-44"
+          ],
+          "selected_iterations": 40
+        },
+        "gnn_v1": {
+          "correct_at_10": 8,
+          "precision_at_10": 0.8,
+          "pr_auc": 0.6977332659280164,
+          "public_wifi_controls_in_top_10": 2,
+          "top_10": [
+            "S4-2",
+            "S4-29",
+            "S4-3",
+            "S4-7",
+            "S4-33",
+            "S4-16",
+            "S4-54",
+            "S4-12",
+            "S4-35",
+            "S4-32"
+          ],
+          "selected_epoch": 11,
+          "parameters": 15961,
+          "cpu_forward_p95_ms": 5.542
+        },
+        "gnn_v2": {
+          "correct_at_10": 7,
+          "precision_at_10": 0.7,
+          "pr_auc": 0.604462641195449,
+          "public_wifi_controls_in_top_10": 1,
+          "top_10": [
+            "S4-3",
+            "S4-2",
+            "S4-33",
+            "S4-29",
+            "S4-7",
+            "S4-54",
+            "S4-16",
+            "S4-50",
+            "S4-6",
+            "S4-8"
+          ],
+          "selected_epoch": 30,
+          "parameters": 18505,
+          "cpu_forward_p95_ms": 6.259
+        },
+        "gnn_v2_without_attributes": {
+          "correct_at_10": 8,
+          "precision_at_10": 0.8,
+          "pr_auc": 0.6894493425943264,
+          "public_wifi_controls_in_top_10": 1,
+          "top_10": [
+            "S4-2",
+            "S4-29",
+            "S4-33",
+            "S4-3",
+            "S4-7",
+            "S4-16",
+            "S4-54",
+            "S4-12",
+            "S4-35",
+            "S4-50"
+          ],
+          "selected_epoch": 18,
+          "parameters": 18505,
+          "cpu_forward_p95_ms": 6.706
+        }
+      },
+      "gates": {
+        "pr_auc_at_least_best_baseline": false,
+        "precision_at_10_at_least_best_baseline": false,
+        "improves_a_ranking_metric": false,
+        "wifi_controls_no_more_than_best_baseline": false
+      }
+    },
+    {
+      "seed": 20261132,
+      "splits": {
+        "train": {
+          "cases": 180,
+          "positive": 60,
+          "families": [
+            0,
+            1,
+            2
+          ]
+        },
+        "validation": {
+          "cases": 60,
+          "positive": 20,
+          "families": [
+            3
+          ]
+        },
+        "test": {
+          "cases": 60,
+          "positive": 20,
+          "families": [
+            4
+          ]
+        }
+      },
+      "test": {
+        "rules": {
+          "correct_at_10": 9,
+          "precision_at_10": 0.9,
+          "pr_auc": 0.7762210012210012,
+          "public_wifi_controls_in_top_10": 1,
+          "top_10": [
+            "S4-40",
+            "S4-27",
+            "S4-30",
+            "S4-16",
+            "S4-5",
+            "S4-55",
+            "S4-41",
+            "S4-39",
+            "S4-24",
+            "S4-7"
+          ]
+        },
+        "lightgbm": {
+          "correct_at_10": 4,
+          "precision_at_10": 0.4,
+          "pr_auc": 0.4762768199097829,
+          "public_wifi_controls_in_top_10": 1,
+          "top_10": [
+            "S4-46",
+            "S4-0",
+            "S4-56",
+            "S4-5",
+            "S4-18",
+            "S4-30",
+            "S4-17",
+            "S4-39",
+            "S4-2",
+            "S4-36"
+          ],
+          "selected_iterations": 80
+        },
+        "gnn_v1": {
+          "correct_at_10": 8,
+          "precision_at_10": 0.8,
+          "pr_auc": 0.7086899464900853,
+          "public_wifi_controls_in_top_10": 1,
+          "top_10": [
+            "S4-16",
+            "S4-30",
+            "S4-40",
+            "S4-27",
+            "S4-5",
+            "S4-25",
+            "S4-24",
+            "S4-57",
+            "S4-59",
+            "S4-4"
+          ],
+          "selected_epoch": 15,
+          "parameters": 15961,
+          "cpu_forward_p95_ms": 5.031
+        },
+        "gnn_v2": {
+          "correct_at_10": 6,
+          "precision_at_10": 0.6,
+          "pr_auc": 0.619799440791557,
+          "public_wifi_controls_in_top_10": 3,
+          "top_10": [
+            "S4-30",
+            "S4-5",
+            "S4-16",
+            "S4-25",
+            "S4-27",
+            "S4-40",
+            "S4-59",
+            "S4-24",
+            "S4-10",
+            "S4-51"
+          ],
+          "selected_epoch": 17,
+          "parameters": 18505,
+          "cpu_forward_p95_ms": 5.502
+        },
+        "gnn_v2_without_attributes": {
+          "correct_at_10": 7,
+          "precision_at_10": 0.7,
+          "pr_auc": 0.678501578060581,
+          "public_wifi_controls_in_top_10": 1,
+          "top_10": [
+            "S4-30",
+            "S4-5",
+            "S4-41",
+            "S4-55",
+            "S4-25",
+            "S4-39",
+            "S4-22",
+            "S4-16",
+            "S4-24",
+            "S4-10"
+          ],
+          "selected_epoch": 30,
+          "parameters": 18505,
+          "cpu_forward_p95_ms": 6.4
+        }
+      },
+      "gates": {
+        "pr_auc_at_least_best_baseline": false,
+        "precision_at_10_at_least_best_baseline": false,
+        "improves_a_ranking_metric": false,
+        "wifi_controls_no_more_than_best_baseline": false
+      }
+    }
+  ]
+}

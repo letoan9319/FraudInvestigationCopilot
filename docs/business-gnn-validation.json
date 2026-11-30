@@ -1,0 +1,2318 @@
+{
+  "protocol": "business-ledger-v1",
+  "seed": 931814,
+  "synthetic": true,
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "torch_geometric": "2.7.0",
+    "lightgbm": "4.6.0",
+    "scikit_learn": "1.5.1",
+    "numpy": "2.4.6"
+  },
+  "baseline": "lightgbm_history",
+  "candidate": [
+    "ledger_sage",
+    "lightgbm_history",
+    0.8
+  ],
+  "epochs": {
+    "graphsage": 12,
+    "recipient_sage": 20,
+    "history_sage": 18,
+    "ledger_sage": 24
+  },
+  "validation": {
+    "rules": {
+      "pr_auc": 0.46299920456579297,
+      "precision_at_10": 0.4666666666666667,
+      "controls_in_top_10": {
+        "wifi": 0,
+        "refund": 72,
+        "payroll": 56,
+        "merchant": 0
+      },
+      "queues": {
+        "L05-00": {
+          "family": "validation-shift",
+          "correct_at_10": 2,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-01": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-02": {
+          "family": "validation-shift",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 6,
+            "merchant": 0
+          }
+        },
+        "L05-03": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-04": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-05": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L05-06": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L05-07": {
+          "family": "validation-shift",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-00": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L06-01": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-02": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-03": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 5,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-04": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-05": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 5,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-06": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 6,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L06-07": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-00": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-01": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-02": {
+          "family": "validation-dual",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-03": {
+          "family": "validation-dual",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-04": {
+          "family": "validation-dual",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 5,
+            "merchant": 0
+          }
+        },
+        "L07-05": {
+          "family": "validation-dual",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-06": {
+          "family": "validation-dual",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-07": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        }
+      }
+    },
+    "lightgbm": {
+      "pr_auc": 0.49299419653858706,
+      "precision_at_10": 0.5291666666666667,
+      "controls_in_top_10": {
+        "wifi": 0,
+        "refund": 60,
+        "payroll": 53,
+        "merchant": 0
+      },
+      "queues": {
+        "L05-00": {
+          "family": "validation-shift",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-01": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L05-02": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-03": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-04": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 5,
+            "merchant": 0
+          }
+        },
+        "L05-05": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L05-06": {
+          "family": "validation-shift",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L05-07": {
+          "family": "validation-shift",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-00": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L06-01": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-02": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-03": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L06-04": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-05": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L06-06": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L06-07": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-00": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-01": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-02": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-03": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-04": {
+          "family": "validation-dual",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L07-05": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-06": {
+          "family": "validation-dual",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-07": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        }
+      }
+    },
+    "lightgbm_history": {
+      "pr_auc": 0.6513477425919051,
+      "precision_at_10": 0.5541666666666667,
+      "controls_in_top_10": {
+        "wifi": 0,
+        "refund": 68,
+        "payroll": 39,
+        "merchant": 0
+      },
+      "queues": {
+        "L05-00": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L05-01": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-02": {
+          "family": "validation-shift",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 5,
+            "merchant": 0
+          }
+        },
+        "L05-03": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-04": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-05": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L05-06": {
+          "family": "validation-shift",
+          "correct_at_10": 8,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L05-07": {
+          "family": "validation-shift",
+          "correct_at_10": 8,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-00": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-01": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 5,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L06-02": {
+          "family": "validation-partial",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L06-03": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L06-04": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-05": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-06": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 6,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L06-07": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-00": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-01": {
+          "family": "validation-dual",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-02": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-03": {
+          "family": "validation-dual",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-04": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-05": {
+          "family": "validation-dual",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-06": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 5,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L07-07": {
+          "family": "validation-dual",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 2,
+            "merchant": 0
+          }
+        }
+      }
+    },
+    "logistic_history": {
+      "pr_auc": 0.6385662339654833,
+      "precision_at_10": 0.5583333333333333,
+      "controls_in_top_10": {
+        "wifi": 0,
+        "refund": 64,
+        "payroll": 42,
+        "merchant": 0
+      },
+      "queues": {
+        "L05-00": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L05-01": {
+          "family": "validation-shift",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-02": {
+          "family": "validation-shift",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 6,
+            "merchant": 0
+          }
+        },
+        "L05-03": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L05-04": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-05": {
+          "family": "validation-shift",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L05-06": {
+          "family": "validation-shift",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L05-07": {
+          "family": "validation-shift",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-00": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L06-01": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L06-02": {
+          "family": "validation-partial",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-03": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-04": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L06-05": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 6,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L06-06": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L06-07": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-00": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-01": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-02": {
+          "family": "validation-dual",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-03": {
+          "family": "validation-dual",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L07-04": {
+          "family": "validation-dual",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-05": {
+          "family": "validation-dual",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-06": {
+          "family": "validation-dual",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L07-07": {
+          "family": "validation-dual",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 5,
+            "payroll": 1,
+            "merchant": 0
+          }
+        }
+      }
+    },
+    "graphsage": {
+      "pr_auc": 0.6144060491176198,
+      "precision_at_10": 0.5833333333333334,
+      "controls_in_top_10": {
+        "wifi": 0,
+        "refund": 50,
+        "payroll": 50,
+        "merchant": 0
+      },
+      "queues": {
+        "L05-00": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-01": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-02": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-03": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-04": {
+          "family": "validation-shift",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 6,
+            "merchant": 0
+          }
+        },
+        "L05-05": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-06": {
+          "family": "validation-shift",
+          "correct_at_10": 8,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L05-07": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L06-00": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-01": {
+          "family": "validation-partial",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-02": {
+          "family": "validation-partial",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-03": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-04": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-05": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L06-06": {
+          "family": "validation-partial",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L06-07": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-00": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-01": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-02": {
+          "family": "validation-dual",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-03": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-04": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L07-05": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-06": {
+          "family": "validation-dual",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-07": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        }
+      }
+    },
+    "recipient_sage": {
+      "pr_auc": 0.6066282177122928,
+      "precision_at_10": 0.575,
+      "controls_in_top_10": {
+        "wifi": 0,
+        "refund": 45,
+        "payroll": 57,
+        "merchant": 0
+      },
+      "queues": {
+        "L05-00": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-01": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-02": {
+          "family": "validation-shift",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 5,
+            "merchant": 0
+          }
+        },
+        "L05-03": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-04": {
+          "family": "validation-shift",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 6,
+            "merchant": 0
+          }
+        },
+        "L05-05": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-06": {
+          "family": "validation-shift",
+          "correct_at_10": 8,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L05-07": {
+          "family": "validation-shift",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L06-00": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L06-01": {
+          "family": "validation-partial",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-02": {
+          "family": "validation-partial",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-03": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L06-04": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-05": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-06": {
+          "family": "validation-partial",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L06-07": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-00": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-01": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-02": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-03": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-04": {
+          "family": "validation-dual",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 5,
+            "merchant": 0
+          }
+        },
+        "L07-05": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-06": {
+          "family": "validation-dual",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-07": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        }
+      }
+    },
+    "history_sage": {
+      "pr_auc": 0.6930837905716196,
+      "precision_at_10": 0.5666666666666667,
+      "controls_in_top_10": {
+        "wifi": 0,
+        "refund": 46,
+        "payroll": 58,
+        "merchant": 0
+      },
+      "queues": {
+        "L05-00": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L05-01": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-02": {
+          "family": "validation-shift",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 6,
+            "merchant": 0
+          }
+        },
+        "L05-03": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-04": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 5,
+            "merchant": 0
+          }
+        },
+        "L05-05": {
+          "family": "validation-shift",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L05-06": {
+          "family": "validation-shift",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 0,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-07": {
+          "family": "validation-shift",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L06-00": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L06-01": {
+          "family": "validation-partial",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-02": {
+          "family": "validation-partial",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-03": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L06-04": {
+          "family": "validation-partial",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-05": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-06": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 5,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L06-07": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-00": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-01": {
+          "family": "validation-dual",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L07-02": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-03": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-04": {
+          "family": "validation-dual",
+          "correct_at_10": 3,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 5,
+            "merchant": 0
+          }
+        },
+        "L07-05": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-06": {
+          "family": "validation-dual",
+          "correct_at_10": 8,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-07": {
+          "family": "validation-dual",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 3,
+            "merchant": 0
+          }
+        }
+      }
+    },
+    "ledger_sage": {
+      "pr_auc": 0.7224182621146578,
+      "precision_at_10": 0.5958333333333333,
+      "controls_in_top_10": {
+        "wifi": 0,
+        "refund": 54,
+        "payroll": 43,
+        "merchant": 0
+      },
+      "queues": {
+        "L05-00": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L05-01": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-02": {
+          "family": "validation-shift",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-03": {
+          "family": "validation-shift",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L05-04": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-05": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-06": {
+          "family": "validation-shift",
+          "correct_at_10": 8,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L05-07": {
+          "family": "validation-shift",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-00": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 5,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-01": {
+          "family": "validation-partial",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-02": {
+          "family": "validation-partial",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-03": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L06-04": {
+          "family": "validation-partial",
+          "correct_at_10": 8,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-05": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-06": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 5,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L06-07": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-00": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-01": {
+          "family": "validation-dual",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L07-02": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-03": {
+          "family": "validation-dual",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-04": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-05": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-06": {
+          "family": "validation-dual",
+          "correct_at_10": 8,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L07-07": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 1,
+            "merchant": 0
+          }
+        }
+      }
+    },
+    "candidate": {
+      "pr_auc": 0.7264520401093717,
+      "precision_at_10": 0.5958333333333333,
+      "controls_in_top_10": {
+        "wifi": 0,
+        "refund": 54,
+        "payroll": 43,
+        "merchant": 0
+      },
+      "queues": {
+        "L05-00": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L05-01": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L05-02": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-03": {
+          "family": "validation-shift",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L05-04": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-05": {
+          "family": "validation-shift",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 4,
+            "merchant": 0
+          }
+        },
+        "L05-06": {
+          "family": "validation-shift",
+          "correct_at_10": 8,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L05-07": {
+          "family": "validation-shift",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-00": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 5,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-01": {
+          "family": "validation-partial",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-02": {
+          "family": "validation-partial",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-03": {
+          "family": "validation-partial",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L06-04": {
+          "family": "validation-partial",
+          "correct_at_10": 8,
+          "controls": {
+            "wifi": 0,
+            "refund": 1,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-05": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 4,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L06-06": {
+          "family": "validation-partial",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 5,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L06-07": {
+          "family": "validation-partial",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-00": {
+          "family": "validation-dual",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-01": {
+          "family": "validation-dual",
+          "correct_at_10": 4,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 3,
+            "merchant": 0
+          }
+        },
+        "L07-02": {
+          "family": "validation-dual",
+          "correct_at_10": 6,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-03": {
+          "family": "validation-dual",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-04": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        },
+        "L07-05": {
+          "family": "validation-dual",
+          "correct_at_10": 7,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 1,
+            "merchant": 0
+          }
+        },
+        "L07-06": {
+          "family": "validation-dual",
+          "correct_at_10": 8,
+          "controls": {
+            "wifi": 0,
+            "refund": 2,
+            "payroll": 0,
+            "merchant": 0
+          }
+        },
+        "L07-07": {
+          "family": "validation-dual",
+          "correct_at_10": 5,
+          "controls": {
+            "wifi": 0,
+            "refund": 3,
+            "payroll": 2,
+            "merchant": 0
+          }
+        }
+      }
+    }
+  },
+  "splits": {
+    "train": {
+      "cases": 1280,
+      "positive": 311,
+      "families": [
+        "food-reversals",
+        "fortnight-payroll",
+        "mixed-services",
+        "refund-marketplace",
+        "weekly-retail"
+      ],
+      "queues": 40
+    },
+    "validation": {
+      "cases": 768,
+      "positive": 190,
+      "families": [
+        "validation-dual",
+        "validation-partial",
+        "validation-shift"
+      ],
+      "queues": 24
+    }
+  }
+}

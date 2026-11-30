@@ -1,0 +1,27 @@
+{
+  "backend": "isolated-local-neo4j-http",
+  "requests_per_variant": 500,
+  "p95_ms_rules": 3.9064150070771575,
+  "p95_ms_shadow": 3.9969999954337254,
+  "overhead_percent": 2.3188777483308165,
+  "under_10pct_overhead": true,
+  "rules_fallback_and_evidence": true,
+  "dataset_version": "business-shadow-v1-07b69cc7bfb8",
+  "model_version": "business-ledger-v1-ledger_sage-0.8-931814",
+  "scored_alerts": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "B01",
+    "B02"
+  ],
+  "fixture_additions": {
+    "B01": "synthetic payroll",
+    "B02": "synthetic refund"
+  },
+  "api_tests": 57,
+  "gnn_tests": 9,
+  "playwright_tests": 3
+}

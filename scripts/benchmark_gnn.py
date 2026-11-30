@@ -32,6 +32,8 @@ RELATIONS = {
     "ip_event": ("account", "accesses", "ip"),
 }
 FEATURE_COUNT = 8
+CHANNELS = ("TRANSFER", "PAYROLL", "REFUND")
+EDGE_FEATURE_COUNT = 6 + len(CHANNELS)
 EPOCHS = 30
 TOP_K = 10
 
@@ -41,7 +43,7 @@ def reverse(relation):
     return target, f"reverse_{name}", source
 
 
-def model_input(case: Case) -> tuple[HeteroData, list[float]]:
+def model_input(case: Case, *, edge_features: bool = False) -> tuple[HeteroData, list[float]]:
     nodes, events = neighborhood(case)
     kind_by_id = {node: "account" for node in nodes}
     for event in events:
@@ -53,14 +55,32 @@ def model_input(case: Case) -> tuple[HeteroData, list[float]]:
     edges: dict[tuple[str, str, str], list[tuple[int, int]]] = {
         edge: [] for relation in RELATIONS.values() for edge in (relation, reverse(relation))
     }
+    attributes = {relation: [] for relation in edges}
     for event in events:
-        if event.kind == "transaction" and event.status != "COMPLETED":
+        transaction = event.kind == "transaction"
+        completed = event.status == "COMPLETED"
+        if transaction and not completed and not edge_features:
             continue
         relation = RELATIONS[event.kind]
         source, target = indices[event.source], indices[event.target]
         edges[relation].append((source, target))
         edges[reverse(relation)].append((target, source))
-        if event.kind == "transaction":
+        if edge_features:
+            age_minutes = (case.as_of - event.ts).total_seconds() / 60
+            channel_flags = [float(transaction and event.channel == channel) for channel in CHANNELS]
+            vector = [
+                log1p(age_minutes) / log1p(24 * 60),
+                float(age_minutes <= 15), float(age_minutes <= 60),
+                log1p((event.amount or 0) / 100_000),
+                float(transaction and completed),
+                *channel_flags,
+                float(transaction and not any(channel_flags)),
+            ]
+            attributes[relation].append(vector)
+            attributes[reverse(relation)].append(vector)
+        if transaction:
+            if not completed:
+                continue
             outgoing[event.source] += 1
             incoming[event.target] += 1
             amounts[event.source] += event.amount or 0
@@ -80,41 +100,52 @@ def model_input(case: Case) -> tuple[HeteroData, list[float]]:
     data["account"].is_root = torch.tensor([node == case.root for node in by_kind["account"]])
     for relation, pairs in edges.items():
         data[relation].edge_index = torch.tensor(pairs, dtype=torch.long).reshape(-1, 2).T.contiguous()
+        if edge_features:
+            data[relation].edge_attr = torch.tensor(
+                attributes[relation], dtype=torch.float32,
+            ).reshape(-1, EDGE_FEATURE_COUNT)
+    # Fixed transforms use no statistics fitted on validation or test data.
     statistics = [
         outgoing[case.root], incoming[case.root], sum(outgoing.values()),
         len(by_kind["account"]), len(by_kind["device"]), len(by_kind["ip"]),
         max(incoming.values(), default=0), max(devices.values(), default=0),
         max(ips.values(), default=0), log1p(sum(amounts.values()) / 100_000),
     ]
+    if edge_features:
+        data.case_features = torch.tensor([[log1p(value) for value in statistics]], dtype=torch.float32)
     return data, statistics
 
 
 class CaseGNN(nn.Module):
-    def __init__(self, width: int = 24):
+    def __init__(self, width: int = 24, feature_count: int = FEATURE_COUNT):
         super().__init__()
         relations = tuple(edge for relation in RELATIONS.values() for edge in (relation, reverse(relation)))
-        self.project = nn.ModuleDict({kind: nn.Linear(FEATURE_COUNT, width) for kind in NODE_TYPES})
+        self.project = nn.ModuleDict({kind: nn.Linear(feature_count, width) for kind in NODE_TYPES})
         self.layers = nn.ModuleList([
             HeteroConv({edge: SAGEConv((width, width), width) for edge in relations}, aggr="mean")
             for _ in range(2)
         ])
         self.rank = nn.Sequential(nn.Linear(width * 2, width), nn.ReLU(), nn.Dropout(0.15), nn.Linear(width, 1))
 
-    def forward(self, graph):
+    def embeddings(self, graph):
         states = {kind: self.project[kind](features).relu() for kind, features in graph.x_dict.items()}
         for layer in self.layers:
             messages = layer(states, graph.edge_index_dict)
             states = {kind: (features + messages[kind]).relu() for kind, features in states.items()}
+        return states["account"]
+
+    def forward(self, graph):
+        states = self.embeddings(graph)
         account = graph["account"]
-        root_states = states["account"][account.is_root]
-        pooled = global_mean_pool(states["account"], account.batch)
+        root_states = states[account.is_root]
+        pooled = global_mean_pool(states, account.batch)
         return self.rank(torch.cat((root_states, pooled), dim=1)).flatten()
 
 
-def encode(rows: list[Example]):
+def encode(rows: list[Example], *, edge_features: bool = False):
     graphs, statistics = [], []
     for row in rows:
-        graph, aggregates = model_input(row.case)
+        graph, aggregates = model_input(row.case, edge_features=edge_features)
         graph.y = torch.tensor([row.label], dtype=torch.float32)
         graphs.append(graph)
         statistics.append(aggregates)
@@ -122,7 +153,7 @@ def encode(rows: list[Example]):
 
 
 @torch.inference_mode()
-def predict(model: CaseGNN, graphs: list[HeteroData]) -> list[float]:
+def predict(model: nn.Module, graphs: list[HeteroData]) -> list[float]:
     model.eval()
     return [score for batch in DataLoader(graphs, batch_size=32) for score in model(batch).sigmoid().tolist()]
 
@@ -145,32 +176,42 @@ def ranking_metrics(rows: list[Example], scores) -> dict:
     }
 
 
-def evaluate(seed: int) -> tuple[dict, CaseGNN]:
-    torch.manual_seed(seed)
-    torch.set_num_threads(2)
+def split_rows(seed: int) -> dict[str, list[Example]]:
     rows = generate(seed)
     assert {name: len(items) for name, items in rows.items()} == EXPECTED_SIZES
     assert max(row.case.as_of for row in rows["train"]) < min(row.case.as_of for row in rows["validation"])
     assert max(row.case.as_of for row in rows["validation"]) < min(row.case.as_of for row in rows["test"])
     sets = [{row.family for row in records} for records in rows.values()]
     assert sum(map(len, sets)) == len(set.union(*sets))
-    train, train_stats = encode(rows["train"])
-    validation, _ = encode(rows["validation"])
-    test, test_stats = encode(rows["test"])
-    model = CaseGNN()
+    return rows
+
+
+def fit_gnn(model: nn.Module, train, validation, validation_rows: list[Example], *, epochs: int = EPOCHS) -> int:
     optimizer = torch.optim.AdamW(model.parameters(), lr=0.003, weight_decay=0.01)
     best_state, best_auc, best_epoch = None, -1.0, 0
-    for epoch in range(1, EPOCHS + 1):
+    for epoch in range(1, epochs + 1):
         model.train()
         for batch in DataLoader(train, batch_size=32, shuffle=True):
             optimizer.zero_grad()
             binary_cross_entropy_with_logits(model(batch), batch.y).backward()
             optimizer.step()
-        score = ranking_metrics(rows["validation"], predict(model, validation))["pr_auc"]
+        score = ranking_metrics(validation_rows, predict(model, validation))["pr_auc"]
         if score > best_auc:
             best_state = {key: tensor.detach().clone() for key, tensor in model.state_dict().items()}
             best_auc, best_epoch = score, epoch
     model.load_state_dict(best_state)
+    return best_epoch
+
+
+def evaluate(seed: int) -> tuple[dict, CaseGNN]:
+    torch.manual_seed(seed)
+    torch.set_num_threads(2)
+    rows = split_rows(seed)
+    train, train_stats = encode(rows["train"])
+    validation, _ = encode(rows["validation"])
+    test, test_stats = encode(rows["test"])
+    model = CaseGNN()
+    best_epoch = fit_gnn(model, train, validation, rows["validation"])
 
     logistic = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
     logistic.fit(train_stats, [row.label for row in rows["train"]])
