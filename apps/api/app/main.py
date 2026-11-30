@@ -20,8 +20,9 @@ from itsdangerous import BadSignature, URLSafeTimedSerializer
 from starlette.exceptions import HTTPException
 
 from .ai.budget import Budget, QuotaExceeded
+from .ai.explanation import explain
 from .ai.planner import Clarify, check_scope, resolve
-from .ai.providers import PlannerProvider
+from .ai.providers import PlannerProvider, ProviderError
 from .ai.providers.deepseek import DeepSeekProvider
 from .ai.providers.gemini import GeminiProvider
 from .contracts import (
@@ -29,6 +30,8 @@ from .contracts import (
     CaseView,
     Empty,
     Error,
+    ExplainRequest,
+    Explanation,
     Health,
     Investigation,
     Plan,
@@ -97,6 +100,7 @@ def create_app(
     ai_budget = budget if budget is not None else Budget()
     gemini_active = gemini_provider is not None and bool(getattr(gemini_provider, "configured", True))
     deepseek_active = deepseek_provider is not None and bool(getattr(deepseek_provider, "configured", True))
+    explanation_provider = deepseek_provider if isinstance(deepseek_provider, DeepSeekProvider) else None
     ai_mode: Literal["live", "template"] = "live" if (gemini_active or deepseek_active) else "template"
 
     @asynccontextmanager
@@ -239,6 +243,7 @@ def create_app(
             alerts=alerts,
             controls=controls,
             ai_mode=ai_mode,
+            can_explain=deepseek_active and explanation_provider is not None,
             phase=phase,
             run_id=run,
             default_alert_id="A01",
@@ -293,6 +298,24 @@ def create_app(
         return Investigation(
             result=execute(case, plan, body.snapshot_revision), plan=plan, plan_source=source
         )
+
+    @app.post(PREFIX + "/explanations", response_model=Explanation)
+    def explain_result(request: Request, body: ExplainRequest):
+        state = session(request)
+        case = scoped(request, body.alert_id, body.snapshot_revision, state=state)
+        plan = check_scope(case, body.plan)
+        view = execute(case, plan, body.snapshot_revision)
+        if not view.evidence:
+            raise HTTPException(422, "Kết quả này chưa có sự kiện để giải thích.")
+        if not deepseek_active or explanation_provider is None:
+            raise HTTPException(503, "Giải thích sâu hiện chưa khả dụng.")
+        ai_budget.reserve(state.sid)
+        try:
+            return explain(view, plan, explanation_provider)
+        except ProviderError as exc:
+            raise HTTPException(
+                503, "Chưa tạo được giải thích sâu. Bạn vẫn có thể xem bằng chứng bên dưới."
+            ) from exc
 
     @app.post(PREFIX + "/reports", response_model=Report)
     def report(request: Request, body: ReportRequest):

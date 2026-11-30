@@ -45,6 +45,8 @@ Các biến môi trường chính trong `.env.example`:
 
 ## Trải nghiệm trong ba phút
 
+Sau khi gửi câu hỏi, khung chat hiển thị tóm tắt kết quả. Mở **Xem đồ thị và bằng chứng** để xem đường tiền hoặc **Mã bằng chứng** để chọn một sự kiện. Khi cấu hình DeepSeek, **Giải thích sâu** gọi thêm một lượt với reasoning mức cao trên dữ liệu của chính kết quả đó và trả các ý diễn giải có dẫn chứng. Lượt này dùng chung hạn mức gọi AI với bộ lập kế hoạch.
+
 1. **Điều tra hồ sơ A01:** Bấm **Vào bản demo** → mở **A01** (*Giả danh công an*), bấm **Dùng câu hỏi gợi ý** hoặc nhập câu hỏi tiếng Việt → **Phân tích**. Đường tiền tăng thời gian là `V001 → M101 → M102 → M103` (`T104` xảy ra trước nên bị loại khỏi đường truy vết), `E101`/`E102` nối về thiết bị dùng chung `D007` (`+25 điểm`).
 2. **Tùy chỉnh phạm vi & chọn gốc trên đồ thị:** Bấm trực tiếp vào một nút tài khoản trên đồ thị Cytoscape (ví dụ `M101`) hoặc chọn từ **Tài khoản gốc**, chỉnh **Cửa sổ** (`1 / 6 / 24 / 72 giờ`) và **Số hop** (`1–3 hop`), rồi bấm nút thao tác nhanh (**Truy vết dòng tiền**, **Thiết bị chung**, **Vòng chuyển tiền**, **Tóm tắt hồ sơ**).
 3. **Kiểm bằng chứng & xuất SAR chuẩn A4:** Chọn `T102` trong danh sách bằng chứng hoặc trên cạnh đồ thị để xem chi tiết `M101 → M102` (**14.500.000 VND**). Bấm **Tạo bản nháp SAR** để mở biểu mẫu A4, chuyển xem Markdown gốc, **Tải Markdown** (`SAR-A01.md`) hoặc **In / Lưu PDF**.

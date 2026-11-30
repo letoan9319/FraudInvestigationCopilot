@@ -351,6 +351,74 @@
       "title": "Evidence",
       "type": "object"
     },
+    "ExplainRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "alert_id": {
+          "title": "Alert Id",
+          "type": "string"
+        },
+        "snapshot_revision": {
+          "title": "Snapshot Revision",
+          "type": "string"
+        },
+        "plan": {
+          "$ref": "#/$defs/Plan"
+        }
+      },
+      "required": [
+        "alert_id",
+        "snapshot_revision",
+        "plan"
+      ],
+      "title": "ExplainRequest",
+      "type": "object"
+    },
+    "Explanation": {
+      "additionalProperties": false,
+      "properties": {
+        "points": {
+          "items": {
+            "$ref": "#/$defs/ExplanationPoint"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "points"
+      ],
+      "title": "Explanation",
+      "type": "object"
+    },
+    "ExplanationPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "evidence_ids"
+      ],
+      "title": "ExplanationPoint",
+      "type": "object"
+    },
     "Finding": {
       "additionalProperties": false,
       "properties": {
@@ -665,6 +733,11 @@
           ],
           "title": "Ai Mode",
           "type": "string"
+        },
+        "can_explain": {
+          "default": false,
+          "title": "Can Explain",
+          "type": "boolean"
         },
         "phase": {
           "enum": [

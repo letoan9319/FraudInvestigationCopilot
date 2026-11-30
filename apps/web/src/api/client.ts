@@ -10,6 +10,7 @@ export type Graph = Schema["Graph"];
 export type Plan = Schema["Plan"];
 export type Report = Schema["Report"];
 export type Investigation = Schema["Investigation"];
+export type Explanation = Schema["Explanation"];
 
 export class ApiError extends Error {
   readonly suggestions: string[];
@@ -42,6 +43,7 @@ export const api = {
   view: (id: string, revision: string, signal?: AbortSignal) =>
     request<CaseView>(`/alerts/${encodeURIComponent(id)}?snapshot_revision=${encodeURIComponent(revision)}`, undefined, signal),
   investigate: (body: Schema["Ask"]) => request<Investigation>("/investigations", body),
+  explain: (body: Schema["ExplainRequest"]) => request<Explanation>("/explanations", body),
   report: (body: Schema["ReportRequest"]) => request<Report>("/reports", body),
   start: () => request<Workspace>("/simulations", { scenario_id: "LIVE_POLICE" }),
   reset: () => request<Workspace>("/reset", {}),

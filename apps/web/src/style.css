@@ -666,7 +666,27 @@ button[aria-pressed="true"]:not(.case) { color: #fff; background: #365d4b; borde
 .chat-meta { color: var(--muted); font-size: .78rem; }
 .chat-findings { padding-left: 20px; margin: 8px 0; }
 .chat-findings li + li { margin-top: 9px; }
-.chat-result-button { margin-top: 8px; }
+.answer-overview { margin-top: 10px; }
+.answer-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.answer-citations { margin-top: 10px; }
+.answer-citations summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: .85rem;
+}
+.answer-citations summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.deep-explanation {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 9px;
+  background: var(--raised, #f7fafb);
+}
+.deep-explanation h4 { color: var(--forest); font-size: .9rem; }
+.deep-explanation p { margin-bottom: 4px; }
 .chat-bottom { padding: 10px clamp(14px, 2.2vw, 30px) 15px; border-top: 1px solid var(--rule); background: #f7fafb; border-radius: 0 0 14px 14px; }
 .chat-composer {
   display: grid;

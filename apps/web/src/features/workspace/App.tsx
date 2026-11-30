@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { api, ApiError, type CaseView, type Investigation, type Plan, type Report, type Workspace } from "../../api/client";
+import { api, ApiError, type CaseView, type Explanation, type Investigation, type Plan, type Report, type Workspace } from "../../api/client";
+import { displayId } from "../../displayId";
+import { InvestigationAnswer } from "./InvestigationAnswer";
 import { FlowGraph } from "../graph/FlowGraph";
 import { Draft } from "../reports/Draft";
 import preview from "../../../../../packages/contracts/fixtures/a01.json";
@@ -19,12 +21,6 @@ const extraTemplates: [string, string][] = [
 const windowOptions: Plan["window_hours"][] = [1, 6, 24, 72];
 const hopOptions = [1, 2, 3] as const;
 const severity = { LOW: "Thấp", MEDIUM: "Trung bình", HIGH: "Cao" } as const;
-const planSources: Record<Investigation["plan_source"], string> = {
-  gemini: "AI · Gemini",
-  deepseek: "AI · DeepSeek",
-  template: "Câu hỏi mẫu",
-  quick_action: "Thao tác trực tiếp",
-};
 const moment = (s: string) =>
   new Intl.DateTimeFormat("vi-VN", {
     timeZone: "Asia/Ho_Chi_Minh",
@@ -39,6 +35,9 @@ const money = (n: number) => new Intl.NumberFormat("vi-VN").format(n) + " VND";
 type Turn = {
   question: string;
   result?: Investigation;
+  explanation?: Explanation;
+  explanationError?: string;
+  explaining?: boolean;
   error?: string;
 };
 
@@ -88,7 +87,7 @@ export function App() {
   useEffect(() => {
     const thread = threadRef.current;
     if (thread) thread.scrollTop = thread.scrollHeight;
-  }, [turns, suggestions]);
+  }, [turns.length, activeTurn, suggestions]);
 
   function showCase(next: CaseView) {
     setView(next);
@@ -220,7 +219,7 @@ export function App() {
     ? rootAccount
     : (view?.alert.root_account_id ?? "");
 
-  function showResult(investigation: Investigation, index: number) {
+  function showResult(investigation: Investigation, index: number, showInspector: boolean) {
     const { result, plan } = investigation;
     setView(result);
     setPlan(plan);
@@ -231,7 +230,7 @@ export function App() {
     setTracePathIndex(undefined);
     setDraft(undefined);
     setActiveTurn(index);
-    setShowDetails(true);
+    setShowDetails(showInspector);
   }
 
   async function ask(intent?: Plan["intent"]) {
@@ -259,7 +258,7 @@ export function App() {
           })
         : await api.investigate({ ...ref, prompt });
       setTurns(previous => previous.map((turn, i) => i === index ? { ...turn, result } : turn));
-      showResult(result, index);
+      showResult(result, index, false);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Kết nối gián đoạn.";
       setTurns(previous => previous.map((turn, i) => i === index ? { ...turn, error: message } : turn));
@@ -271,12 +270,30 @@ export function App() {
   }
 
   function openResult(result: Investigation, index: number, evidenceId?: string) {
-    showResult(result, index);
+    showResult(result, index, true);
     setSelected(evidenceId);
     requestAnimationFrame(() => {
       const target = document.getElementById(evidenceId ? "case-evidence" : "case-graph");
       target?.scrollIntoView({ block: "nearest" });
     });
+  }
+
+  async function explainTurn(investigation: Investigation, index: number) {
+    const { result, plan } = investigation;
+    const update = (patch: Partial<Turn>) =>
+      setTurns(previous => previous.map((turn, i) => i === index ? { ...turn, ...patch } : turn));
+
+    update({ explaining: true, explanationError: undefined });
+    try {
+      const explanation = await api.explain({
+        alert_id: result.alert.id, snapshot_revision: result.snapshot_revision, plan,
+      });
+      update({ explanation });
+    } catch (error) {
+      update({ explanationError: error instanceof Error ? error.message : "Giải thích sâu hiện chưa khả dụng." });
+    } finally {
+      update({ explaining: false });
+    }
   }
 
   function pickSuggestion(text: string) {
@@ -523,43 +540,18 @@ export function App() {
                   <div className="chat-answer">
                     <h3>Trợ lý điều tra</h3>
                     {turn.result ? (
-                      <>
-                        <p className="chat-meta" role={index === activeTurn ? "status" : undefined}>
-                          {planSources[turn.result.plan_source]} · {turn.result.plan.window_hours} giờ
-                          {" · "}{turn.result.plan.root_account_id}
-                        </p>
-                        {turn.result.result.findings.length ? (
-                          <ul className="chat-findings">
-                            {turn.result.result.findings.map(finding => (
-                              <li key={finding.rule}>
-                                <p>{finding.text}</p>
-                                {finding.evidence_ids.length > 0 && (
-                                  <div className="finding-ids">
-                                    {finding.evidence_ids.map(id => (
-                                      <button
-                                        key={id}
-                                        type="button"
-                                        disabled={disabled}
-                                        onClick={() => turn.result && openResult(turn.result, index, id)}
-                                      >
-                                        {id}
-                                      </button>
-                                    ))}
-                                  </div>
-                                )}
-                              </li>
-                            ))}
-                          </ul>
-                        ) : <p>Chưa tìm thấy dấu hiệu phù hợp trong phạm vi đã chọn.</p>}
-                        <button
-                          type="button"
-                          className="chat-result-button"
-                          disabled={disabled}
-                          onClick={() => turn.result && openResult(turn.result, index)}
-                        >
-                          Xem đồ thị và bằng chứng ({turn.result.result.evidence.length})
-                        </button>
-                      </>
+                      <InvestigationAnswer
+                        investigation={turn.result}
+                        active={index === activeTurn}
+                        disabled={disabled}
+                        canExplain={Boolean(workspace.can_explain)}
+                        explaining={turn.explaining}
+                        explanation={turn.explanation}
+                        explanationError={turn.explanationError}
+                        onExplain={() => turn.result && act(() => explainTurn(turn.result!, index))}
+                        onEvidence={id => turn.result && openResult(turn.result, index, id)}
+                        onOpen={() => turn.result && openResult(turn.result, index)}
+                      />
                     ) : <p>{turn.error ?? "Đang phân tích hồ sơ…"}</p>}
                   </div>
                 </article>
@@ -617,7 +609,7 @@ export function App() {
                     >
                       {scopeAccounts.map(acc => (
                         <option key={acc} value={acc}>
-                          {acc === view.alert.root_account_id ? `${acc} (gốc)` : acc}
+                          {displayId(acc)}{acc === view.alert.root_account_id ? " (gốc)" : ""}
                         </option>
                       ))}
                     </select>
@@ -727,11 +719,11 @@ export function App() {
               />
               <div className="legend">
                 <div className="graph-key" aria-label="Chú giải đồ thị">
-                  <span className="key-transfer">Chuyển tiền</span>
-                  <span className="key-association">Thiết bị / IP</span>
+                  <span className="key-transfer">Tiền đi theo mũi tên</span>
+                  <span className="key-association">Dùng chung thiết bị hoặc IP</span>
                 </div>
                 {!running && effectiveRoot !== view.alert.root_account_id && (
-                  <span className="trace-pill">Gốc truy vết: <code>{effectiveRoot}</code></span>
+                  <span className="trace-pill">Gốc truy vết: <code>{displayId(effectiveRoot)}</code></span>
                 )}
               </div>
               {graph.truncated && <p className="notice">Đã giới hạn phạm vi kết quả.</p>}
@@ -757,7 +749,7 @@ export function App() {
                         ];
                         return (
                           <option key={path.join("/")} value={index}>
-                            {accounts.join(" → ")} ({path.join(" → ")})
+                            {accounts.map(account => account ? displayId(account) : "").join(" → ")} ({path.map(displayId).join(" → ")})
                           </option>
                         );
                       })}
@@ -773,7 +765,7 @@ export function App() {
                           aria-pressed={selected === id}
                           onClick={() => setSelected(id)}
                         >
-                          {id}
+                          {displayId(id)}
                         </button>
                       ))}
                     </div>
@@ -812,8 +804,8 @@ export function App() {
               <div className="evidence-body">
                 {evidence && (
                   <dl className="evidence" aria-live="polite">
-                    <div><dt>Sự kiện</dt><dd>{evidence.label} · {evidence.id}</dd></div>
-                    <div><dt>Đối tượng</dt><dd>{evidence.entity_ids.join(" → ")}</dd></div>
+                    <div><dt>Sự kiện</dt><dd>{evidence.label} · {displayId(evidence.id)}</dd></div>
+                    <div><dt>Đối tượng</dt><dd>{evidence.entity_ids.map(displayId).join(" → ")}</dd></div>
                     <div><dt>Thời điểm</dt><dd className="num">{moment(evidence.ts)} GMT+7</dd></div>
                     {evidence.amount_vnd != null && (
                       <div><dt>Số tiền</dt><dd className="evidence-amount num">{money(evidence.amount_vnd)}</dd></div>
@@ -830,7 +822,7 @@ export function App() {
                       disabled={disabled}
                       onClick={() => setSelected(event.id)}
                     >
-                      <strong>{event.id}</strong>
+                      <strong>{displayId(event.id)}</strong>
                       <span>{event.amount_vnd == null ? event.label : money(event.amount_vnd)}</span>
                     </button>
                   ))}
@@ -867,7 +859,7 @@ export function App() {
                         aria-pressed={selected === id}
                         onClick={() => setSelected(id)}
                       >
-                        {id}
+                        {displayId(id)}
                       </button>
                     ))}
                   </div>

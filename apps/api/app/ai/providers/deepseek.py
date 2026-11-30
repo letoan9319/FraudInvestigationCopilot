@@ -49,19 +49,22 @@ class DeepSeekProvider:
         if not self.configured:
             raise ProviderError("DeepSeek provider is not configured")
 
-        url = f"{self.base_url}/chat/completions"
         payload = {
-            "model": self.model,
             "temperature": 0,
-            "response_format": {"type": "json_object"},
             "messages": [
                 {"role": "system", "content": build_system_instruction(case)},
                 {"role": "user", "content": build_user_message(case, prompt)},
             ],
         }
         if self.is_deploy:
-            del payload["response_format"]
             payload["reasoning_effort"] = "none"
+        return parse_provider_payload(self.complete_json(payload, timeout_s), case)
+
+    def complete_json(self, payload: dict, timeout_s: float) -> str:
+        url = f"{self.base_url}/chat/completions"
+        payload = {**payload, "model": self.model}
+        if not self.is_deploy:
+            payload["response_format"] = {"type": "json_object"}
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
@@ -85,4 +88,4 @@ class DeepSeekProvider:
         if not isinstance(text, str) or not text.strip():
             raise ProviderError("Empty DeepSeek response text")
 
-        return parse_provider_payload(text, case)
+        return text

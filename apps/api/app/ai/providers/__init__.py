@@ -77,7 +77,7 @@ def build_user_message(case: Case, prompt: str) -> str:
     )
 
 
-def parse_provider_payload(raw_text: str, case: Case) -> ProviderDecision:
+def parse_json_object(raw_text: str) -> dict:
     cleaned = raw_text.strip()
     fence = _CODE_FENCE_RE.match(cleaned)
     if fence:
@@ -89,7 +89,11 @@ def parse_provider_payload(raw_text: str, case: Case) -> ProviderDecision:
 
     if not isinstance(data, dict):
         raise ProviderError("Provider JSON must be an object")
+    return data
 
+
+def parse_provider_payload(raw_text: str, case: Case) -> ProviderDecision:
+    data = parse_json_object(raw_text)
     action = data.get("action")
     if action == "clarify":
         msg = data.get("clarify_message")

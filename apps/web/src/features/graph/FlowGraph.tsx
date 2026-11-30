@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import cytoscape from "cytoscape";
 import type { Graph } from "../../api/client";
+import { displayId } from "../../displayId";
 
 const FONT_STACK = '"Source Sans 3 Variable", "Segoe UI", Arial, sans-serif';
 
@@ -179,7 +180,6 @@ export function FlowGraph({
   useEffect(() => {
     const cy = instance.current;
     if (!cy) return;
-    const short = (id: string) => id.replace(/^L[a-f0-9]{12}-/, "");
     const previous = new Map(cy.nodes().map(n => [n.id(), { ...n.position() }] as const));
     cy.elements().remove();
     if (graph.nodes.length === 0) return;
@@ -188,11 +188,11 @@ export function FlowGraph({
     const sameRoot = previous.has(validRoot);
     cy.add([
       ...graph.nodes.map(n => ({
-        data: { ...n, label: short(n.label) },
+        data: { ...n, label: displayId(n.label) },
         classes: n.id === root ? "root" : "",
       })),
       ...graph.edges.map(e => ({
-        data: { ...e, label: short(e.id) },
+        data: { ...e, label: displayId(e.id) },
         classes: graph.highlight_edge_ids.includes(e.id) ? "found" : "",
       })),
     ]);

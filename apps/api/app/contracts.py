@@ -146,6 +146,7 @@ class Workspace(Model):
     alerts: list[AlertSummary]
     controls: list[AlertSummary] = Field(default_factory=list)
     ai_mode: Literal["live", "template"] = "template"
+    can_explain: bool = False
     phase: Literal["idle", "running", "complete"]
     run_id: str | None
     default_alert_id: str
@@ -160,6 +161,19 @@ class Investigation(Model):
 
 class ReportRequest(CaseRef):
     plan: Plan | None = None
+
+
+class ExplainRequest(CaseRef):
+    plan: Plan
+
+
+class ExplanationPoint(Model):
+    text: str = Field(min_length=1, max_length=500)
+    evidence_ids: list[str] = Field(min_length=1, max_length=5)
+
+
+class Explanation(Model):
+    points: list[ExplanationPoint] = Field(min_length=1, max_length=3)
 
 
 class Report(Model):

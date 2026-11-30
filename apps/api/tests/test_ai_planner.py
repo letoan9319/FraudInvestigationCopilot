@@ -390,6 +390,48 @@ def test_deploy_deepseek_request(seed_cases):
     assert provider.plan(seed_cases["A01"], "Sao rồi", timeout_s=8).action == "clarify"
 
 
+@pytest.mark.parametrize(
+    ("text", "citation", "status"),
+    [
+        ("Có lượt chuyển tiếp từ tài khoản nhận tiền.", "S1", 200),
+        ("Có lượt chuyển tiếp từ tài khoản nhận tiền.", "S99", 503),
+        ("Có khoản chuyển thêm 999 đồng.", "S1", 503),
+    ],
+)
+def test_explanation_uses_scoped_evidence_and_high_reasoning(seed_path, text, citation, status):
+    def handler(request: httpx.Request) -> httpx.Response:
+        payload = json.loads(request.content)
+        assert payload["reasoning_effort"] == "high"
+        sent = json.loads(payload["messages"][1]["content"])
+        assert sent["evidence"]["S1"]["entity_ids"] == ["V001", "M101"]
+        assert sent["evidence"]["S1"]["amount_vnd"] == 18000000
+        reply = json.dumps({"points": [{"text": text, "evidence_ids": [citation]}]})
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": reply, "reasoning_content": "internal"}}]}
+        )
+
+    deepseek = DeepSeekProvider(
+        "fixture-key",
+        base_url="https://api-cdn.deploy.com/api/v1",
+        transport=httpx.MockTransport(handler),
+    )
+    with TestClient(create_app(seed_path, gemini=None, deepseek=deepseek)) as client:
+        ws = _start_session(client)
+        assert ws["can_explain"]
+        body = {
+            "alert_id": "A01",
+            "snapshot_revision": ws["snapshot_revision"],
+            "plan": {"intent": "trace_flow", "root_account_id": "V001"},
+        }
+        assert (
+            client.post("/api/v1/explanations", json={**body, "snapshot_revision": "old"}).status_code == 409
+        )
+        response = client.post("/api/v1/explanations", json=body)
+        assert response.status_code == status
+        if status == 200:
+            assert response.json() == {"points": [{"text": text, "evidence_ids": ["T101"]}]}
+
+
 def test_markdown_report_contains_table_and_summary_stats(seed_path):
     with TestClient(create_app(seed_path, gemini=None, deepseek=None)) as client:
         ws = _start_session(client)
