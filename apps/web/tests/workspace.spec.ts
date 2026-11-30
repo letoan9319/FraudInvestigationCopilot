@@ -4,6 +4,7 @@ test("truy vết A01, tuỳ chọn phạm vi, chọn bằng chứng và xuất S
   await page.goto("/");
   await page.getByRole("button", { name: "Vào bản demo" }).click();
   await expect(page.locator(".inbox .case")).toHaveCount(5);
+  await expect(page.locator("#case-inspector")).toBeHidden();
 
   await page.getByRole("button", { name: "Dùng câu hỏi gợi ý" }).click();
   await page.getByRole("button", { name: "Phân tích", exact: true }).click();
@@ -18,6 +19,7 @@ test("truy vết A01, tuỳ chọn phạm vi, chọn bằng chứng và xuất S
   await expect(page.locator(".evidence")).toContainText("14.500.000 VND");
   await expect(page.locator(".ids")).not.toContainText("T104");
 
+  await page.getByText("Thao tác nhanh", { exact: true }).click();
   await page.locator("#param-window").selectOption("72");
   await page.getByRole("button", { name: "Truy vết dòng tiền" }).click();
   await expect(page.getByRole("status")).toContainText("Thao tác trực tiếp");
@@ -26,6 +28,14 @@ test("truy vết A01, tuỳ chọn phạm vi, chọn bằng chứng và xuất S
   await expect(branchEvidence).toBeHidden();
   await expect(page.locator(".ids")).toContainText("T102");
   await expect(page.locator(".ids")).not.toContainText("T104");
+  await expect(page.locator(".chat-turn")).toHaveCount(2);
+  await page.locator(".chat-turn").first().getByRole("button", { name: "T102", exact: true }).click();
+  await expect(page.locator(".evidence")).toContainText("14.500.000 VND");
+  await page.locator(".chat-turn").last().getByRole("button", { name: /Xem đồ thị và bằng chứng/ }).click();
+  await expect(page.getByRole("status")).toContainText("72 giờ");
+  await page.getByRole("button", { name: "Ẩn chi tiết hồ sơ" }).click();
+  await expect(page.locator("#case-inspector")).toBeHidden();
+  await page.getByRole("button", { name: "Xem chi tiết hồ sơ" }).click();
 
   await page.getByRole("button", { name: "Tạo bản nháp SAR" }).click();
   await expect(page.locator(".report .report-sheet")).toBeVisible();
@@ -56,7 +66,8 @@ test("truy vết A01, tuỳ chọn phạm vi, chọn bằng chứng và xuất S
   await page.emulateMedia({ media: "screen" });
   await page.locator(".inbox .case").filter({ hasText: "A03" }).click();
   await expect(branch).toBeHidden();
-  await page.getByRole("button", { name: "Truy vết dòng tiền" }).click();
+  await expect(page.locator(".chat-turn")).toHaveCount(0);
+  await page.locator(".tool-list").getByRole("button", { name: "Truy vết dòng tiền" }).click();
   await branch.selectOption({ label: "M301 → M302 (T304)" });
   await expect(branchEvidence.getByRole("button")).toHaveText(["T304"]);
   await branchEvidence.getByRole("button", { name: "T304" }).click();
@@ -76,7 +87,11 @@ test("mô phỏng độc lập, giữ phiên khi reload và kiểm tra màn hìn
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.setViewportSize({ width: 320, height: 667 });
-    await page.getByRole("button", { name: "Truy vết dòng tiền" }).click();
+    await page.getByRole("button", { name: "Đổi hồ sơ" }).click();
+    await expect(page.locator(".inbox .case").first()).toBeVisible();
+    await page.getByRole("button", { name: "Thu gọn" }).click();
+    await page.getByText("Thao tác nhanh", { exact: true }).click();
+    await page.locator(".tool-list").getByRole("button", { name: "Truy vết dòng tiền" }).click();
     await page.getByLabel("Nhánh dòng tiền").selectOption("0");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.setViewportSize({ width: 390, height: 844 });

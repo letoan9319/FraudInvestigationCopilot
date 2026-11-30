@@ -12,9 +12,9 @@ const tools: [Plan["intent"], string][] = [
   ["case_summary", "Tóm tắt hồ sơ"],
 ];
 const extraTemplates: [string, string][] = [
-  ["Hỏi: thiết bị chung", "Những tài khoản nào trong hồ sơ này dùng chung thiết bị trong 24 giờ qua?"],
-  ["Hỏi: vòng chuyển tiền", "Hồ sơ này có vòng chuyển tiền nào trong 24 giờ qua?"],
-  ["Hỏi: tóm tắt & bằng chứng", "Tóm tắt hồ sơ này và cho tôi xem những giao dịch làm bằng chứng"],
+  ["Thiết bị chung", "Những tài khoản nào trong hồ sơ này dùng chung thiết bị trong 24 giờ qua?"],
+  ["Vòng chuyển tiền", "Hồ sơ này có vòng chuyển tiền nào trong 24 giờ qua?"],
+  ["Tóm tắt và bằng chứng", "Tóm tắt hồ sơ này và cho tôi xem những giao dịch làm bằng chứng"],
 ];
 const windowOptions: Plan["window_hours"][] = [1, 6, 24, 72];
 const hopOptions = [1, 2, 3] as const;
@@ -36,6 +36,12 @@ const moment = (s: string) =>
   }).format(new Date(s));
 const money = (n: number) => new Intl.NumberFormat("vi-VN").format(n) + " VND";
 
+type Turn = {
+  question: string;
+  result?: Investigation;
+  error?: string;
+};
+
 type DraftSnapshot = { report: Report; view: CaseView; plan?: Plan };
 
 function Topbar() {
@@ -53,7 +59,10 @@ export function App() {
   const [restoring, setRestoring] = useState(true);
   const [inboxTab, setInboxTab] = useState<"alerts" | "controls">("alerts");
   const [plan, setPlan] = useState<Plan>();
-  const [source, setSource] = useState("");
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [activeTurn, setActiveTurn] = useState<number>();
+  const [showDetails, setShowDetails] = useState(false);
+  const [showCases, setShowCases] = useState(false);
   const [selected, setSelected] = useState<string>();
   const [tracePathIndex, setTracePathIndex] = useState<number>();
   const [question, setQuestion] = useState("");
@@ -66,6 +75,7 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const promptRef = useRef<HTMLTextAreaElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
   const [pollKey, setPollKey] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -75,13 +85,21 @@ export function App() {
   const rev = workspace?.snapshot_revision;
   const evidence = view?.evidence.find(e => e.id === selected);
 
+  useEffect(() => {
+    const thread = threadRef.current;
+    if (thread) thread.scrollTop = thread.scrollHeight;
+  }, [turns, suggestions]);
+
   function showCase(next: CaseView) {
     setView(next);
     setPlan(undefined);
     setSelected(undefined);
     setTracePathIndex(undefined);
     setDraft(undefined);
-    setSource("");
+    setTurns([]);
+    setActiveTurn(undefined);
+    setShowDetails(next.alert.origin === "simulator");
+    setShowCases(false);
     setQuestion("");
     setRootAccount(next.alert.root_account_id);
     setWindowHours(24);
@@ -202,32 +220,63 @@ export function App() {
     ? rootAccount
     : (view?.alert.root_account_id ?? "");
 
-  async function ask(intent?: Plan["intent"]) {
-    if (!view || !cid || !rev) return;
-    const ref = { alert_id: cid, snapshot_revision: rev };
-    const wholeCase = intent === "case_summary" || intent === "shared_device";
-    const result = intent
-      ? await api.investigate({
-          ...ref,
-          quick_plan: {
-            intent,
-            root_account_id: wholeCase ? view.alert.root_account_id : effectiveRoot,
-            window_hours: windowHours,
-            max_hops: maxHops,
-            include_shared_devices: intent === "trace_flow",
-          },
-        })
-      : await api.investigate({ ...ref, prompt: question });
-    setView(result.result);
-    setPlan(result.plan);
-    setRootAccount(result.plan.root_account_id);
-    setWindowHours(result.plan.window_hours);
-    setMaxHops(result.plan.max_hops);
+  function showResult(investigation: Investigation, index: number) {
+    const { result, plan } = investigation;
+    setView(result);
+    setPlan(plan);
+    setRootAccount(plan.root_account_id);
+    setWindowHours(plan.window_hours);
+    setMaxHops(plan.max_hops);
     setSelected(undefined);
     setTracePathIndex(undefined);
     setDraft(undefined);
-    setSuggestions([]);
-    setSource(planSources[result.plan_source] ?? "Câu hỏi mẫu");
+    setActiveTurn(index);
+    setShowDetails(true);
+  }
+
+  async function ask(intent?: Plan["intent"]) {
+    if (!view || !cid || !rev) return;
+    const prompt = question.trim();
+    if (!intent && !prompt) return;
+    const label = intent ? tools.find(([id]) => id === intent)?.[1] ?? intent : prompt;
+    const index = turns.length;
+    setTurns(previous => [...previous, { question: label }]);
+    if (!intent) setQuestion("");
+
+    const ref = { alert_id: cid, snapshot_revision: rev };
+    const wholeCase = intent === "case_summary" || intent === "shared_device";
+    try {
+      const result = intent
+        ? await api.investigate({
+            ...ref,
+            quick_plan: {
+              intent,
+              root_account_id: wholeCase ? view.alert.root_account_id : effectiveRoot,
+              window_hours: windowHours,
+              max_hops: maxHops,
+              include_shared_devices: intent === "trace_flow",
+            },
+          })
+        : await api.investigate({ ...ref, prompt });
+      setTurns(previous => previous.map((turn, i) => i === index ? { ...turn, result } : turn));
+      showResult(result, index);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Kết nối gián đoạn.";
+      setTurns(previous => previous.map((turn, i) => i === index ? { ...turn, error: message } : turn));
+      if (error instanceof ApiError) {
+        setSuggestions(error.suggestions);
+        if (error.status === 401 || error.status === 409) throw error;
+      }
+    }
+  }
+
+  function openResult(result: Investigation, index: number, evidenceId?: string) {
+    showResult(result, index);
+    setSelected(evidenceId);
+    requestAnimationFrame(() => {
+      const target = document.getElementById(evidenceId ? "case-evidence" : "case-graph");
+      target?.scrollIntoView({ block: "nearest" });
+    });
   }
 
   function pickSuggestion(text: string) {
@@ -239,6 +288,7 @@ export function App() {
 
   const running = phase === "running";
   const disabled = busy || running;
+  const showInspector = showDetails || running;
 
   if (restoring) {
     return (
@@ -303,15 +353,15 @@ export function App() {
   return (
     <>
       <Topbar />
-      <main className="desk">
+      <main className="desk investigation-desk">
         <header className="desk-title">
           <div>
-            <p className="eyebrow">Không gian điều tra</p>
             <h1>Sổ hồ sơ</h1>
           </div>
           <div className="actions">
             <button
               type="button"
+              className="primary"
               disabled={disabled || phase === "complete"}
               onClick={() =>
                 act(async () => {
@@ -338,7 +388,6 @@ export function App() {
             </button>
           </div>
         </header>
-
         {error && (
           <div className="notice" role="alert">
             <p>{error}</p>
@@ -372,59 +421,269 @@ export function App() {
           </button>
         )}
 
-        <div className="columns">
-          <aside className="panel inbox">
+        <div className={showInspector ? "columns chat-layout with-inspector" : "columns chat-layout"}>
+          <aside className={showCases ? "panel inbox cases-expanded" : "panel inbox"}>
             <div className="panel-head">
-              <h2>{activeTab === "controls" ? "Đối chứng" : "Cảnh báo"}</h2>
-              <b>{visibleCases.length}</b>
+              <h2>Danh sách hồ sơ</h2>
+              <button
+                type="button"
+                className="case-toggle"
+                aria-expanded={showCases}
+                aria-controls="case-picker"
+                onClick={() => setShowCases(open => !open)}
+              >
+                {showCases ? "Thu gọn" : "Đổi hồ sơ"}
+              </button>
             </div>
-            {controls.length > 0 && (
-              <div className="inbox-tabs" role="tablist" aria-label="Phân loại hồ sơ">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === "alerts"}
-                  className={activeTab === "alerts" ? "tab active" : "tab"}
-                  disabled={disabled}
-                  onClick={() => setInboxTab("alerts")}
-                >
-                  Cảnh báo ({workspace.alerts.length})
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === "controls"}
-                  className={activeTab === "controls" ? "tab active" : "tab"}
-                  disabled={disabled}
-                  onClick={() => setInboxTab("controls")}
-                >
-                  Đối chứng ({controls.length})
-                </button>
+            <div id="case-picker">
+              {controls.length > 0 && (
+                <div className="inbox-tabs" role="tablist" aria-label="Phân loại hồ sơ">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === "alerts"}
+                    className={activeTab === "alerts" ? "tab active" : "tab"}
+                    disabled={disabled}
+                    onClick={() => setInboxTab("alerts")}
+                  >
+                    Cảnh báo ({workspace.alerts.length})
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === "controls"}
+                    className={activeTab === "controls" ? "tab active" : "tab"}
+                    disabled={disabled}
+                    onClick={() => setInboxTab("controls")}
+                  >
+                    Đối chứng ({controls.length})
+                  </button>
+                </div>
+              )}
+              <div className="case-list">
+                {visibleCases.map(a => (
+                  <button
+                    key={a.id}
+                    type="button"
+                    className={a.id === cid ? "case active" : "case"}
+                    disabled={disabled}
+                    aria-pressed={a.id === cid}
+                    onClick={() => act(async () => open(workspace, a.id))}
+                  >
+                    <span className="case-meta">
+                      <code>{a.origin === "simulator" ? "LIVE" : a.id}</code>
+                      <span className={`sev sev-${a.severity}`}>{severity[a.severity]}</span>
+                    </span>
+                    <strong>{a.title}</strong>
+                  </button>
+                ))}
               </div>
-            )}
-            <div className="case-list">
-              {visibleCases.map(a => (
-                <button
-                  key={a.id}
-                  type="button"
-                  className={a.id === cid ? "case active" : "case"}
-                  disabled={disabled}
-                  aria-pressed={a.id === cid}
-                  onClick={() => act(async () => open(workspace, a.id))}
-                >
-                  <span className="case-meta">
-                    <code>{a.origin === "simulator" ? "LIVE" : a.id}</code>
-                    <span className={`sev sev-${a.severity}`}>{severity[a.severity]}</span>
-                  </span>
-                  <strong>{a.title}</strong>
-                </button>
-              ))}
             </div>
           </aside>
 
-          <div className="center">
-            <section className="panel">
-              <div className="panel-head">
+          <section id="case-assistant" className="chat-main" aria-label="Trợ lý điều tra">
+            <header className="chat-header">
+              <div>
+                <p className="chat-case-id">Hồ sơ {view.alert.origin === "simulator" ? "LIVE" : view.alert.id}</p>
+                <h2>{view.alert.title}</h2>
+              </div>
+              <button
+                type="button"
+                disabled={running}
+                aria-expanded={showInspector}
+                aria-controls="case-inspector"
+                onClick={() => {
+                  setShowDetails(open => !open);
+                  if (!showDetails && matchMedia("(max-width: 1100px)").matches) {
+                    requestAnimationFrame(() => document.getElementById("case-inspector")?.scrollIntoView());
+                  }
+                }}
+              >
+                {showInspector ? "Ẩn chi tiết hồ sơ" : "Xem chi tiết hồ sơ"}
+              </button>
+            </header>
+
+            <div className="chat-thread" ref={threadRef} aria-live="polite" aria-label="Hội thoại">
+              {turns.length === 0 && (
+                <div className="chat-intro">
+                  <h3>Bạn muốn điều tra điều gì?</h3>
+                  <p>Đặt câu hỏi về dòng tiền hoặc thiết bị trong hồ sơ này.</p>
+                  <div className="chat-starters">
+                    <button
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => pickSuggestion(
+                        `Truy vết tiền từ ${view.alert.root_account_id} trong 24 giờ qua và xem bên nhận có chung thiết bị không`,
+                      )}
+                    >
+                      <strong>Truy vết dòng tiền</strong>
+                      <span>Dùng câu hỏi gợi ý</span>
+                    </button>
+                    {extraTemplates.map(([label, prompt]) => (
+                      <button key={label} type="button" disabled={disabled} onClick={() => pickSuggestion(prompt)}>
+                        <strong>{label}</strong>
+                        <span>{prompt}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {turns.map((turn, index) => (
+                <article className="chat-turn" key={index}>
+                  <p className="chat-question">{turn.question}</p>
+                  <div className="chat-answer">
+                    <h3>Trợ lý điều tra</h3>
+                    {turn.result ? (
+                      <>
+                        <p className="chat-meta" role={index === activeTurn ? "status" : undefined}>
+                          {planSources[turn.result.plan_source]} · {turn.result.plan.window_hours} giờ
+                          {" · "}{turn.result.plan.root_account_id}
+                        </p>
+                        {turn.result.result.findings.length ? (
+                          <ul className="chat-findings">
+                            {turn.result.result.findings.map(finding => (
+                              <li key={finding.rule}>
+                                <p>{finding.text}</p>
+                                {finding.evidence_ids.length > 0 && (
+                                  <div className="finding-ids">
+                                    {finding.evidence_ids.map(id => (
+                                      <button
+                                        key={id}
+                                        type="button"
+                                        disabled={disabled}
+                                        onClick={() => turn.result && openResult(turn.result, index, id)}
+                                      >
+                                        {id}
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : <p>Chưa tìm thấy dấu hiệu phù hợp trong phạm vi đã chọn.</p>}
+                        <button
+                          type="button"
+                          className="chat-result-button"
+                          disabled={disabled}
+                          onClick={() => turn.result && openResult(turn.result, index)}
+                        >
+                          Xem đồ thị và bằng chứng ({turn.result.result.evidence.length})
+                        </button>
+                      </>
+                    ) : <p>{turn.error ?? "Đang phân tích hồ sơ…"}</p>}
+                  </div>
+                </article>
+              ))}
+              {!error && suggestions.length > 0 && (
+                <div className="suggestion-list" aria-label="Gợi ý câu hỏi">
+                  {suggestions.map(item => (
+                    <button key={item} type="button" className="chip" disabled={disabled}
+                      onClick={() => pickSuggestion(item)}>{item}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="chat-bottom">
+              <form className="chat-composer" onSubmit={event => {
+                event.preventDefault();
+                if (!disabled && question.trim()) void act(() => ask());
+              }}>
+                <label htmlFor="question">Câu hỏi tiếng Việt</label>
+                <textarea
+                  ref={promptRef}
+                  id="question"
+                  maxLength={500}
+                  rows={2}
+                  value={question}
+                  disabled={running}
+                  onChange={event => setQuestion(event.target.value)}
+                  onKeyDown={event => {
+                    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing
+                        && event.nativeEvent.keyCode !== 229) {
+                      event.preventDefault();
+                      event.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                  placeholder="Hỏi về hồ sơ đang mở…"
+                />
+                <div className="chat-composer-footer">
+                  <span>{workspace.ai_mode === "live" ? "AI trực tuyến" : "Chế độ mẫu"}</span>
+                  <button type="submit" className="primary" disabled={disabled || !question.trim()}>
+                    Phân tích
+                  </button>
+                </div>
+              </form>
+              <details className="chat-tools">
+                <summary>Thao tác nhanh</summary>
+                <div className="param-grid">
+                  <div className="param-field">
+                    <label htmlFor="param-root">Tài khoản gốc</label>
+                    <select
+                      id="param-root"
+                      disabled={disabled}
+                      value={effectiveRoot}
+                      onChange={e => setRootAccount(e.target.value)}
+                    >
+                      {scopeAccounts.map(acc => (
+                        <option key={acc} value={acc}>
+                          {acc === view.alert.root_account_id ? `${acc} (gốc)` : acc}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="param-field">
+                    <label htmlFor="param-window">Cửa sổ</label>
+                    <select
+                      id="param-window"
+                      disabled={disabled}
+                      value={windowHours}
+                      onChange={e => setWindowHours(Number(e.target.value) as Plan["window_hours"])}
+                    >
+                      {windowOptions.map(hours => (
+                        <option key={hours} value={hours}>
+                          {hours} giờ
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="param-field">
+                    <label htmlFor="param-hops">Số hop</label>
+                    <select
+                      id="param-hops"
+                      disabled={disabled}
+                      value={maxHops}
+                      onChange={e => setMaxHops(Number(e.target.value))}
+                    >
+                      {hopOptions.map(hops => (
+                        <option key={hops} value={hops}>
+                          {hops} hop
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="tool-list">
+                  {tools.map(([intent, label]) => (
+                    <button
+                      key={intent}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => act(() => ask(intent))}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </details>
+            </div>
+          </section>
+
+          <div className="center case-inspector" id="case-inspector" hidden={!showInspector}>
+            <section id="case-graph" className="panel graph-panel" aria-label="Đồ thị điều tra">
+              <div className="panel-head case-heading">
                 <div>
                   <p className="eyebrow">
                     {running ? "Mô phỏng trực tiếp" : "Hồ sơ " + view.alert.id}
@@ -436,11 +695,17 @@ export function App() {
                     <span className={`sev sev-${view.alert.severity}`}>
                       {severity[view.alert.severity]}
                     </span>
-                    <span className="score">
-                      <b>{view.alert.score}</b> / 100
-                    </span>
+                    <div className="score-card">
+                      <span>Điểm ưu tiên</span>
+                      <div className="score"><b>{view.alert.score}</b> / 100</div>
+                      <progress value={view.alert.score} max={100} aria-label="Điểm ưu tiên" />
+                    </div>
                   </div>
                 )}
+              </div>
+              <div className="graph-toolbar">
+                <h3>Đồ thị điều tra</h3>
+                <span>{graph.nodes.length} thực thể · {graph.edges.length} liên kết</span>
               </div>
               <FlowGraph
                 graph={graph}
@@ -452,7 +717,10 @@ export function App() {
                 onSelectAccount={running ? undefined : setRootAccount}
               />
               <div className="legend">
-                <span>{graph.nodes.length} thực thể · {graph.edges.length} liên kết · Mũi tên chỉ chiều sự kiện</span>
+                <div className="graph-key" aria-label="Chú giải đồ thị">
+                  <span className="key-transfer">Chuyển tiền</span>
+                  <span className="key-association">Thiết bị / IP</span>
+                </div>
                 {!running && effectiveRoot !== view.alert.root_account_id && (
                   <span className="trace-pill">Gốc truy vết: <code>{effectiveRoot}</code></span>
                 )}
@@ -505,8 +773,71 @@ export function App() {
               )}
             </section>
 
+            <section id="case-evidence" className="panel evidence-panel" aria-label="Bằng chứng">
+              <div className="panel-head">
+                <h2>Bằng chứng <span>{view.evidence.length}</span></h2>
+                <button
+                  type="button"
+                  className="report-button"
+                  disabled={disabled}
+                  onClick={() =>
+                    act(async () => {
+                      const generated = await api.report({
+                        alert_id: view.alert.id,
+                        snapshot_revision: view.snapshot_revision,
+                        plan,
+                      });
+                      setDraft({ report: generated, view, plan });
+                      const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+                      requestAnimationFrame(() =>
+                        document
+                          .querySelector(".report")
+                          ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }),
+                      );
+                    })
+                  }
+                >
+                  Tạo bản nháp SAR
+                </button>
+              </div>
+              <div className="evidence-body">
+                {evidence && (
+                  <dl className="evidence" aria-live="polite">
+                    <div><dt>Sự kiện</dt><dd>{evidence.label} · {evidence.id}</dd></div>
+                    <div><dt>Đối tượng</dt><dd>{evidence.entity_ids.join(" → ")}</dd></div>
+                    <div><dt>Thời điểm</dt><dd className="num">{moment(evidence.ts)} GMT+7</dd></div>
+                    {evidence.amount_vnd != null && (
+                      <div><dt>Số tiền</dt><dd className="evidence-amount num">{money(evidence.amount_vnd)}</dd></div>
+                    )}
+                    {evidence.kind === "ip_event" && <div><dt>Vai trò</dt><dd>Ngữ cảnh mạng · 0 điểm</dd></div>}
+                  </dl>
+                )}
+                <div className="ids">
+                  {view.evidence.map(event => (
+                    <button
+                      key={event.id}
+                      type="button"
+                      aria-pressed={selected === event.id}
+                      disabled={disabled}
+                      onClick={() => setSelected(event.id)}
+                    >
+                      <strong>{event.id}</strong>
+                      <span>{event.amount_vnd == null ? event.label : money(event.amount_vnd)}</span>
+                    </button>
+                  ))}
+                </div>
+                {!evidence && (
+                  <small>
+                    {view.evidence.length
+                      ? "Chọn một sự kiện để xem chi tiết và định vị trên đồ thị."
+                      : "Chưa có sự kiện trong kết quả."}
+                  </small>
+                )}
+              </div>
+            </section>
+
             <section className="panel facts">
-              <p className="eyebrow">Lời trình báo</p>
+              <h2>Lời trình báo</h2>
               <p>{view.reported_context}</p>
               <h3>Dấu hiệu trong {plan?.window_hours ?? 24} giờ</h3>
               {view.findings.length === 0 && <p>Chưa tìm thấy dấu hiệu phù hợp.</p>}
@@ -536,180 +867,7 @@ export function App() {
             </section>
           </div>
 
-          <aside className="side">
-            <section className="panel controls">
-              <p className="eyebrow">
-                {workspace.ai_mode === "live" ? "Trợ lý AI trực tuyến" : "Chế độ mẫu"}
-              </p>
-              <h2>Trợ lý điều tra</h2>
-              <label htmlFor="question">Câu hỏi tiếng Việt</label>
-              <textarea
-                ref={promptRef}
-                id="question"
-                maxLength={500}
-                value={question}
-                onChange={e => setQuestion(e.target.value)}
-                placeholder="Chọn câu gợi ý để bắt đầu"
-              />
-              <button
-                type="button"
-                className="text-button"
-                disabled={disabled}
-                onClick={() =>
-                  setQuestion(
-                    `Truy vết tiền từ ${view.alert.root_account_id} trong 24 giờ qua và xem bên nhận có chung thiết bị không`,
-                  )
-                }
-              >
-                Dùng câu hỏi gợi ý
-              </button>
-              <div className="prompt-chips">
-                {extraTemplates.map(([label, text]) => (
-                  <button
-                    key={label}
-                    type="button"
-                    className="chip"
-                    disabled={disabled}
-                    onClick={() => setQuestion(text)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                className="primary"
-                disabled={disabled || !question.trim()}
-                onClick={() => act(() => ask())}
-              >
-                Phân tích
-              </button>
 
-              <div className="param-grid">
-                <div className="param-field">
-                  <label htmlFor="param-root">Tài khoản gốc</label>
-                  <select
-                    id="param-root"
-                    disabled={disabled}
-                    value={effectiveRoot}
-                    onChange={e => setRootAccount(e.target.value)}
-                  >
-                    {scopeAccounts.map(acc => (
-                      <option key={acc} value={acc}>
-                        {acc === view.alert.root_account_id ? `${acc} (gốc)` : acc}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="param-field">
-                  <label htmlFor="param-window">Cửa sổ</label>
-                  <select
-                    id="param-window"
-                    disabled={disabled}
-                    value={windowHours}
-                    onChange={e => setWindowHours(Number(e.target.value) as Plan["window_hours"])}
-                  >
-                    {windowOptions.map(hours => (
-                      <option key={hours} value={hours}>
-                        {hours} giờ
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="param-field">
-                  <label htmlFor="param-hops">Số hop</label>
-                  <select
-                    id="param-hops"
-                    disabled={disabled}
-                    value={maxHops}
-                    onChange={e => setMaxHops(Number(e.target.value))}
-                  >
-                    {hopOptions.map(hops => (
-                      <option key={hops} value={hops}>
-                        {hops} hop
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="tool-list">
-                {tools.map(([intent, label]) => (
-                  <button
-                    key={intent}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => act(() => ask(intent))}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              {source && (
-                <small role="status">
-                  {source} · {plan?.window_hours} giờ
-                  {plan && plan.root_account_id !== view.alert.root_account_id
-                    ? ` · gốc ${plan.root_account_id}`
-                    : ""}
-                </small>
-              )}
-            </section>
-
-            <section className="panel controls">
-              <h2>Bằng chứng</h2>
-              <div className="ids">
-                {view.evidence.map(e => (
-                  <button
-                    key={e.id}
-                    type="button"
-                    aria-pressed={selected === e.id}
-                    disabled={disabled}
-                    onClick={() => setSelected(e.id)}
-                  >
-                    {e.id}
-                  </button>
-                ))}
-              </div>
-              {evidence ? (
-                <dl className="evidence">
-                  <dt>{evidence.label} · {evidence.id}</dt>
-                  <dd>{evidence.entity_ids.join(" → ")}</dd>
-                  <dd className="num">{moment(evidence.ts)} GMT+7</dd>
-                  {evidence.amount_vnd != null && <dd className="num">{money(evidence.amount_vnd)}</dd>}
-                  {evidence.kind === "ip_event" && <dd>Ngữ cảnh mạng · 0 điểm</dd>}
-                </dl>
-              ) : (
-                <small>
-                  {view.evidence.length
-                    ? "Chọn mã để xem sự kiện gốc."
-                    : "Chưa có sự kiện trong kết quả."}
-                </small>
-              )}
-              <button
-                type="button"
-                className="report-button"
-                disabled={disabled}
-                onClick={() =>
-                  act(async () => {
-                    const generated = await api.report({
-                      alert_id: view.alert.id,
-                      snapshot_revision: view.snapshot_revision,
-                      plan,
-                    });
-                    setDraft({ report: generated, view, plan });
-                    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-                    requestAnimationFrame(() =>
-                      document
-                        .querySelector(".report")
-                        ?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }),
-                    );
-                  })
-                }
-              >
-                Tạo bản nháp SAR
-              </button>
-            </section>
-          </aside>
         </div>
 
         {draft && (
