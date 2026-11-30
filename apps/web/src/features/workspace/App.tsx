@@ -1,3 +1,5 @@
+import { ChatComposer } from "./ChatComposer";
+import { ThinkingStatus } from "./ThinkingStatus";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type CaseView, type Explanation, type Investigation, type Plan, type Report, type Workspace } from "../../api/client";
 import { displayId } from "../../displayId";
@@ -38,6 +40,8 @@ type Turn = {
   explanation?: Explanation;
   explanationError?: string;
   explaining?: boolean;
+  elapsedMs?: number;
+  explanationElapsedMs?: number;
   error?: string;
 };
 
@@ -73,6 +77,8 @@ export function App() {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
+  const chatRequest = useRef<AbortController | null>(null);
+  const [chatPending, setChatPending] = useState(false);
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
   const [pollKey, setPollKey] = useState(0);
@@ -233,6 +239,20 @@ export function App() {
     setShowDetails(showInspector);
   }
 
+  async function runChatRequest<T>(request: (signal: AbortSignal) => Promise<T>) {
+    const controller = new AbortController();
+    chatRequest.current = controller;
+    setChatPending(true);
+    try {
+      const result = await request(controller.signal);
+      controller.signal.throwIfAborted();
+      return result;
+    } finally {
+      chatRequest.current = null;
+      setChatPending(false);
+    }
+  }
+
   async function ask(intent?: Plan["intent"]) {
     if (!view || !cid || !rev) return;
     const prompt = question.trim();
@@ -244,9 +264,10 @@ export function App() {
 
     const ref = { alert_id: cid, snapshot_revision: rev };
     const wholeCase = intent === "case_summary" || intent === "shared_device";
+    const started = performance.now();
     try {
-      const result = intent
-        ? await api.investigate({
+      const result = await runChatRequest(signal => intent
+        ? api.investigate({
             ...ref,
             quick_plan: {
               intent,
@@ -255,12 +276,15 @@ export function App() {
               max_hops: maxHops,
               include_shared_devices: intent === "trace_flow",
             },
-          })
-        : await api.investigate({ ...ref, prompt });
-      setTurns(previous => previous.map((turn, i) => i === index ? { ...turn, result } : turn));
+          }, signal)
+        : api.investigate({ ...ref, prompt }, signal));
+      const elapsedMs = performance.now() - started;
+      setTurns(previous => previous.map((turn, i) => i === index ? { ...turn, result, elapsedMs } : turn));
       showResult(result, index, false);
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Kết nối gián đoạn.";
+      const message = error instanceof DOMException && error.name === "AbortError"
+        ? "Đã dừng chờ phân tích."
+        : error instanceof Error ? error.message : "Kết nối gián đoạn.";
       setTurns(previous => previous.map((turn, i) => i === index ? { ...turn, error: message } : turn));
       if (error instanceof ApiError) {
         setSuggestions(error.suggestions);
@@ -284,13 +308,17 @@ export function App() {
       setTurns(previous => previous.map((turn, i) => i === index ? { ...turn, ...patch } : turn));
 
     update({ explaining: true, explanationError: undefined });
+    const started = performance.now();
     try {
-      const explanation = await api.explain({
+      const explanation = await runChatRequest(signal => api.explain({
         alert_id: result.alert.id, snapshot_revision: result.snapshot_revision, plan,
-      });
-      update({ explanation });
+      }, signal));
+      update({ explanation, explanationElapsedMs: performance.now() - started });
     } catch (error) {
-      update({ explanationError: error instanceof Error ? error.message : "Giải thích sâu hiện chưa khả dụng." });
+      const message = error instanceof DOMException && error.name === "AbortError"
+        ? "Đã dừng chờ giải thích."
+        : error instanceof Error ? error.message : "Giải thích sâu hiện chưa khả dụng.";
+      update({ explanationError: message });
     } finally {
       update({ explaining: false });
     }
@@ -529,30 +557,33 @@ export function App() {
             <div className="chat-thread" ref={threadRef} aria-live="polite" aria-label="Hội thoại">
               {turns.length === 0 && (
                 <div className="chat-intro">
-                  <div className="investigation-glow" aria-hidden="true" />
                   <h3>Bạn muốn điều tra điều gì?</h3>
                   <p>Đặt câu hỏi về dòng tiền hoặc thiết bị trong hồ sơ này.</p>
                 </div>
               )}
               {turns.map((turn, index) => (
                 <article className="chat-turn" key={index}>
-                  <p className="chat-question">{turn.question}</p>
+                  <p className={index === turns.length - 1 ? "chat-question chat-question-new" : "chat-question"}>{turn.question}</p>
                   <div className="chat-answer">
                     <h3>Trợ lý điều tra</h3>
                     {turn.result ? (
-                      <InvestigationAnswer
-                        investigation={turn.result}
-                        active={index === activeTurn}
-                        disabled={disabled}
-                        canExplain={Boolean(workspace.can_explain)}
-                        explaining={turn.explaining}
-                        explanation={turn.explanation}
-                        explanationError={turn.explanationError}
-                        onExplain={() => turn.result && act(() => explainTurn(turn.result!, index))}
-                        onEvidence={id => turn.result && openResult(turn.result, index, id)}
-                        onOpen={() => turn.result && openResult(turn.result, index)}
-                      />
-                    ) : <p>{turn.error ?? "Đang phân tích hồ sơ…"}</p>}
+                      <>
+                        <ThinkingStatus task="analysis" elapsedMs={turn.elapsedMs} />
+                        <InvestigationAnswer
+                          investigation={turn.result}
+                          active={index === activeTurn}
+                          disabled={disabled}
+                          canExplain={Boolean(workspace.can_explain)}
+                          explaining={turn.explaining}
+                          explanation={turn.explanation}
+                          explanationElapsedMs={turn.explanationElapsedMs}
+                          explanationError={turn.explanationError}
+                          onExplain={() => turn.result && act(() => explainTurn(turn.result!, index))}
+                          onEvidence={id => turn.result && openResult(turn.result, index, id)}
+                          onOpen={() => turn.result && openResult(turn.result, index)}
+                        />
+                      </>
+                    ) : turn.error ? <p>{turn.error}</p> : <ThinkingStatus task="analysis" />}
                   </div>
                 </article>
               ))}
@@ -567,35 +598,17 @@ export function App() {
             </div>
 
             <div className="chat-bottom">
-              <form className="chat-composer" onSubmit={event => {
-                event.preventDefault();
-                if (!disabled && question.trim()) void act(() => ask());
-              }}>
-                <label htmlFor="question">Câu hỏi tiếng Việt</label>
-                <textarea
-                  ref={promptRef}
-                  id="question"
-                  maxLength={500}
-                  rows={2}
-                  value={question}
-                  disabled={running}
-                  onChange={event => setQuestion(event.target.value)}
-                  onKeyDown={event => {
-                    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing
-                        && event.nativeEvent.keyCode !== 229) {
-                      event.preventDefault();
-                      event.currentTarget.form?.requestSubmit();
-                    }
-                  }}
-                  placeholder="Hỏi về hồ sơ đang mở…"
-                />
-                <div className="chat-composer-footer">
-                  <span>{workspace.ai_mode === "live" ? "AI trực tuyến" : "Chế độ mẫu"}</span>
-                  <button type="submit" className="primary" disabled={disabled || !question.trim()}>
-                    Phân tích
-                  </button>
-                </div>
-              </form>
+              <ChatComposer
+                value={question}
+                onChange={setQuestion}
+                onSubmit={() => void act(() => ask())}
+                onStop={() => chatRequest.current?.abort()}
+                inputRef={promptRef}
+                mode={workspace.ai_mode === "live" ? "AI trực tuyến" : "Chế độ mẫu"}
+                disabled={disabled}
+                readOnly={running}
+                pending={chatPending}
+              />
               <details className="chat-tools">
                 <summary>Thao tác nhanh</summary>
                 <div className="param-grid">
@@ -665,17 +678,16 @@ export function App() {
                 <button
                   type="button"
                   disabled={disabled}
+                  aria-label="Dùng câu hỏi gợi ý: truy vết dòng tiền"
                   onClick={() => pickSuggestion(
                     `Truy vết tiền từ ${view.alert.root_account_id} trong 24 giờ qua và xem bên nhận có chung thiết bị không`,
                   )}
                 >
                   <strong>Truy vết dòng tiền</strong>
-                  <span>Dùng câu hỏi gợi ý</span>
                 </button>
                 {extraTemplates.map(([label, prompt]) => (
                   <button key={label} type="button" disabled={disabled} onClick={() => pickSuggestion(prompt)}>
                     <strong>{label}</strong>
-                    <span>{prompt}</span>
                   </button>
                 ))}
               </div>

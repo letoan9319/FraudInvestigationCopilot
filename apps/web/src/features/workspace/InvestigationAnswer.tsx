@@ -1,4 +1,5 @@
 import type { Explanation, Investigation } from "../../api/client";
+import { ThinkingStatus } from "./ThinkingStatus";
 import { displayId } from "../../displayId";
 
 const planSources: Record<Investigation["plan_source"], string> = {
@@ -23,13 +24,14 @@ function Citations({ ids, disabled, onEvidence }: {
 }
 
 export function InvestigationAnswer({ investigation, active, disabled, canExplain, explaining,
-  explanation, explanationError, onExplain, onEvidence, onOpen }: {
+  explanation, explanationElapsedMs, explanationError, onExplain, onEvidence, onOpen }: {
   investigation: Investigation;
   active: boolean;
   disabled: boolean;
   canExplain: boolean;
   explaining?: boolean;
   explanation?: Explanation;
+  explanationElapsedMs?: number;
   explanationError?: string;
   onExplain: () => void;
   onEvidence: (id: string) => void;
@@ -61,9 +63,11 @@ export function InvestigationAnswer({ investigation, active, disabled, canExplai
       {result.graph.truncated && <small>Kết quả đã được rút gọn theo giới hạn hiển thị.</small>}
     </div>
 
+    {explaining && <ThinkingStatus task="explanation" />}
     {explanation && (
       <section className="deep-explanation" aria-label="Diễn giải AI">
         <h4>Diễn giải AI</h4>
+        <ThinkingStatus task="explanation" elapsedMs={explanationElapsedMs} />
         {explanation.points.map((point, index) => (
           <div key={index}>
             <p>{point.text}</p>

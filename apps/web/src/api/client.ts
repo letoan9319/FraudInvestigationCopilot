@@ -42,8 +42,10 @@ export const api = {
   workspace: (signal?: AbortSignal) => request<Workspace>("/workspace", undefined, signal),
   view: (id: string, revision: string, signal?: AbortSignal) =>
     request<CaseView>(`/alerts/${encodeURIComponent(id)}?snapshot_revision=${encodeURIComponent(revision)}`, undefined, signal),
-  investigate: (body: Schema["Ask"]) => request<Investigation>("/investigations", body),
-  explain: (body: Schema["ExplainRequest"]) => request<Explanation>("/explanations", body),
+  investigate: (body: Schema["Ask"], signal?: AbortSignal) =>
+    request<Investigation>("/investigations", body, signal),
+  explain: (body: Schema["ExplainRequest"], signal?: AbortSignal) =>
+    request<Explanation>("/explanations", body, signal),
   report: (body: Schema["ReportRequest"]) => request<Report>("/reports", body),
   start: () => request<Workspace>("/simulations", { scenario_id: "LIVE_POLICE" }),
   reset: () => request<Workspace>("/reset", {}),

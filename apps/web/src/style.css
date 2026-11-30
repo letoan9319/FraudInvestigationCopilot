@@ -688,28 +688,6 @@ button[aria-pressed="true"]:not(.case) { color: #fff; background: #365d4b; borde
 .deep-explanation h4 { color: var(--forest); font-size: .9rem; }
 .deep-explanation p { margin-bottom: 4px; }
 .chat-bottom { padding: 10px clamp(14px, 2.2vw, 30px) 15px; border-top: 1px solid var(--rule); background: #f7fafb; border-radius: 0 0 14px 14px; }
-.chat-composer {
-  display: grid;
-  gap: 5px;
-  border: 1px solid #b9cdd3;
-  border-radius: 12px;
-  padding: 9px 12px;
-  background: #fff;
-}
-.chat-composer:focus-within { border-color: #298372; box-shadow: 0 0 0 2px #26837222; }
-.chat-composer label { color: var(--muted); font-size: .78rem; }
-.chat-composer textarea {
-  width: 100%;
-  min-height: 48px;
-  color: inherit;
-  resize: vertical;
-  border: 0;
-  padding: 4px 2px;
-  background: transparent;
-}
-.chat-composer textarea:focus-visible { outline: none; }
-.chat-composer-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.chat-composer-footer span { color: var(--muted); font-size: .8rem; }
 .chat-tools { margin-top: 9px; }
 .chat-tools summary { color: var(--forest); width: fit-content; cursor: pointer; font-size: .88rem; font-weight: 700; }
 .chat-tools .param-grid { margin: 8px 0; }
@@ -732,7 +710,6 @@ button[aria-pressed="true"]:not(.case) { color: #fff; background: #365d4b; borde
   .inbox:not(.cases-expanded) #case-picker { display: none; }
   .chat-thread { min-height: 0; max-height: 50vh; }
   .chat-starters { grid-template-columns: minmax(0, 1fr); }
-  .chat-starters button span { display: none; }
   .chat-tools summary { padding-block: 8px; }
   .welcome { min-height: auto; gap: 26px; padding: 24px 14px 40px; }
   .intro h1 { font-size: clamp(38px, 11vw, 54px); }

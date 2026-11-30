@@ -1,5 +1,40 @@
 import { expect, test } from "@playwright/test";
 
+test("ô chat tự giãn, dừng chờ và phản hồi với chế độ giảm chuyển động", async ({ page }) => {
+  let release = () => {};
+  const heldRequest = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/v1/investigations", async route => {
+    await heldRequest;
+    await route.abort().catch(() => {});
+  }, { times: 1 });
+  try {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Vào bản demo" }).click();
+    const input = page.getByLabel("Câu hỏi tiếng Việt");
+    const initialHeight = (await input.boundingBox())!.height;
+    await input.fill("Dòng thứ nhất\nDòng thứ hai\nDòng thứ ba\nDòng thứ tư");
+    expect((await input.boundingBox())!.height).toBeGreaterThan(initialHeight);
+    await input.press("Shift+Enter");
+    await expect(page.locator(".chat-turn")).toHaveCount(0);
+    await input.press("Enter");
+    await expect(page.getByText("Đang phân tích hồ sơ…", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Dừng chờ" })).toBeEnabled();
+    expect(await page.locator(".chat-prompt").evaluate(form =>
+      getComputedStyle(form, "::before").animationName)).toBe("none");
+    await input.press("Escape");
+    await expect(page.getByText("Đã dừng chờ phân tích.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Dừng chờ" })).toBeHidden();
+  } finally {
+    release();
+  }
+  await page.getByText("Thao tác nhanh", { exact: true }).click();
+  await page.locator(".tool-list").getByRole("button", { name: "Truy vết dòng tiền" }).click();
+  await expect(page.getByText(/Đã phân tích trong/)).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText(/Thao tác trực tiếp/);
+});
+
 test("truy vết A01, tuỳ chọn phạm vi, chọn bằng chứng và xuất SAR", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Vào bản demo" }).click();

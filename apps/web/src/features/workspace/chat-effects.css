@@ -1,0 +1,125 @@
+@property --copilot-prompt-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.chat-prompt {
+  --prompt-surface: #231b2d;
+  --prompt-ease: cubic-bezier(.2, .8, .2, 1);
+  position: relative;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 17px 18px 14px;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  background:
+    linear-gradient(var(--prompt-surface), var(--prompt-surface)) padding-box,
+    linear-gradient(128deg, #a0734b, #614260 22%, #40364b 51%, #425b88 82%, #648d93) border-box;
+  box-shadow: 0 8px 34px #0f0a1870;
+  transition: box-shadow .25s var(--prompt-ease);
+}
+
+.chat-prompt:focus-within {
+  box-shadow: 0 0 0 2px #c7a0ff62, 0 10px 30px #22152db5;
+}
+
+.chat-prompt::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(from var(--copilot-prompt-angle), transparent 0 58%, #82a9ff 76%, #d4a6ff 88%, transparent);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity .45s var(--prompt-ease);
+}
+
+.chat-prompt[data-pending="true"]::before {
+  opacity: 1;
+  animation: copilot-prompt-orbit 2.4s linear infinite;
+}
+
+@keyframes copilot-prompt-orbit {
+  to { --copilot-prompt-angle: 360deg; }
+}
+
+.chat-prompt-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.chat-prompt textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  max-height: 146px;
+  field-sizing: content;
+  padding: 2px 0;
+  border: 0;
+  resize: none;
+  overflow: auto;
+  background: transparent;
+  color: inherit;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@supports not (field-sizing: content) {
+  .chat-prompt textarea { resize: vertical; }
+}
+
+.chat-prompt textarea::placeholder { color: #bdb2ca; }
+.chat-prompt textarea:focus-visible { outline: none; }
+.chat-prompt-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.chat-prompt-mode { color: #d4c5e6; font-size: .8rem; }
+.chat-prompt .chat-prompt-action {
+  min-width: 90px;
+  min-height: 40px;
+  border-color: #ba90ec;
+  border-radius: 18px;
+  background: #c9a0ff;
+  color: #1d112b;
+  transition: color .2s var(--prompt-ease), background .2s var(--prompt-ease), transform .25s var(--prompt-ease);
+}
+.chat-prompt .chat-prompt-action:hover:enabled { color: #1d112b; background: #e0c3ff; border-color: #e0c3ff; }
+.chat-prompt .chat-prompt-action:active:enabled { transform: scale(.95); }
+.chat-prompt .chat-prompt-action:disabled { color: #c1b5cd; background: #3a3045; border-color: #554661; opacity: 1; }
+.chat-prompt[data-pending="true"] .chat-prompt-action { color: #f4eaff; background: #413252; }
+
+.chat-thinking { width: fit-content; margin: 4px 0; color: var(--muted); font-size: .87rem; }
+.chat-thinking[data-waiting="true"] {
+  background: linear-gradient(100deg, #c1afd3 36%, #fff 50%, #c1afd3 64%) 100% 0 / 280% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: copilot-thinking-shimmer 1.9s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+.chat-thinking[data-waiting="false"], .chat-question-new { animation: copilot-message-rise .42s cubic-bezier(.3, .6, .3, 1); }
+
+@keyframes copilot-thinking-shimmer {
+  to { background-position: 0 0; }
+}
+@keyframes copilot-message-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 650px) {
+  .chat-prompt { padding: 12px; border-radius: 19px; }
+  .chat-prompt .chat-prompt-action { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-prompt, .chat-prompt::before, .chat-prompt .chat-prompt-action { transition: none; }
+  .chat-prompt[data-pending="true"]::before, .chat-thinking, .chat-question-new { animation: none; }
+  .chat-thinking[data-waiting="true"] { background: none; color: var(--muted); }
+  .chat-prompt .chat-prompt-action:active:enabled { transform: none; }
+}
