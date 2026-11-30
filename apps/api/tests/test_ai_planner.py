@@ -80,19 +80,27 @@ def test_gemini_success(seed_path):
         assert 0 < gemini.calls[0][2] <= 4.0
 
 
-def test_gemini_failure_falls_back_to_deepseek(seed_path):
-    def fail_gemini(case, prompt, timeout_s):
-        raise ProviderError("Gemini HTTP 503")
+@pytest.mark.parametrize("deepseek_error", [None, ProviderError("DeepSeek HTTP 429"), TimeoutError()])
+def test_deepseek_is_primary_with_gemini_fallback(seed_path, deepseek_error):
+    order = []
 
-    deepseek = FakeProvider(
-        lambda case, prompt, timeout_s: ProviderDecision(
+    def gemini_plan(case, prompt, timeout_s):
+        order.append("gemini")
+        return ProviderDecision(
             action="plan",
             plan=Plan(intent="cycle", root_account_id="M401", window_hours=24, max_hops=3),
         )
-    )
-    with TestClient(
-        create_app(seed_path, gemini=FakeProvider(fail_gemini), deepseek=deepseek)
-    ) as client:
+
+    def deepseek_plan(case, prompt, timeout_s):
+        order.append("deepseek")
+        if deepseek_error is not None:
+            raise deepseek_error
+        return ProviderDecision(action="plan", plan=Plan(intent="cycle", root_account_id="M401"))
+
+    deepseek = FakeProvider(deepseek_plan)
+    deepseek.is_deploy = True
+    gemini = FakeProvider(gemini_plan)
+    with TestClient(create_app(seed_path, gemini=gemini, deepseek=deepseek)) as client:
         ws = _start_session(client)
         ref = {"alert_id": "A04", "snapshot_revision": ws["snapshot_revision"]}
         res = client.post(
@@ -101,10 +109,15 @@ def test_gemini_failure_falls_back_to_deepseek(seed_path):
         )
         assert res.status_code == 200
         body = res.json()
-        assert body["plan_source"] == "deepseek"
+        assert body["plan_source"] == ("deepseek" if deepseek_error is None else "gemini")
         assert body["plan"]["intent"] == "cycle"
         assert len(deepseek.calls) == 1
-        assert 0 < deepseek.calls[0][2] <= 3.0
+        assert 0 < deepseek.calls[0][2] <= 5.0
+        if deepseek_error is None:
+            assert order == ["deepseek"]
+        else:
+            assert order == ["deepseek", "gemini"]
+            assert 0 < gemini.calls[0][2] <= 4.0
 
 
 def test_both_providers_429_falls_back_to_template_and_clarify(seed_path, seed_cases):

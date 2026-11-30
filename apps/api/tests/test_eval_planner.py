@@ -70,7 +70,7 @@ def test_fallback_can_meet_accuracy_threshold_but_still_fail_live(
 
 
 @pytest.mark.parametrize("provider", ["auto", "deepseek"])
-def test_live_records_fallback_and_checks_returned_evidence(
+def test_live_prefers_deepseek_and_checks_returned_evidence(
     dataset, prompts, unavailable_gemini, monkeypatch, capsys, provider
 ):
     def respond(request):
@@ -107,7 +107,7 @@ def test_live_records_fallback_and_checks_returned_evidence(
     assert report["passed"] == 3 and report["verified_live_plans"] == 1
     assert report["by_source"]["deepseek"]["total"] == 2
     assert report["by_source"]["deepseek"]["passed"] == 2
-    assert trace["provider_attempts"] == (["gemini", "deepseek"] if provider == "auto" else ["deepseek"])
+    assert trace["provider_attempts"] == ["deepseek"]
     assert trace["actual"]["evidence_ids"] == ["T101"]
     assert ambiguous["source"] == "deepseek" and ambiguous["actual"]["action"] == "clarify"
 

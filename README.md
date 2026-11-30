@@ -2,7 +2,7 @@
 
 [![Verify scaffold](https://github.com/letoan9319/FraudInvestigationCopilot/actions/workflows/ci.yml/badge.svg)](https://github.com/letoan9319/FraudInvestigationCopilot/actions/workflows/ci.yml)
 
-Bàn làm việc tiếng Việt hỗ trợ chuyên viên điều tra giao dịch đáng ngờ trong ví điện tử. Hệ thống kết hợp bộ lập kế hoạch ngôn ngữ tự nhiên có kiểm chứng (**Gemini → DeepSeek → Chế độ mẫu**), bộ phân tích đồ thị dòng tiền tất định trên sổ cái 14 ngày (**3.200 giao dịch**), mô phỏng cảnh báo trực tiếp cô lập từng phiên và xuất bản nháp **SAR** chuẩn in A4.
+Bàn làm việc tiếng Việt hỗ trợ chuyên viên điều tra giao dịch đáng ngờ trong ví điện tử. Hệ thống kết hợp bộ lập kế hoạch ngôn ngữ tự nhiên có kiểm chứng (**DeepSeek → Gemini → Chế độ mẫu**), bộ phân tích đồ thị dòng tiền tất định trên sổ cái 14 ngày (**3.200 giao dịch**), mô phỏng cảnh báo trực tiếp cô lập từng phiên và xuất bản nháp **SAR** chuẩn in A4.
 
 > Điểm `0–100` chỉ dùng để xếp hạng ưu tiên hồ sơ cần xác minh, không tự động kết luận gian lận hay khóa tài khoản.
 
@@ -11,7 +11,7 @@ Bàn làm việc tiếng Việt hỗ trợ chuyên viên điều tra giao dịch
 ## Tính năng chính
 
 - **Sổ cái 14 ngày & đối chứng chống báo động giả:** Bộ sinh dữ liệu xác định (`--seed 20261127`) gồm **3.200 giao dịch**, **320 tài khoản**, **180 thiết bị**, **80 IP**, **45 merchant** với **5 hồ sơ cảnh báo (`A01–A05`)** và **5 hồ sơ đối chứng hợp lệ (`C01–C05`)** đạt `0/100` (POS bán lẻ, chi hộ lương, hoàn tiền `REFUND`, trùng Wi-Fi công cộng, nhánh ngược thời gian).
-- **Truy vấn tiếng Việt có kiểm chứng (Guardrailed Text-to-Graph):** Điều phối theo trần `9 giây` (**Gemini 2.5 Flash-Lite** `4s` → **DeepSeek** (`3s` mặc định, tối đa `8s` qua Deploy trong phần thời gian còn lại) → bộ phân tích mẫu tiếng Việt), giới hạn `5 lượt/phút/phiên` & `150 lượt/ngày`, chỉ sinh `Plan` theo JSON Schema và kiểm tra allowlist tài khoản trong phạm vi hồ sơ trước khi thực thi.
+- **Truy vấn tiếng Việt có kiểm chứng (Guardrailed Text-to-Graph):** Điều phối theo trần `9 giây` (**DeepSeek** (`3s` mặc định, `5s` qua Deploy khi có Gemini) → **Gemini** (tối đa `4s` trong thời gian còn lại) → bộ phân tích mẫu tiếng Việt), giới hạn `5 lượt/phút/phiên` & `150 lượt/ngày`, chỉ sinh `Plan` theo JSON Schema và kiểm tra allowlist tài khoản trong phạm vi hồ sơ trước khi thực thi.
 - **Đồ thị dòng tiền tương tác & tùy chỉnh phạm vi:** Hiển thị Cytoscape.js với 5 bộ phát hiện (*truy vết tăng thời gian*, *vòng chuyển tiền 3–4 cạnh trên toàn tiểu đồ thị*, *thiết bị chung cửa sổ trượt 24 giờ*, *gom tiền / tỏa tiền*, *thiết bị mới*), cho phép chọn **Tài khoản gốc** trực tiếp trên đồ thị, chỉnh **Cửa sổ** (`1 / 6 / 24 / 72 giờ`) và **Số hop** (`1–3 hop`).
 - **Mô phỏng trực tiếp & giữ phiên qua `F5`:** Kịch bản `LIVE_POLICE` đẩy 3 lô sự kiện tại giây `0 / 1 / 2,5` (`0 → 25 → 45 điểm`, tự thêm hồ sơ thứ 6 gắn nhãn `LIVE`), cô lập hoàn toàn giữa các phiên bằng cookie HttpOnly đã ký và tự khôi phục trạng thái khi tải lại trang.
 - **Xuất báo cáo SAR chuẩn in A4:** Tái tính từ cùng `snapshot_revision`, hiển thị lưới metadata, điểm từng dấu hiệu và bảng trình tự sự kiện GMT+7, hỗ trợ xem/tải Markdown (`SAR-<id>.md`) và in PDF A4 nền trắng.
@@ -99,7 +99,7 @@ Pop-Location
 
 ### Nghiệm thu AI trên staging
 
-Trên bản staging đã cấu hình key, chạy bộ đánh giá từ môi trường ứng dụng. Lệnh đầu kiểm tra chuỗi Gemini → DeepSeek → bộ mẫu. Lệnh thứ hai chỉ gọi DeepSeek để đo riêng provider dự phòng.
+Trên bản staging đã cấu hình key, chạy bộ đánh giá từ môi trường ứng dụng. Lệnh đầu kiểm tra chuỗi DeepSeek → Gemini → bộ mẫu. Lệnh thứ hai chỉ gọi DeepSeek để đo riêng provider chính.
 
 ```powershell
 uv run --project apps/api --frozen python -m scripts.eval_planner --mode live

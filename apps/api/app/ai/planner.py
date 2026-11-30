@@ -16,6 +16,7 @@ logger = logging.getLogger("fraud_copilot.planner")
 TOTAL_DEADLINE_S = 9.0
 GEMINI_TIMEOUT_S = 4.0
 DEEPSEEK_TIMEOUT_S = 3.0
+DEPLOY_TIMEOUT_S = 8.0
 
 
 class Clarify(ValueError):
@@ -336,11 +337,14 @@ def resolve(
         )
 
     providers: list[tuple[str, PlannerProvider, float]] = []
-    if _is_active(gemini):
-        providers.append(("gemini", gemini, GEMINI_TIMEOUT_S))  # type: ignore[arg-type]
+    gemini_active = _is_active(gemini)
     if _is_active(deepseek):
-        timeout = 8.0 if getattr(deepseek, "is_deploy", False) else DEEPSEEK_TIMEOUT_S
+        timeout = DEPLOY_TIMEOUT_S if getattr(deepseek, "is_deploy", False) else DEEPSEEK_TIMEOUT_S
+        if gemini_active:
+            timeout = min(timeout, TOTAL_DEADLINE_S - GEMINI_TIMEOUT_S)
         providers.append(("deepseek", deepseek, timeout))  # type: ignore[arg-type]
+    if gemini_active:
+        providers.append(("gemini", gemini, GEMINI_TIMEOUT_S))  # type: ignore[arg-type]
 
     if providers:
         deadline = mono_clock() + TOTAL_DEADLINE_S
