@@ -72,6 +72,10 @@ test("truy vết A01, tuỳ chọn phạm vi, chọn bằng chứng và xuất S
   await expect(branchEvidence.getByRole("button")).toHaveText(["T304"]);
   await branchEvidence.getByRole("button", { name: "T304" }).click();
   await expect(page.locator(".evidence")).toContainText("100.000 VND");
+  await page.getByRole("button", { name: "Hội thoại mới" }).click();
+  await expect(page.locator(".chat-case-id")).toHaveText("Hồ sơ A03");
+  await expect(page.locator(".chat-turn")).toHaveCount(0);
+  await expect(page.locator("#case-inspector")).toBeHidden();
 });
 
 test("mô phỏng độc lập, giữ phiên khi reload và kiểm tra màn hình hẹp", async ({ page, browser }) => {

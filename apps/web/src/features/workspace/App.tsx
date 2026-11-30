@@ -353,11 +353,9 @@ export function App() {
   return (
     <>
       <Topbar />
-      <main className="desk investigation-desk">
+      <main className="desk investigation-desk violet-workspace">
         <header className="desk-title">
-          <div>
-            <h1>Sổ hồ sơ</h1>
-          </div>
+          <h1>Sổ điều tra</h1>
           <div className="actions">
             <button
               type="button"
@@ -422,7 +420,7 @@ export function App() {
         )}
 
         <div className={showInspector ? "columns chat-layout with-inspector" : "columns chat-layout"}>
-          <aside className={showCases ? "panel inbox cases-expanded" : "panel inbox"}>
+          <aside className={showCases ? "panel inbox cases-expanded" : "panel inbox"} aria-label="Danh sách hồ sơ">
             <div className="panel-head">
               <h2>Danh sách hồ sơ</h2>
               <button
@@ -436,6 +434,14 @@ export function App() {
               </button>
             </div>
             <div id="case-picker">
+              <button
+                className="new-conversation"
+                type="button"
+                disabled={disabled}
+                onClick={() => act(async () => open(workspace, view.alert.id))}
+              >
+                Hội thoại mới
+              </button>
               {controls.length > 0 && (
                 <div className="inbox-tabs" role="tablist" aria-label="Phân loại hồ sơ">
                   <button
@@ -481,7 +487,7 @@ export function App() {
             </div>
           </aside>
 
-          <section id="case-assistant" className="chat-main" aria-label="Trợ lý điều tra">
+          <section id="case-assistant" className={turns.length === 0 ? "chat-main chat-empty" : "chat-main"} aria-label="Trợ lý điều tra">
             <header className="chat-header">
               <div>
                 <p className="chat-case-id">Hồ sơ {view.alert.origin === "simulator" ? "LIVE" : view.alert.id}</p>
@@ -506,26 +512,9 @@ export function App() {
             <div className="chat-thread" ref={threadRef} aria-live="polite" aria-label="Hội thoại">
               {turns.length === 0 && (
                 <div className="chat-intro">
+                  <div className="investigation-glow" aria-hidden="true" />
                   <h3>Bạn muốn điều tra điều gì?</h3>
                   <p>Đặt câu hỏi về dòng tiền hoặc thiết bị trong hồ sơ này.</p>
-                  <div className="chat-starters">
-                    <button
-                      type="button"
-                      disabled={disabled}
-                      onClick={() => pickSuggestion(
-                        `Truy vết tiền từ ${view.alert.root_account_id} trong 24 giờ qua và xem bên nhận có chung thiết bị không`,
-                      )}
-                    >
-                      <strong>Truy vết dòng tiền</strong>
-                      <span>Dùng câu hỏi gợi ý</span>
-                    </button>
-                    {extraTemplates.map(([label, prompt]) => (
-                      <button key={label} type="button" disabled={disabled} onClick={() => pickSuggestion(prompt)}>
-                        <strong>{label}</strong>
-                        <span>{prompt}</span>
-                      </button>
-                    ))}
-                  </div>
                 </div>
               )}
               {turns.map((turn, index) => (
@@ -679,6 +668,26 @@ export function App() {
                 </div>
               </details>
             </div>
+            {turns.length === 0 && (
+              <div className="chat-starters">
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => pickSuggestion(
+                    `Truy vết tiền từ ${view.alert.root_account_id} trong 24 giờ qua và xem bên nhận có chung thiết bị không`,
+                  )}
+                >
+                  <strong>Truy vết dòng tiền</strong>
+                  <span>Dùng câu hỏi gợi ý</span>
+                </button>
+                {extraTemplates.map(([label, prompt]) => (
+                  <button key={label} type="button" disabled={disabled} onClick={() => pickSuggestion(prompt)}>
+                    <strong>{label}</strong>
+                    <span>{prompt}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </section>
 
           <div className="center case-inspector" id="case-inspector" hidden={!showInspector}>
