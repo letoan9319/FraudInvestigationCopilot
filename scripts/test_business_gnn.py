@@ -11,16 +11,22 @@ from scripts.payroll_refund_cases import generate_business_split
 from scripts.payroll_refund_features import business_context, ledger_inputs
 
 
-def test_refund_budget_respects_payer_and_earlier_purchases():
+@pytest.mark.parametrize("purchase_channel", ["PURCHASE", "POS", "QR"])
+def test_refund_budget_respects_payer_and_earlier_purchases(purchase_channel):
     t0 = datetime(2025, 4, 1, tzinfo=UTC)
 
     def tx(key, source, target, age, value, channel, status="COMPLETED"):
         return Event(key, "transaction", source, target, t0 - timedelta(minutes=age), value, status, channel)
 
     events = (
-        tx("old", "buyer", "issuer", 260, 100, "PURCHASE"),
-        tx("0-same-time", "buyer", "issuer", 70, 500, "PURCHASE"),
-        tx("other", "other", "issuer", 145, 900, "PURCHASE"),
+        tx("old", "buyer", "issuer", 260, 100, purchase_channel),
+        tx("0-same-time", "buyer", "issuer", 70, 500, purchase_channel),
+        tx("other", "other", "issuer", 145, 900, purchase_channel),
+        tx("outside", "buyer", "someone-else", 110, 800, purchase_channel),
+        tx("backwards", "issuer", "buyer", 110, 800, purchase_channel),
+        tx("self", "issuer", "issuer", 120, 800, purchase_channel),
+        tx("ignored-failed", "buyer", "issuer", 100, 800, purchase_channel, "FAILED"),
+        tx("ignored-settlement", "buyer", "issuer", 95, 800, "SETTLEMENT"),
         tx("refund-a", "issuer", "buyer", 90, 60, "REFUND"),
         tx("refund-b", "issuer", "buyer", 70, 70, "REFUND"),
         tx("bad", "issuer", "buyer", 50, 600, "REFUND", "FAILED"),

@@ -46,6 +46,15 @@ Snapshot cô lập dùng fixture demo với hai hồ sơ mô phỏng bổ sung, 
 
 57 kiểm thử backend với Neo4j cô lập, 9 kiểm thử mô hình và 3 kiểm thử giao diện Chromium đã qua. Kiểm thử giao diện bao gồm mở bằng chứng trong cuộc hội thoại A01. Kết quả vận hành ghi cho staging cục bộ. Chưa có phép đo EC2.
 
-Ứng viên đủ điều kiện **review để merge phần thử nghiệm**. Snapshot demo gốc có năm hồ sơ cảnh báo chỉ với kênh `TRANSFER`. Chưa có hồ sơ cảnh báo trả lương hoặc hoàn tiền để kiểm tra chất lượng trên bản demo đang chạy. Sổ giao dịch demo dùng `POS`/`QR` cho thanh toán mua hàng, còn bộ sinh này dùng `PURCHASE`. Cần xác nhận cách ánh xạ kênh và lịch sử mà snapshot cung cấp trước khi bật xếp hạng LedgerSAGE trên EC2. Nhánh `main` và EC2 chưa cập nhật.
+Ứng viên đạt ngưỡng để đưa phần thử nghiệm vào `main`. Quyết định bật xếp hạng trên EC2 phụ thuộc vào dữ liệu đầu vào của snapshot triển khai.
 
 [Validation đã khóa](business-gnn-validation.json) · [Kết quả test](business-gnn-test.json) · [Đo staging cục bộ](business-gnn-staging.json)
+
+## Kiểm tra nguồn lịch sử trước khi bật demo
+
+- Chạy công cụ chỉ đọc `uv run --project apps/api --frozen python -m scripts.audit_business_history` với các biến kết nối Neo4j có sẵn. Công cụ so nguồn mà API sử dụng với giao dịch nền có cùng tài khoản gốc và đúng cửa sổ lịch sử. Số lượng giao dịch nền ở đây là số liệu về nguồn, chưa phải đặc trưng đường chạy xếp hạng.
+- Neo4j cô lập nạp fixture `fixture-v1-68b6616ebf8f` có 3.200 giao dịch. Trong 3.166 giao dịch nền có 866 giao dịch mua và 133 giao dịch trả lương đã hoàn tất. Giao dịch trải từ 12 đến 26/11/2026. Loader hiện đưa các giao dịch có mã hồ sơ vào dữ liệu điều tra. Cả năm hồ sơ cảnh báo đều không có đợt trả lương hoặc hoàn tiền từ tài khoản gốc, cũng không có lịch sử mua/trả lương cùng gốc trong dữ liệu hồ sơ hoặc nguồn nền được kiểm. Không giao dịch nào có `recorded_at`; cần thời điểm ghi nhận hoặc snapshot đã khóa tại lúc chấm để tái tạo dữ liệu nhìn thấy ở `as_of`.
+- Bước tạo đặc trưng xử lý `POS`, `QR` và `PURCHASE` như giao dịch mua khi giao dịch đã hoàn tất, đi từ đúng người trả tiền vào tài khoản bên hoàn tiền và xảy ra trước khoản hoàn. Giữ nguyên nhãn giao dịch trong Neo4j, API và bằng chứng. Giao dịch thất bại, chuyển ngược hướng, settlement và khoản mua cùng thời điểm đều bị loại khỏi ngân sách hoàn. Thay 14.321 nhãn `PURCHASE` bằng `POS`/`QR` trên 1.024 hồ sơ test giữ nguyên đầu vào của LedgerSAGE và LightGBM.
+- Điều kiện còn thiếu để bật demo là snapshot có ca cảnh báo đúng nghiệp vụ và lịch sử liên kết được với bên trả lương, bên hoàn tiền và người nhận, kèm khả năng xác định giao dịch nào đã được ghi nhận lúc chấm. Khi có snapshot đó, chạy lại shadow trên môi trường triển khai và kiểm tra p95 theo ngưỡng hiện tại. Kết quả kiểm nguồn được đo trên fixture nhập vào Neo4j cục bộ.
+
+[Kết quả kiểm nguồn lịch sử Neo4j](business-gnn-history-audit.json)

@@ -13,6 +13,7 @@ from scripts.forwarding_features import inputs
 from scripts.gnn_cases import neighborhood
 
 PAYMENT_CHANNELS = ("PAYROLL", "REFUND")
+PURCHASE_CHANNELS = frozenset(("PURCHASE", "POS", "QR"))
 LEDGER_WIDTH = 14
 
 
@@ -26,12 +27,12 @@ def business_context(case: Case, observed):
     refund_exposure = defaultdict(int)
     completed = sorted(
         (row for row in history if row.kind == "transaction" and row.status == "COMPLETED"),
-        key=lambda row: (row.ts, row.channel == "PURCHASE", row.id),
+        key=lambda row: (row.ts, row.channel in PURCHASE_CHANNELS, row.id),
     )
     for event in completed:
         if event.channel == "TRANSFER" and event.ts < cutoff:
             routing_history[event.source].add(event.target)
-        if event.target == case.root and event.channel == "PURCHASE":
+        if event.target == case.root and event.source != case.root and event.channel in PURCHASE_CHANNELS:
             purchase_budget[event.source] += event.amount or 0
         if event.source != case.root or event.channel not in PAYMENT_CHANNELS or event.target == case.root:
             continue
