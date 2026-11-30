@@ -39,6 +39,27 @@ Bước import cập nhật con trỏ snapshot của Neo4j đang kết nối. D�
 
 Lần chạy tái lập chính xác benchmark đã khóa trên 1.024 hồ sơ và qua 6/6 ngưỡng offline. SQLite và Neo4j trả về cùng tập sự kiện. Đã qua 58 kiểm thử backend với Neo4j, 3 kiểm thử Chromium và kiểm tra API trên snapshot mới. A01 vẫn loại T104 khỏi đường tiền và C04 vẫn có 0 điểm luật.
 
-Shadow chạy cục bộ và không cấp file điểm cho API. A01–A05 nằm ngoài phạm vi của LedgerSAGE. API hiện yêu cầu file điểm phủ toàn bộ tập cảnh báo, nên không dùng báo cáo bốn hồ sơ này để bật xếp hạng chung. Cần một chế độ xếp hạng riêng cho hồ sơ đủ điều kiện hoặc một snapshot trình diễn dành riêng cho nghiệp vụ, rồi kiểm tra p95 ở môi trường triển khai. EC2 chưa được cập nhật.
+Shadow chạy cục bộ và không cấp file điểm cho API. A01–A05 nằm ngoài phạm vi của LedgerSAGE. Chế độ staging bên dưới chỉ cấp điểm B01 và B02 cho dashboard. EC2 chưa được cập nhật.
 
 [Kiểm tra lịch sử](business-demo-history.json) · [Điểm shadow từng hồ sơ](business-demo-shadow.json)
+
+## Chế độ xếp hạng theo phạm vi
+
+Dashboard mở mặc định ở chế độ theo luật. Khi chọn LedgerSAGE, nhóm đủ điều kiện được xếp theo điểm mô hình. Các cảnh báo còn lại giữ thứ tự theo luật. Tab đối chứng vẫn giữ danh sách đối chứng.
+
+API chỉ cấp chế độ này khi snapshot có thời điểm ghi nhận và file điểm khớp phiên bản cũng như toàn bộ tập cảnh báo đủ điều kiện. Hồ sơ đủ điều kiện có khoản chi trả hoàn tất trong 24 giờ và lịch sử liên kết cùng đối tác trong phần trước đó của cửa sổ 35 ngày. File thiếu điểm, thừa hồ sơ ngoài phạm vi hoặc lệch phiên bản đưa dashboard về chế độ luật. File GNN cũ vẫn dùng phạm vi toàn bộ cảnh báo.
+
+Tạo file điểm riêng từ báo cáo shadow sau khi nạp đúng snapshot vào Neo4j staging. Chạy API staging với `GRAPH_BACKEND=neo4j` và `GNN_SCORES_PATH` trỏ tới file vừa xuất. Môi trường theo luật chỉ cần cùng kết nối Neo4j và bỏ biến `GNN_SCORES_PATH`.
+
+```bash
+uv run --project apps/api --frozen python -m scripts.export_business_ranking \
+  --shadow-report docs/business-demo-shadow.json --out /tmp/ledgersage-scores.json
+```
+
+### Kết quả staging cục bộ
+
+Snapshot `business-demo-v1-69e9394e28df` chỉ cấp điểm LedgerSAGE cho B01 và B02, lần lượt 0,935147 và 0,332990. A01–A05 giữ đúng thứ tự theo luật khi bật chế độ riêng. Đối chứng giữ tab riêng. Chromium đã kiểm tra hai nhóm trên desktop và mobile, chuyển về chế độ luật và mở được B02. Kiểm thử API xác nhận snapshot sai phiên bản tự quay về luật, A01 vẫn loại T104 khỏi đường tiền và C04 vẫn có 0 điểm luật.
+
+Đo HTTP `GET /api/v1/workspace` trên hai tiến trình API cùng đọc Neo4j cô lập, luân phiên thứ tự gọi trong ba lượt. Mỗi lượt đo 500 yêu cầu mỗi chế độ sau 50 yêu cầu làm nóng. Trung vị của ba p95 là **4,24 ms** theo luật và **4,28 ms** khi API cấp điểm LedgerSAGE, tăng **1,16%** so với ngân sách 10%. Đây là độ trễ trả điểm đã tính sẵn trên staging cục bộ. Kết quả chưa bao gồm đường truyền hoặc tải trên EC2.
+
+[Kết quả đo p95 và kiểm thử phạm vi](business-demo-scoped-staging.json)

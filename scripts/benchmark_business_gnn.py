@@ -19,6 +19,7 @@ from torch import nn
 from torch_geometric.nn import global_max_pool, global_mean_pool
 
 from apps.api.app.graph.analysis import summary
+from apps.api.app.graph.business_scope import linked_payouts
 from apps.api.app.graph.neo4j_store import load_neo4j_seed
 from scripts.benchmark_forwarding_gnn import (
     RecipientSAGE,
@@ -39,7 +40,6 @@ from scripts.forwarding_features import CONTEXT_FEATURES, DELAY_FEATURES
 from scripts.payroll_refund_cases import PROTOCOL, generate_business_split
 from scripts.payroll_refund_features import (
     LEDGER_WIDTH,
-    PURCHASE_CHANNELS,
     ledger_inputs,
 )
 
@@ -169,17 +169,11 @@ def run_shadow(candidate, tables, graphs):
     version, cases = load_neo4j_seed()
     selected, details = [], {}
     for case in cases.values():
-        cutoff = case.as_of - timedelta(hours=24)
-        completed = [e for e in case.events_in_window(case.as_of - timedelta(days=35), case.as_of)
-                     if e.kind == "transaction" and e.status == "COMPLETED" and e.source != e.target]
-        prior = [e for e in completed if e.ts < cutoff]
-        current = [e for e in completed if e.ts >= cutoff and e.source == case.root]
-        historical_payers = {e.source for e in prior if e.target == case.root and e.channel in PURCHASE_CHANNELS}
-        historical_workers = {e.target for e in prior if e.source == case.root and e.channel == "PAYROLL"}
-        supported = [e for e in current if (e.channel == "PAYROLL" and e.target in historical_workers)
-                     or (e.channel == "REFUND" and e.target in historical_payers)]
+        supported = linked_payouts(case)
         if not supported:
             continue
+        completed = [e for e in case.events_in_window(case.as_of - timedelta(days=35), case.as_of)
+                     if e.kind == "transaction" and e.status == "COMPLETED" and e.source != e.target]
         selected.append(RankedCase(case, 0, "", "", None))
         details[case.id] = {
             "kind": case.origin, "as_of": case.as_of.isoformat(),

@@ -388,10 +388,22 @@ export function App() {
   const activeTab = inboxTab === "controls" && controls.length > 0 ? "controls" : "alerts";
   const ranking = activeTab === "alerts" ? workspace.gnn_ranking : null;
   const gnnScores = rankMode === "gnn" ? ranking?.scores : undefined;
-  const visibleCases = activeTab === "controls" ? controls : ranking ? [...workspace.alerts].sort((a, b) => {
-    const difference = gnnScores ? gnnScores[b.id] - gnnScores[a.id] : b.score - a.score;
-    return difference || Date.parse(b.as_of) - Date.parse(a.as_of) || a.id.localeCompare(b.id);
-  }) : workspace.alerts;
+  const scopedRanking = ranking?.scope === "payroll_refund";
+  const compareByTime = (a: Workspace["alerts"][number], b: typeof a) =>
+    Date.parse(b.as_of) - Date.parse(a.as_of) || a.id.localeCompare(b.id);
+  const ruleCases = ranking
+    ? [...workspace.alerts].sort((a, b) => b.score - a.score || compareByTime(a, b))
+    : workspace.alerts;
+  const rankedCases = gnnScores
+    ? ruleCases.filter(a => gnnScores[a.id] !== undefined)
+        .sort((a, b) => gnnScores[b.id] - gnnScores[a.id] || compareByTime(a, b))
+    : [];
+  const caseGroups = activeTab === "controls" ? [{ label: "", cases: controls }]
+    : scopedRanking && gnnScores ? [
+        { label: "Ưu tiên LedgerSAGE", cases: rankedCases },
+        { label: "Theo luật", cases: ruleCases.filter(a => gnnScores[a.id] === undefined) },
+      ]
+    : [{ label: "", cases: gnnScores ? rankedCases : ruleCases }];
   const graph = running && workspace.simulation_preview ? workspace.simulation_preview : view.graph;
   const tracePaths = running ? [] : (view.trace_paths ?? []);
   const tracePath = tracePathIndex === undefined ? undefined : tracePaths[tracePathIndex];
@@ -518,34 +530,40 @@ export function App() {
                 </div>
               )}
               {ranking && (
-                <div className="param-field">
+                <div className="param-field inbox-ranking">
                   <label htmlFor="case-ranking">Xếp hạng cảnh báo</label>
                   <select id="case-ranking" value={rankMode} disabled={disabled}
                     onChange={event => setRankMode(event.target.value === "gnn" ? "gnn" : "rules")}>
                     <option value="rules">Theo luật</option>
-                    <option value="gnn">Theo GNN thử nghiệm</option>
+                    <option value="gnn">{scopedRanking ? "Theo LedgerSAGE" : "Theo GNN thử nghiệm"}</option>
                   </select>
                 </div>
               )}
-              <div className="case-list">
-                {visibleCases.map(a => (
-                  <button
-                    key={a.id}
-                    type="button"
-                    className={a.id === cid ? "case active" : "case"}
-                    disabled={disabled}
-                    aria-pressed={a.id === cid}
-                    onClick={() => act(async () => open(workspace, a.id))}
-                  >
-                    <span className="case-meta">
-                      <code>{a.origin === "simulator" ? "LIVE" : a.id}</code>
-                      <span className={`sev sev-${a.severity}`}>{severity[a.severity]}</span>
-                    </span>
-                    <strong>{a.title}</strong>
-                    {gnnScores && <small>GNN {gnnScores[a.id].toFixed(3)}</small>}
-                  </button>
-                ))}
-              </div>
+              {caseGroups.filter(group => group.cases.length > 0).map(group => (
+                <section key={group.label} className="case-group" aria-label={group.label || undefined}>
+                  {group.label && <h3>{group.label}</h3>}
+                  <div className="case-list">
+                    {group.cases.map(a => (
+                      <button
+                        key={a.id}
+                        type="button"
+                        className={a.id === cid ? "case active" : "case"}
+                        disabled={disabled}
+                        aria-pressed={a.id === cid}
+                        onClick={() => act(async () => open(workspace, a.id))}
+                      >
+                        <span className="case-meta">
+                          <code>{a.origin === "simulator" ? "LIVE" : a.id}</code>
+                          <span className={`sev sev-${a.severity}`}>{severity[a.severity]}</span>
+                        </span>
+                        <strong>{a.title}</strong>
+                        {gnnScores?.[a.id] !== undefined &&
+                          <small>{scopedRanking ? "LedgerSAGE" : "GNN"} {gnnScores[a.id].toFixed(3)}</small>}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ))}
             </div>
           </aside>
 

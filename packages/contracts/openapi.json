@@ -1504,6 +1504,15 @@
             },
             "type": "object",
             "title": "Scores"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "all",
+              "payroll_refund"
+            ],
+            "title": "Scope",
+            "default": "all"
           }
         },
         "additionalProperties": false,

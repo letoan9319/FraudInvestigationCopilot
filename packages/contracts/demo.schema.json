@@ -468,6 +468,15 @@
           },
           "title": "Scores",
           "type": "object"
+        },
+        "scope": {
+          "default": "all",
+          "enum": [
+            "all",
+            "payroll_refund"
+          ],
+          "title": "Scope",
+          "type": "string"
         }
       },
       "required": [

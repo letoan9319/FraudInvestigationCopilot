@@ -8,12 +8,12 @@ from statistics import mean
 
 import torch
 
+from apps.api.app.graph.business_scope import PURCHASE_CHANNELS
 from apps.api.app.graph.store import Case
 from scripts.forwarding_features import inputs
 from scripts.gnn_cases import neighborhood
 
 PAYMENT_CHANNELS = ("PAYROLL", "REFUND")
-PURCHASE_CHANNELS = frozenset(("PURCHASE", "POS", "QR"))
 LEDGER_WIDTH = 14
 
 

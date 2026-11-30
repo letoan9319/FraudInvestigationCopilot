@@ -61,6 +61,7 @@ class Case:
     account_kinds: tuple[tuple[str, str], ...] = ()
     merchant_pairs: tuple[tuple[str, str], ...] = ()
     scoped_accounts: tuple[str, ...] = ()
+    records_ingestion: bool = False
 
     def accounts(self) -> set[str]:
         return {
@@ -97,6 +98,8 @@ def assemble_cases(
     scope: Iterable[Sequence],
     alerts: Iterable[Sequence],
     events: Iterable[Sequence],
+    *,
+    records_ingestion: bool = False,
 ) -> dict[str, Case]:
     groups: dict[str, list[Event]] = defaultdict(list)
     scoped_by_alert: dict[str, list[str]] = defaultdict(list)
@@ -112,7 +115,8 @@ def assemble_cases(
     for cid, title, root, context, ts, alert_kind in alerts:
         ordered = tuple(sorted(groups[cid], key=lambda e: (e.ts, e.id)))
         scoped = tuple(sorted(scoped_by_alert[cid]))
-        case = Case(cid, title, root, context, datetime.fromisoformat(ts), ordered, scoped_accounts=scoped)
+        case = Case(cid, title, root, context, datetime.fromisoformat(ts), ordered,
+                    scoped_accounts=scoped, records_ingestion=records_ingestion)
         case_accounts = case.accounts()
         cases[cid] = replace(
             case,
@@ -150,5 +154,6 @@ def load_seed(path: Path) -> tuple[str, dict[str, Case]]:
                 f"SELECT '{kind}', e.id, e.alert_id, {columns}, e.{ts}, {amounts} FROM {table} AS e {visible}"
             )
         events = db.execute(" UNION ALL ".join(queries))
-        cases = assemble_cases(accounts, merchants, scope, alerts, events)
+        cases = assemble_cases(accounts, merchants, scope, alerts, events,
+                               records_ingestion=manifest.get("records_ingestion", False))
     return f"{manifest['version']}-{manifest['sha256'][:12]}", cases

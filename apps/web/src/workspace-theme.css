@@ -64,6 +64,14 @@
   .inbox-tabs .tab + .tab { border-left: 0; }
   .inbox-tabs .tab.active { color: #f6efff; background: #352449; border-bottom-color: #bd96e8; }
   .case-list { padding: 0 8px 8px; }
+  .inbox-ranking { margin: 10px 12px; min-width: 0; }
+  .inbox-ranking select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+  .case-group h3 {
+    margin: 10px 16px 4px;
+    color: #d5c6e1;
+    font: 700 .78rem/1.4 var(--font-sans, system-ui);
+  }
+  .case-group + .case-group { border-top: 1px solid #42334f; }
   .case-list .case {
     color: #ece2f6;
     border: 1px solid transparent;
@@ -120,7 +128,11 @@
   .chat-starters button:hover:enabled { background: #40324d; }
   .chat-question { background: #3b2850; color: #f7ecff; }
   .chat-answer .finding-ids button { color: #eedbff; background: #281b37; }
-  .chat-tools select, .trace-paths select { color: #f1e8fc; border-color: #554566; background: #21172d; }
+  .chat-tools select, .trace-paths select, .inbox-ranking select {
+    color: #f1e8fc;
+    border-color: #554566;
+    background: #21172d;
+  }
   .chat-tools .param-grid { border-color: var(--rule); }
   .chat-tools summary { padding-block: 4px; }
   .chip { color: #ebd7ff; background: #2b1d39; border-color: #624d75; }

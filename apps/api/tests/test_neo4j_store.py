@@ -1,9 +1,12 @@
+import json
 import os
 from pathlib import Path
 
 import pytest
 from apps.api.app.graph.neo4j_store import graph_connection, load_neo4j_seed
 from apps.api.app.graph.store import load_seed
+from apps.api.app.main import create_app
+from fastapi.testclient import TestClient
 from scripts.load_neo4j import import_ledger
 from scripts.seed_business_demo import build_business_demo
 from scripts.seed_demo import build
@@ -56,3 +59,32 @@ def test_business_snapshot_hides_late_events_and_keeps_linked_history(tmp_path: 
     assert {row["id"] for row in records} == hidden
     assert all(row["recorded_late"] for row in records)
     assert {row["id"] for row in records if not row["occurred"]} == {"RF-FUTURE"}
+
+
+@pytest.mark.skipif(os.getenv("MOMO_TEST_NEO4J") != "1", reason="Requires an isolated Neo4j test instance")
+def test_workspace_uses_scoped_ranking_without_changing_rule_order(tmp_path: Path, monkeypatch):
+    dataset = tmp_path / "business.sqlite"
+    build_business_demo(dataset)
+    import_ledger(dataset)
+    version, _ = load_neo4j_seed()
+    monkeypatch.setenv("GRAPH_BACKEND", "neo4j")
+    monkeypatch.delenv("GNN_SCORES_PATH", raising=False)
+    with TestClient(create_app(gemini=None, deepseek=None)) as client:
+        baseline = client.post("/api/v1/session", json={}).json()
+        assert baseline["gnn_ranking"] is None
+
+    artifact = tmp_path / "rank.json"
+    monkeypatch.setenv("GNN_SCORES_PATH", str(artifact))
+    payload = {"dataset_version": version, "model_version": "LedgerSAGE-test",
+               "scope": "payroll_refund", "scores": {"B01": 0.8, "B02": 0.3}}
+    for snapshot in (version, "wrong-snapshot"):
+        artifact.write_text(json.dumps({**payload, "dataset_version": snapshot}), encoding="utf-8")
+        with TestClient(create_app(gemini=None, deepseek=None)) as client:
+            workspace = client.post("/api/v1/session", json={}).json()
+            assert workspace["alerts"] == baseline["alerts"]
+            assert workspace["controls"] == baseline["controls"]
+            if snapshot == version:
+                assert workspace["gnn_ranking"]["scope"] == "payroll_refund"
+                assert workspace["gnn_ranking"]["scores"] == payload["scores"]
+            else:
+                assert workspace["gnn_ranking"] is None

@@ -72,7 +72,8 @@ def _read_snapshot(tx: ManagedTransaction) -> tuple[str, dict[str, Case]]:
             for eid, cid, source, target, ts, amount, status, channel in rows
         )
     version = f"{active['version']}-{active['digest'][:12]}"
-    return version, assemble_cases(accounts, merchants, scope, alerts, events)
+    return version, assemble_cases(accounts, merchants, scope, alerts, events,
+                                   records_ingestion=active["records_ingestion"])
 
 
 def load_neo4j_seed() -> tuple[str, dict[str, Case]]:
