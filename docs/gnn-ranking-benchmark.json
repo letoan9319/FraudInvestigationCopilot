@@ -1,0 +1,86 @@
+{
+  "seed": 20261130,
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "torch_geometric": "2.7.0",
+    "scikit_learn": "1.5.1",
+    "numpy": "2.4.6"
+  },
+  "splits": {
+    "train": {
+      "cases": 180,
+      "positive": 60
+    },
+    "validation": {
+      "cases": 60,
+      "positive": 20
+    },
+    "test": {
+      "cases": 60,
+      "positive": 20
+    }
+  },
+  "selected_epoch": 25,
+  "test": {
+    "rules": {
+      "correct_at_10": 5,
+      "precision_at_10": 0.5,
+      "pr_auc": 0.6064402515723271,
+      "public_wifi_controls_in_top_10": 2,
+      "top_10": [
+        "S4-35",
+        "S4-31",
+        "S4-28",
+        "S4-18",
+        "S4-14",
+        "S4-59",
+        "S4-51",
+        "S4-50",
+        "S4-44",
+        "S4-42"
+      ]
+    },
+    "logistic": {
+      "correct_at_10": 7,
+      "precision_at_10": 0.7,
+      "pr_auc": 0.6045615614524151,
+      "public_wifi_controls_in_top_10": 2,
+      "top_10": [
+        "S4-28",
+        "S4-18",
+        "S4-14",
+        "S4-35",
+        "S4-31",
+        "S4-42",
+        "S4-2",
+        "S4-13",
+        "S4-59",
+        "S4-36"
+      ]
+    },
+    "gnn": {
+      "correct_at_10": 6,
+      "precision_at_10": 0.6,
+      "pr_auc": 0.592843282114314,
+      "public_wifi_controls_in_top_10": 1,
+      "top_10": [
+        "S4-35",
+        "S4-28",
+        "S4-18",
+        "S4-42",
+        "S4-14",
+        "S4-2",
+        "S4-13",
+        "S4-31",
+        "S4-16",
+        "S4-29"
+      ]
+    }
+  },
+  "gates": {
+    "one_more_correct_than_rules_at_10": true,
+    "pr_auc_at_least_rules": false,
+    "at_least_logistic_on_both_metrics": false
+  },
+  "passes_synthetic_benchmark": false
+}

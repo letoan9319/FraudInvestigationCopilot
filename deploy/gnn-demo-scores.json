@@ -1,0 +1,11 @@
+{
+  "dataset_version": "fixture-v1-68b6616ebf8f",
+  "model_version": "hetero-sage-v1-seed20261130",
+  "scores": {
+    "A01": 0.138423,
+    "A02": 0.793079,
+    "A03": 0.142261,
+    "A04": 0.869486,
+    "A05": 0.195895
+  }
+}

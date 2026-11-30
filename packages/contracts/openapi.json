@@ -1488,6 +1488,32 @@
         ],
         "title": "Finding"
       },
+      "GNNRanking": {
+        "properties": {
+          "model_version": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Model Version"
+          },
+          "scores": {
+            "additionalProperties": {
+              "type": "number",
+              "maximum": 1.0,
+              "minimum": 0.0
+            },
+            "type": "object",
+            "title": "Scores"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "model_version",
+          "scores"
+        ],
+        "title": "GNNRanking"
+      },
       "Graph": {
         "properties": {
           "nodes": {
@@ -1802,6 +1828,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Graph"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gnn_ranking": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GNNRanking"
               },
               {
                 "type": "null"

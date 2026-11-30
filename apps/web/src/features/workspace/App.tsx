@@ -61,6 +61,7 @@ export function App() {
   const [view, setView] = useState<CaseView>();
   const [restoring, setRestoring] = useState(true);
   const [inboxTab, setInboxTab] = useState<"alerts" | "controls">("alerts");
+  const [rankMode, setRankMode] = useState<"rules" | "gnn">("rules");
   const [plan, setPlan] = useState<Plan>();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [activeTurn, setActiveTurn] = useState<number>();
@@ -385,7 +386,12 @@ export function App() {
 
   const controls = workspace.controls ?? [];
   const activeTab = inboxTab === "controls" && controls.length > 0 ? "controls" : "alerts";
-  const visibleCases = activeTab === "controls" ? controls : workspace.alerts;
+  const ranking = activeTab === "alerts" ? workspace.gnn_ranking : null;
+  const gnnScores = rankMode === "gnn" ? ranking?.scores : undefined;
+  const visibleCases = activeTab === "controls" ? controls : ranking ? [...workspace.alerts].sort((a, b) => {
+    const difference = gnnScores ? gnnScores[b.id] - gnnScores[a.id] : b.score - a.score;
+    return difference || Date.parse(b.as_of) - Date.parse(a.as_of) || a.id.localeCompare(b.id);
+  }) : workspace.alerts;
   const graph = running && workspace.simulation_preview ? workspace.simulation_preview : view.graph;
   const tracePaths = running ? [] : (view.trace_paths ?? []);
   const tracePath = tracePathIndex === undefined ? undefined : tracePaths[tracePathIndex];
@@ -511,6 +517,16 @@ export function App() {
                   </button>
                 </div>
               )}
+              {ranking && (
+                <div className="param-field">
+                  <label htmlFor="case-ranking">Xếp hạng cảnh báo</label>
+                  <select id="case-ranking" value={rankMode} disabled={disabled}
+                    onChange={event => setRankMode(event.target.value === "gnn" ? "gnn" : "rules")}>
+                    <option value="rules">Theo luật</option>
+                    <option value="gnn">Theo GNN thử nghiệm</option>
+                  </select>
+                </div>
+              )}
               <div className="case-list">
                 {visibleCases.map(a => (
                   <button
@@ -526,6 +542,7 @@ export function App() {
                       <span className={`sev sev-${a.severity}`}>{severity[a.severity]}</span>
                     </span>
                     <strong>{a.title}</strong>
+                    {gnnScores && <small>GNN {gnnScores[a.id].toFixed(3)}</small>}
                   </button>
                 ))}
               </div>

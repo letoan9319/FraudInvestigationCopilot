@@ -302,6 +302,15 @@ export interface components {
             /** Evidence Ids */
             evidence_ids: string[];
         };
+        /** GNNRanking */
+        GNNRanking: {
+            /** Model Version */
+            model_version: string;
+            /** Scores */
+            scores: {
+                [key: string]: number;
+            };
+        };
         /** Graph */
         Graph: {
             /** Nodes */
@@ -428,6 +437,7 @@ export interface components {
             /** Default Alert Id */
             default_alert_id: string;
             simulation_preview: components["schemas"]["Graph"] | null;
+            gnn_ranking?: components["schemas"]["GNNRanking"] | null;
         };
     };
     responses: never;

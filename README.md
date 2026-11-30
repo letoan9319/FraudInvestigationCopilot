@@ -60,10 +60,11 @@ Sau khi gửi câu hỏi, khung chat hiển thị tóm tắt kết quả. Mở *
 Repo cung cấp sẵn `compose.ec2.yaml` và `deploy/Caddyfile` để tự động cấp chứng chỉ Let's Encrypt, gắn security headers (`HSTS`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`) và reverse proxy về container non-root `copilot:8080`:
 
 ```bash
-cp .env.example .env
+test -f .env || cp .env.example .env
+# Với cài mới, chạy lệnh dưới đây rồi dán kết quả vào SESSION_SECRET trong .env.
+openssl rand -hex 32
 # Cập nhật .env:
 #   DOMAIN=copilot.example.com
-#   SESSION_SECRET=$(openssl rand -hex 32)
 #   COOKIE_SECURE=true
 #   TRUST_PROXY_HEADERS=true
 #   GEMINI_API_KEY=...        # tùy chọn
@@ -71,6 +72,24 @@ cp .env.example .env
 docker compose -f compose.ec2.yaml up -d --build
 curl -fsS https://copilot.example.com/healthz
 ```
+
+**Dùng Neo4j trên EC2.** Giữ `DOMAIN`, `SESSION_SECRET` và khóa AI đã cấu hình. Đặt mật khẩu Neo4j riêng trong `NEO4J_PASSWORD` ở `.env`, sau đó chạy từ cùng checkout và cùng Compose project với bản đang hoạt động để duy trì volume Caddy.
+
+```bash
+docker compose -f compose.ec2.yaml -f compose.neo4j.yaml up -d --build
+docker compose -f compose.ec2.yaml -f compose.neo4j.yaml logs graph-import
+curl -fsS https://copilot.example.com/healthz
+```
+
+Neo4j chỉ hoạt động trong mạng Docker. FastAPI khởi động sau khi nạp snapshot thành công. Neo4j cung cấp dữ liệu hồ sơ, NetworkX thực hiện truy vết và chấm điểm.
+
+**Bật thử nghiệm GNN.** Thêm overlay `compose.gnn.yaml` vào cuối lệnh. File điểm kèm theo được tính từ snapshot demo `fixture-v1-68b6616ebf8f`. Dashboard mặc định xếp theo luật và hiển thị tùy chọn GNN khi file điểm khớp snapshot và đủ hồ sơ cảnh báo. Kết quả benchmark hiện chưa đạt ngưỡng đề xuất cho bản thi.
+
+```bash
+docker compose -f compose.ec2.yaml -f compose.neo4j.yaml -f compose.gnn.yaml up -d --build
+```
+
+Tái tạo benchmark với `uv run --project apps/api --with-requirements scripts/requirements-gnn.txt python -m scripts.benchmark_gnn`. Sau khi cấu hình kết nối Neo4j trong môi trường huấn luyện, thêm `--scores-out <file.json>` để xuất điểm cho snapshot đang hoạt động. Cấu hình `MOMO_GNN_SCORES_FILE` nếu dùng file riêng. [Báo cáo GNN](docs/gnn-ranking-benchmark.json)
 
 ### 2. Render / Railway bằng Blueprint `render.yaml`
 

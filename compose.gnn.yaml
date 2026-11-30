@@ -1,0 +1,12 @@
+# Optional, experimental ranking on top of the Neo4j snapshot.
+services:
+  copilot:
+    environment:
+      GNN_SCORES_PATH: /run/momo/gnn-scores.json
+    volumes:
+      - type: bind
+        source: ${MOMO_GNN_SCORES_FILE:-./deploy/gnn-demo-scores.json}
+        target: /run/momo/gnn-scores.json
+        read_only: true
+        bind:
+          create_host_path: false

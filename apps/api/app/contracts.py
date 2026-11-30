@@ -141,6 +141,11 @@ class CaseView(Model):
     )
 
 
+class GNNRanking(Model):
+    model_version: str = Field(min_length=1, max_length=100)
+    scores: dict[str, Annotated[float, Field(ge=0, le=1)]]
+
+
 class Workspace(Model):
     snapshot_revision: str
     alerts: list[AlertSummary]
@@ -151,6 +156,7 @@ class Workspace(Model):
     run_id: str | None
     default_alert_id: str
     simulation_preview: Graph | None
+    gnn_ranking: GNNRanking | None = None
 
 
 class Investigation(Model):

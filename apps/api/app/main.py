@@ -17,6 +17,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from itsdangerous import BadSignature, URLSafeTimedSerializer
+from neo4j.exceptions import DriverError, Neo4jError
 from starlette.exceptions import HTTPException
 
 from .ai.budget import Budget, QuotaExceeded
@@ -32,6 +33,7 @@ from .contracts import (
     Error,
     ExplainRequest,
     Explanation,
+    GNNRanking,
     Health,
     Investigation,
     Plan,
@@ -42,6 +44,8 @@ from .contracts import (
 )
 from .demo.state import Session, Timeline
 from .graph.analysis import execute, summary
+from .graph.neo4j_store import load_neo4j_seed
+from .graph.ranking import load_ranking
 from .graph.store import Case, load_seed
 from .reports.markdown import render
 
@@ -81,6 +85,9 @@ def create_app(
     budget: Budget | None = None,
 ) -> FastAPI:
     path = dataset or ROOT / "data/demo.sqlite"
+    backend = "sqlite" if dataset is not None else os.getenv("GRAPH_BACKEND", "sqlite")
+    if backend not in {"sqlite", "neo4j"}:
+        raise ValueError("GRAPH_BACKEND must be sqlite or neo4j")
     static = ROOT / "apps/web/dist"
     secure = os.getenv("COOKIE_SECURE", "false").lower() == "true"
     secret = os.getenv("SESSION_SECRET")
@@ -89,6 +96,7 @@ def create_app(
     signer = URLSafeTimedSerializer(secret or secrets.token_hex(32), salt="demo-analyst-v1")
     seed: dict[str, Case] = {}
     version = "unavailable"
+    gnn_ranking: GNNRanking | None = None
     timeline = Timeline(ROOT / "data/sim_timeline.json")
 
     gemini_provider: PlannerProvider | None = (
@@ -105,11 +113,21 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        nonlocal version, seed
+        nonlocal version, seed, gnn_ranking
         try:
-            version, seed = load_seed(path)
-        except (sqlite3.Error, OSError, ValueError, TypeError, IndexError, KeyError):
-            seed = {}
+            version, seed = load_neo4j_seed() if backend == "neo4j" else load_seed(path)
+        except (DriverError, Neo4jError, sqlite3.Error, OSError, ValueError, TypeError, IndexError, KeyError) as exc:
+            api_logger.error("Graph snapshot could not load from %s (%s)", backend, type(exc).__name__)
+            version, seed = "unavailable", {}
+        gnn_ranking = None
+        score_path = os.getenv("GNN_SCORES_PATH")
+        if backend == "neo4j" and seed and score_path:
+            try:
+                gnn_ranking = load_ranking(
+                    Path(score_path), version, {case.id for case in seed.values() if case.origin == "seed"},
+                )
+            except (OSError, ValueError) as exc:
+                api_logger.warning("GNN ranking disabled (%s)", type(exc).__name__)
         yield
 
     app = FastAPI(
@@ -182,6 +200,8 @@ def create_app(
         res.headers["X-Request-ID"] = request.state.request_id
         if request.url.path.startswith(PREFIX):
             res.headers["Cache-Control"] = "no-store"
+        elif request.url.path in ("/", "/index.html") and res.status_code in (200, 304):
+            res.headers["Cache-Control"] = "no-cache"
         log_api_request(request, res.status_code, started)
         return res
 
@@ -248,6 +268,7 @@ def create_app(
             run_id=run,
             default_alert_id="A01",
             simulation_preview=preview,
+            gnn_ranking=gnn_ranking if phase == "idle" else None,
         )
 
     def scoped(request: Request, cid: str, requested_rev: str, state: Session | None = None) -> Case:
